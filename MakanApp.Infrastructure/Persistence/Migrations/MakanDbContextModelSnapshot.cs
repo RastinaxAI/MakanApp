@@ -4408,6 +4408,13 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("EducationalClassIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasDefaultValueSql("N'[]'");
+
                     b.Property<long>("NextSequence")
                         .HasColumnType("bigint");
 
@@ -4434,6 +4441,8 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
 
                     b.ToTable("AiConversations", "intelligence", t =>
                         {
+                            t.HasCheckConstraint("CK_AiConversations_EducationalClasses", "ISJSON([EducationalClassIds]) = 1");
+
                             t.HasCheckConstraint("CK_AiConversations_Sequence", "[NextSequence] >= 1 AND [NextSequence] % 2 = 1");
 
                             t.HasCheckConstraint("CK_AiConversations_Sources", "ISJSON([SourcePins]) = 1");

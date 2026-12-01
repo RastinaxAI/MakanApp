@@ -4,11 +4,13 @@ public sealed record AiConversationSourcePin(Guid SourceId, int Version);
 
 public sealed class AiConversation
 {
+    public const int MaximumEducationalClasses = 60;
     private AiConversation() { }
     public Guid Id { get; private set; }
     public Guid OwnerUserId { get; private set; }
     public byte[] ContextFingerprint { get; private set; } = [];
     public IReadOnlyList<AiConversationSourcePin> SourcePins { get; private set; } = [];
+    public IReadOnlyList<Guid> EducationalClassIds { get; private set; } = [];
     public long NextSequence { get; private set; } = 1;
     public DateTime CreatedAtUtc { get; private set; }
     public DateTime UpdatedAtUtc { get; private set; }
@@ -39,6 +41,15 @@ public sealed class AiConversation
         if (SourcePins.Count != 0 && !SourcePins.SequenceEqual(ordered))
             throw new InvalidOperationException("تغییر نسخهٔ منبع به گفت‌وگوی تازه نیاز دارد.");
         SourcePins = Array.AsReadOnly(ordered);
+        Touch(nowUtc);
+    }
+
+    public void BindEducationalClasses(IReadOnlyCollection<Guid> classIds, DateTime nowUtc)
+    {
+        if (classIds.Any(id => id == Guid.Empty)) throw new ArgumentException("شناسهٔ کلاس معتبر نیست.");
+        var merged = EducationalClassIds.Concat(classIds).Distinct().Order().ToArray();
+        if (merged.Length > MaximumEducationalClasses) throw new ArgumentException("دامنهٔ کلاس‌های گفت‌وگو بیش از حد مجاز است.");
+        EducationalClassIds = Array.AsReadOnly(merged);
         Touch(nowUtc);
     }
 

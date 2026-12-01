@@ -118,6 +118,7 @@ public sealed class DetailedReportServiceTests
 
     private sealed class RecordingReader : IDetailedReportReadService
     {
+        public Task<ReportPage<StudentReleasedGradeReportItem>> ReadParentReleasedGradesAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken) => Task.FromResult(new ReportPage<StudentReleasedGradeReportItem>(dataAsOfUtc, 1, 10, 0, []));
         public AccessContext? LastContext { get; private set; }
         public ReportQuerySpec? LastQuery { get; private set; }
         public bool TeacherAccess { get; init; } = true;

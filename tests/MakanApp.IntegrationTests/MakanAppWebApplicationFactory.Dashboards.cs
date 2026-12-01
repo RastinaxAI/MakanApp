@@ -14,11 +14,12 @@ public sealed partial class MakanAppWebApplicationFactory
         Guid evaluatorMembershipId,
         DateTime dueAtUtc,
         string title,
-        DashboardAssignmentSeedState state = DashboardAssignmentSeedState.NotStarted)
+        DashboardAssignmentSeedState state = DashboardAssignmentSeedState.NotStarted,
+        DateTime? createdAtUtc = null)
     {
         await using var scope = Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-        var nowUtc = DateTime.UtcNow;
+        var nowUtc = createdAtUtc ?? DateTime.UtcNow;
         var assignment = Assignment.CreateDraft(
             organizationId,
             classId,

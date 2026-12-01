@@ -48,7 +48,8 @@ internal static class AiContextProjection
             ("classId", item.ClassId.ToString("D")),
             ("title", Trim(item.Title, 200)),
             ("dueAtUtc", item.DueAtUtc),
-            ("status", item.SubmissionStatus?.ToString()),
+            ("status", item.AssignmentStatus.ToString()),
+            ("submissionStatus", item.SubmissionStatus?.ToString()),
             ("maxScore", item.MaximumScore))).ToArray();
 
     public static IReadOnlyCollection<IReadOnlyDictionary<string, JsonElement>> ParentAssignments(
@@ -58,7 +59,8 @@ internal static class AiContextProjection
             ("classId", item.ClassId.ToString("D")),
             ("title", Trim(item.Title, 200)),
             ("dueAtUtc", item.DueAtUtc),
-            ("status", item.SubmissionStatus?.ToString()),
+            ("status", item.AssignmentStatus.ToString()),
+            ("submissionStatus", item.SubmissionStatus?.ToString()),
             ("maxScore", item.MaximumScore))).ToArray();
 
     public static IReadOnlyCollection<IReadOnlyDictionary<string, JsonElement>> StudentExams(
@@ -69,7 +71,8 @@ internal static class AiContextProjection
             ("title", Trim(item.Title, 200)),
             ("availableFromUtc", item.AvailableFromUtc),
             ("availableUntilUtc", item.AvailableUntilUtc),
-            ("status", item.LatestAttemptStatus?.ToString()),
+            ("status", "Published"),
+            ("attemptStatus", item.LatestAttemptStatus?.ToString()),
             ("maxScore", item.MaximumScore))).ToArray();
 
     public static IReadOnlyCollection<IReadOnlyDictionary<string, JsonElement>> ParentExams(
@@ -80,7 +83,8 @@ internal static class AiContextProjection
             ("title", Trim(item.Title, 200)),
             ("availableFromUtc", item.AvailableFromUtc),
             ("availableUntilUtc", item.AvailableUntilUtc),
-            ("status", item.LatestAttemptStatus?.ToString()),
+            ("status", "Published"),
+            ("attemptStatus", item.LatestAttemptStatus?.ToString()),
             ("maxScore", item.MaximumScore))).ToArray();
 
     public static IReadOnlyCollection<IReadOnlyDictionary<string, JsonElement>> StudentActivity(
@@ -116,6 +120,12 @@ internal static class AiContextProjection
         ("availableUntilUtc", item.AvailableUntilUtc),
         ("durationMinutes", item.DurationMinutes),
         ("maxScore", item.MaxScore));
+
+    public static IReadOnlyCollection<Guid> ClassIds(AiChatAuthorizedContext snapshot) =>
+        snapshot.Subjects.Concat(snapshot.Grades).Concat(snapshot.Homeworks).Concat(snapshot.Exams).Concat(snapshot.Activity)
+            .Where(item => item.ContainsKey("classId")).Select(item => item["classId"])
+            .Select(value => value.ValueKind == JsonValueKind.String && Guid.TryParse(value.GetString(), out var id) ? id : Guid.Empty)
+            .Distinct().Order().ToArray();
 
     public static string? Trim(string? value, int maximumLength) =>
         string.IsNullOrWhiteSpace(value)

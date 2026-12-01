@@ -100,6 +100,9 @@ public sealed partial class EfDetailedReportReadService
                 IsLate = latestAttempt == null ? null : latestAttempt.IsLate,
                 CurrentScore = latestEvaluation == null ? null : latestEvaluation.Score,
                 EvaluationStatus = latestEvaluation == null ? null : latestEvaluation.Status,
+                ReleasedAtUtc = latestEvaluation == null ? null : _dbContext.GradeReleases
+                    .Where(release => release.OrganizationId == organizationId && release.EvaluationRevisionId == latestEvaluation.Id)
+                    .Select(release => (DateTime?)release.ReleasedAtUtc).Max(),
                 IsReleased = latestEvaluation != null && latestEvaluation.Status == EvaluationRevisionStatus.Released && _dbContext.GradeReleases.Any(release => release.OrganizationId == organizationId && release.EvaluationRevisionId == latestEvaluation.Id)
             };
 
@@ -111,7 +114,7 @@ public sealed partial class EfDetailedReportReadService
             _ => rows.OrderByDescending(row => row.DueAtUtc).ThenBy(row => row.LearnerDisplayName).ThenBy(row => row.EnrollmentId)
         };
         var items = await ordered.AsNoTracking().Skip(Skip(query)).Take(query.PageSize)
-            .Select(row => new TeacherAssignmentReportItem(row.AssignmentId, row.VersionId, row.Title, row.DueAtUtc, row.MaximumScore, row.EnrollmentId, row.LearnerId, row.LearnerDisplayName, row.AttemptId, row.SubmissionStatus, row.SubmittedAtUtc, row.IsLate, row.CurrentScore, row.EvaluationStatus, row.IsReleased))
+            .Select(row => new TeacherAssignmentReportItem(row.AssignmentId, row.VersionId, row.Title, row.DueAtUtc, row.MaximumScore, row.EnrollmentId, row.LearnerId, row.LearnerDisplayName, row.AttemptId, row.SubmissionStatus, row.SubmittedAtUtc, row.IsLate, row.CurrentScore, row.EvaluationStatus, row.IsReleased) { ReleasedAtUtc = row.ReleasedAtUtc })
             .ToArrayAsync(cancellationToken);
         return Page(dataAsOfUtc, query, totalCount, items);
     }
@@ -150,6 +153,9 @@ public sealed partial class EfDetailedReportReadService
                 FinalizedAtUtc = latestAttempt == null ? null : latestAttempt.FinalizedAtUtc,
                 CurrentScore = latestGrade == null ? null : latestGrade.TotalScore,
                 GradeStatus = latestGrade == null ? null : latestGrade.Status,
+                ReleasedAtUtc = latestGrade == null ? null : _dbContext.ExamGradeReleases
+                    .Where(release => release.OrganizationId == organizationId && release.ExamGradeRevisionId == latestGrade.Id)
+                    .Select(release => (DateTime?)release.ReleasedAtUtc).Max(),
                 IsReleased = latestGrade != null && latestGrade.Status == ExamGradeRevisionStatus.Released && _dbContext.ExamGradeReleases.Any(release => release.OrganizationId == organizationId && release.ExamGradeRevisionId == latestGrade.Id)
             };
 
@@ -161,7 +167,7 @@ public sealed partial class EfDetailedReportReadService
             _ => rows.OrderByDescending(row => row.AvailableUntilUtc).ThenBy(row => row.LearnerDisplayName).ThenBy(row => row.EnrollmentId)
         };
         var items = await ordered.AsNoTracking().Skip(Skip(query)).Take(query.PageSize)
-            .Select(row => new TeacherExamReportItem(row.ExamId, row.VersionId, row.Title, row.AvailableUntilUtc, row.MaximumScore, row.EnrollmentId, row.LearnerId, row.LearnerDisplayName, row.AttemptId, row.AttemptStatus, row.FinalizedAtUtc, row.CurrentScore, row.GradeStatus, row.IsReleased))
+            .Select(row => new TeacherExamReportItem(row.ExamId, row.VersionId, row.Title, row.AvailableUntilUtc, row.MaximumScore, row.EnrollmentId, row.LearnerId, row.LearnerDisplayName, row.AttemptId, row.AttemptStatus, row.FinalizedAtUtc, row.CurrentScore, row.GradeStatus, row.IsReleased) { ReleasedAtUtc = row.ReleasedAtUtc })
             .ToArrayAsync(cancellationToken);
         return Page(dataAsOfUtc, query, totalCount, items);
     }
@@ -238,6 +244,7 @@ public sealed partial class EfDetailedReportReadService
         public decimal? CurrentScore { get; init; }
         public EvaluationRevisionStatus? EvaluationStatus { get; init; }
         public bool IsReleased { get; init; }
+        public DateTime? ReleasedAtUtc { get; init; }
     }
 
     private sealed class TeacherExamRow
@@ -256,5 +263,6 @@ public sealed partial class EfDetailedReportReadService
         public decimal? CurrentScore { get; init; }
         public ExamGradeRevisionStatus? GradeStatus { get; init; }
         public bool IsReleased { get; init; }
+        public DateTime? ReleasedAtUtc { get; init; }
     }
 }

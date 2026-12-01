@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace MakanApp.AiIntegrationProbe;
 
-internal sealed class LiveAiScenario(
+internal sealed partial class LiveAiScenario(
     MakanAppWebApplicationFactory factory,
     WebApplicationFactory<Program> application,
     LiveAiObservation observation,

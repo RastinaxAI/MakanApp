@@ -144,7 +144,7 @@ internal sealed class LiveAiObservationHandler(LiveAiObservation observation, Fa
             LiveAiProgram.EvidenceOutput.WriteLine(JsonSerializer.Serialize(new { stage = "real_ai_upstream_failure",
                 httpStatus = (int)response.StatusCode, errorCode }));
         }
-        else
+        else if (response.Content.Headers.ContentType?.MediaType == "application/json")
         {
             // فقط alias محدود نگه داشته می‌شود؛ هیچ پاسخ یا محتوای آموزشی ذخیره نمی‌شود.
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));

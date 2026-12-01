@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Ai;
 
-public sealed class EfAiScopeStore(MakanDbContext dbContext) : IAiScopeStore
+public sealed partial class EfAiScopeStore(MakanDbContext dbContext) : IAiScopeStore
 {
     public Task<Guid?> GetActiveLearnerOrganizationPersonIdAsync(
         Guid organizationId,

@@ -15,6 +15,7 @@ public sealed class AiConversationConfiguration : IEntityTypeConfiguration<AiCon
         builder.ToTable("AiConversations", "intelligence", table => {
             table.HasCheckConstraint("CK_AiConversations_Sequence", "[NextSequence] >= 1 AND [NextSequence] % 2 = 1");
             table.HasCheckConstraint("CK_AiConversations_Sources", "ISJSON([SourcePins]) = 1");
+            table.HasCheckConstraint("CK_AiConversations_EducationalClasses", "ISJSON([EducationalClassIds]) = 1");
         });
         builder.HasKey(x => x.Id);
         builder.HasAlternateKey(x => new { x.Id, x.OwnerUserId });
@@ -31,6 +32,15 @@ public sealed class AiConversationConfiguration : IEntityTypeConfiguration<AiCon
             value => value.ToArray());
         var sources = builder.Property(x => x.SourcePins).HasConversion(converter).HasMaxLength(4000).IsRequired();
         sources.Metadata.SetValueComparer(comparer);
+        var classConverter = new ValueConverter<IReadOnlyList<Guid>, string>(
+            value => JsonSerializer.Serialize(value, (JsonSerializerOptions?)null),
+            value => JsonSerializer.Deserialize<Guid[]>(value, (JsonSerializerOptions?)null)!);
+        var classComparer = new ValueComparer<IReadOnlyList<Guid>>(
+            (left, right) => left != null && right != null && left.SequenceEqual(right),
+            value => value.Aggregate(0, (hash, id) => HashCode.Combine(hash, id)), value => value.ToArray());
+        var classes = builder.Property(x => x.EducationalClassIds).HasConversion(classConverter).HasMaxLength(4000)
+            .HasDefaultValueSql("N'[]'").IsRequired();
+        classes.Metadata.SetValueComparer(classComparer);
         builder.HasIndex(x => new { x.OwnerUserId, x.UpdatedAtUtc, x.Id });
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
     }

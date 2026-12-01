@@ -63,7 +63,11 @@ public sealed record ReportQuerySpec(
     DateTime? FromUtc,
     DateTime? ToUtc,
     Guid? ClassId,
-    string Sort);
+    string Sort)
+{
+    // این selector فقط در سمت سرور ساخته می‌شود؛ گزارش تاریخی عمومی رفتار قبلی را حفظ می‌کند.
+    public bool ActiveClassesOnly { get; init; }
+}
 
 public enum DetailedReportAssessmentKind
 {
@@ -204,7 +208,10 @@ public sealed record TeacherAssignmentReportItem(
     bool? IsLate,
     decimal? CurrentScore,
     EvaluationRevisionStatus? EvaluationStatus,
-    bool IsReleased);
+    bool IsReleased)
+{
+    public DateTime? ReleasedAtUtc { get; init; }
+}
 
 public sealed record TeacherExamReportItem(
     Guid ExamId,
@@ -220,7 +227,10 @@ public sealed record TeacherExamReportItem(
     DateTime? FinalizedAtUtc,
     decimal? CurrentScore,
     ExamGradeRevisionStatus? GradeStatus,
-    bool IsReleased);
+    bool IsReleased)
+{
+    public DateTime? ReleasedAtUtc { get; init; }
+}
 
 public sealed record TeacherLearnerOverviewDto(
     DateTime DataAsOfUtc,

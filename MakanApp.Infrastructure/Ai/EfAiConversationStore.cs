@@ -85,7 +85,8 @@ public sealed class EfAiConversationStore(MakanDbContext db, TimeProvider clock)
     }
 
     public async Task CompleteAsync(Guid user, Guid conversation, Guid operation, byte[] binding, string userText, string assistantText,
-        IReadOnlyList<AiConversationSourcePin> sourcePins, Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct)
+        IReadOnlyList<AiConversationSourcePin> sourcePins, Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct,
+        IReadOnlyCollection<Guid>? educationalClassIds = null)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await LockOwner(user, ct);
@@ -102,6 +103,12 @@ public sealed class EfAiConversationStore(MakanDbContext db, TimeProvider clock)
             if (entity.SourcePins.Count != 0 && !entity.SourcePins.SequenceEqual(sourcePins.OrderBy(p => p.SourceId)))
                 throw Error(AiConversationErrorCodes.SourceBindingConflict);
             entity.BindSources(sourcePins, Now);
+        }
+        if (educationalClassIds is { Count: > 0 })
+        {
+            if (entity.EducationalClassIds.Concat(educationalClassIds).Distinct().Count() > AiConversation.MaximumEducationalClasses)
+                throw Error(AiConversationErrorCodes.SourceBindingConflict);
+            entity.BindEducationalClasses(educationalClassIds, Now);
         }
         var answer = prompt.Complete(userText, assistantText, Now);
         entity.Touch(Now); db.AiConversationTurns.Add(answer);
@@ -129,6 +136,6 @@ public sealed class EfAiConversationStore(MakanDbContext db, TimeProvider clock)
         IF @result < 0 THROW 51000, 'AI conversation lock unavailable.', 1;
         """, ct);
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
-    private static AiConversationState State(AiConversation entity) => new(entity.Id, entity.SourcePins.ToArray());
+    private static AiConversationState State(AiConversation entity) => new(entity.Id, entity.SourcePins.ToArray()) { EducationalClassIds = entity.EducationalClassIds.ToArray() };
     private static AiServiceException Error(string code) => new(code, "گفت‌وگوی مجاز و جاری AI در دسترس نیست.");
 }

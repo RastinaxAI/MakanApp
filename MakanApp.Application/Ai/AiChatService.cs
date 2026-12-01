@@ -8,7 +8,7 @@ namespace MakanApp.Application.Ai;
 
 public sealed partial class AiChatService(IAccessContextResolver accessContextResolver, IAiScopeStore scopeStore,
     IAiServiceClient client, IAiChatSources sources, IAiInvocationExecutor invocationExecutor,
-    IAiConversationStore conversations) : IAiChatService
+    IAiConversationStore conversations, IAiGenericChatContextBuilder educationalContext) : IAiChatService
 {
     public async Task<AiChatResult> ChatAsync(Guid userId, Guid sessionId, string correlationId, SendAiChatCommand command,
         CancellationToken cancellationToken, AiInvocationOptions? invocation = null)
@@ -77,6 +77,8 @@ public sealed partial class AiChatService(IAccessContextResolver accessContextRe
             async (state, token) =>
             {
                 await EnsureCurrent(context, learner, userId, sessionId, token);
+                await educationalContext.ReauthorizeHistoryAsync(context, learner, state.EducationalClassIds, token);
+                await EnsureCurrent(context, learner, userId, sessionId, token);
                 await sources.ReauthorizeHistoryAsync(userId, sessionId, state.SourcePins, null, token);
             }, ct);
         return new(result.State.ConversationId.ToString("N"), result.History);
@@ -89,7 +91,7 @@ public sealed partial class AiChatService(IAccessContextResolver accessContextRe
             {
                 await prepared.Authorize(state, token);
                 await sources.ReauthorizeHistoryAsync(prepared.Context.UserId, prepared.Context.SessionId, pins, prepared.Options.Payer, token);
-            }, ct);
+            }, ct, AiContextProjection.ClassIds(prepared.Wire.Context));
     private static AiConversationSourcePin[] Pins(AiChatSourcePlan plan) => plan.Versions.OrderBy(x => x.SourceId).Select(x => new AiConversationSourcePin(x.SourceId, x.Version)).ToArray();
     private static AiServiceException Invalid() => new(AiServiceErrorCodes.InvalidRequest, "درخواست گفت‌وگوی AI معتبر نیست.");
     private static AiServiceException Denied() => new(AiServiceErrorCodes.ContextNotAllowed, "زمینهٔ مجاز و جاری لازم است.");

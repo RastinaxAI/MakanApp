@@ -32,13 +32,14 @@ internal sealed class MemoryAiConversations : IAiConversationStore
         return (State(entity), AiHistoryWindow.Select(pairs));
     }
     public async Task CompleteAsync(Guid user, Guid id, Guid operation, byte[] binding, string prompt, string answer,
-        IReadOnlyList<AiConversationSourcePin> pins, Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct)
+        IReadOnlyList<AiConversationSourcePin> pins, Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct, IReadOnlyCollection<Guid>? educationalClassIds = null)
     {
         var entity = _conversations[id]; Ensure(entity, user, binding); await authorize(State(entity), ct);
         if (pins.Count != 0) entity.BindSources(pins, DateTime.UtcNow);
+        if (educationalClassIds is not null) entity.BindEducationalClasses(educationalClassIds, DateTime.UtcNow);
         _turns.Add(_turns.Single(x => x.OwnerUserId == user && x.OperationId == operation && x.Role == AiConversationTurnRole.User).Complete(prompt, answer, DateTime.UtcNow));
     }
-    private static AiConversationState State(AiConversation entity) => new(entity.Id, entity.SourcePins);
+    private static AiConversationState State(AiConversation entity) => new(entity.Id, entity.SourcePins) { EducationalClassIds = entity.EducationalClassIds.ToArray() };
     private static void Ensure(AiConversation entity, Guid user, byte[] binding)
     {
         if (entity.OwnerUserId != user || !entity.ContextFingerprint.SequenceEqual(binding)) throw new AiServiceException(AiConversationErrorCodes.NotFound, "پیدا نشد");

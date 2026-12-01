@@ -24,6 +24,7 @@ public interface IDetailedReportService
 
 public interface IDetailedReportReadService
 {
+    Task<ReportPage<StudentReleasedGradeReportItem>> ReadParentReleasedGradesAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken);
     Task<AttendanceReportPage<StudentAttendanceReportItem>> ReadStudentAttendanceAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken);
     Task<ReportPage<StudentAssignmentReportItem>> ReadStudentAssignmentsAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken);
     Task<ReportPage<StudentExamReportItem>> ReadStudentExamsAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken);

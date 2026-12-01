@@ -18,6 +18,13 @@ public interface IAiChatService
 
 public interface IAiScopeStore
 {
+    Task<IReadOnlyCollection<AiLearnerClassScope>> GetAuthorizedChatClassesAsync(AccessContext context, Guid? learnerId,
+        IReadOnlyCollection<Guid>? classIds, int maximumCount, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AiChatPublishedAssignment>> GetPublishedChatAssignmentsAsync(Guid organizationId,
+        Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AiChatPublishedExam>> GetPublishedChatExamsAsync(Guid organizationId,
+        Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken);
+
     Task<Guid?> GetActiveLearnerOrganizationPersonIdAsync(
         Guid organizationId,
         Guid userId,

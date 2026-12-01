@@ -23,7 +23,7 @@ public interface IAssistantContextStore
 
 // زمینهٔ Assistant انتخاب مستقلی است؛ هیچ فیلد Workspace در UserSession نوشته نمی‌شود.
 public sealed class AssistantContextResolver(IAccessContextResolver schoolContext, IAccountOperationContextResolver accounts,
-    IAssistantContextStore store, IOrganizationStore organizations, IGuardianStore guardians, ISchoolReadStore school, TimeProvider clock) : IAccessContextResolver
+    IAssistantContextStore store, IOrganizationStore organizations, IGuardianStore guardians, ISchoolReadStore school, IAiScopeStore scopes, TimeProvider clock) : IAccessContextResolver
 {
     public async Task<AccessContext> ResolveAsync(Guid userId, Guid sessionId, CancellationToken ct)
     {
@@ -74,8 +74,14 @@ public sealed class AssistantContextResolver(IAccessContextResolver schoolContex
                 throw AiContextAuthorization.NotAllowed();
             context = context with { SubjectOrganizationPersonId = child };
         }
-        if (command.ClassId is Guid classId && !await school.CanManageClassAsync(context, classId, ct) && !await school.CanStudyClassAsync(context, classId, ct))
-            throw AiContextAuthorization.NotAllowed();
+        if (command.ClassId is Guid classId)
+        {
+            // Parent فقط دادهٔ فرزند تأییدشدهٔ همین بافت را می‌خواند؛ مجوز Study یا مدیریت مدرسه ایجاد نمی‌شود.
+            var allowed = role == OrganizationRole.Parent
+                ? context.SubjectOrganizationPersonId is Guid learner && await scopes.GetActiveLearnerClassAsync(workspace.OrganizationId, learner, classId, ct) is not null
+                : await school.CanManageClassAsync(context, classId, ct) || await school.CanStudyClassAsync(context, classId, ct);
+            if (!allowed) throw AiContextAuthorization.NotAllowed();
+        }
         return context;
     }
     private static SelectAssistantContextCommand ToCommand(AssistantContextSelection s) => new(s.Kind, s.LastClientOperationId, s.MembershipId, s.Role, s.SubjectOrganizationPersonId, s.ClassId);

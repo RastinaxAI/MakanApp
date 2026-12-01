@@ -37,7 +37,7 @@ internal static class LiveAiProgram
             allowRemoteHttps && allowWireGuard ||
             (!selectedArgs.SequenceEqual(["--run-live"]) && !authorizationOnly && !serviceAuthOnly && !evidenceOnly &&
              operation is not ("focused_three" or "parent_child_summary" or "remaining_roles" or
-                 "remaining_managers" or "manager_student_insight" or "personal_chat")))
+                 "remaining_managers" or "manager_student_insight" or "personal_chat" or "generic_context")))
         {
             Console.WriteLine("اجرای واقعی فقط با --run-live و انتخاب صریح محیط مجاز است.");
             return 2;
@@ -131,7 +131,9 @@ internal static class LiveAiProgram
                 {
                     Converters = { new JsonStringEnumConverter() }
                 };
-                if (operation == "personal_chat")
+                if (operation == "generic_context")
+                    await new LiveAiScenario(factory, application, observation, jsonOptions, options.TimeoutSeconds).RunGenericContextAsync();
+                else if (operation == "personal_chat")
                     await new LivePersonalAiScenario(factory, application, observation, jsonOptions).RunAsync();
                 else
                     await new LiveAiScenario(factory, application, observation, jsonOptions, options.TimeoutSeconds, evidence)

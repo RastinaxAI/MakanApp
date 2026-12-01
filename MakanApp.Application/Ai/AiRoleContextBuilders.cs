@@ -27,11 +27,15 @@ public sealed class StudentContextBuilder(
             context.OrganizationId!.Value,
             context.UserId,
             cancellationToken) ?? throw AiContextAuthorization.NotAllowed();
-        var learnerClasses = await scopeStore.GetActiveLearnerClassesAsync(
-            context.OrganizationId.Value,
-            learnerId,
-            AiContextLimits.Subjects,
-            cancellationToken);
+        IReadOnlyCollection<AiLearnerClassScope> learnerClasses;
+        if (context.AssistantClassId is Guid selectedClass)
+        {
+            var selected = await scopeStore.GetActiveLearnerClassAsync(context.OrganizationId.Value, learnerId, selectedClass, cancellationToken)
+                ?? throw AiContextAuthorization.NotAllowed();
+            learnerClasses = [selected];
+        }
+        else learnerClasses = await scopeStore.GetActiveLearnerClassesAsync(
+            context.OrganizationId.Value, learnerId, AiContextLimits.Subjects, cancellationToken);
         if (learnerClasses.Count == 0)
         {
             throw AiContextAuthorization.NotAllowed();
@@ -40,22 +44,22 @@ public sealed class StudentContextBuilder(
         var assignments = await reports.ReadStudentAssignmentsAsync(
             context,
             now,
-            AiReportQueries.Assignments(),
+            AiReportQueries.Assignments(context.AssistantClassId),
             cancellationToken);
         var exams = await reports.ReadStudentExamsAsync(
             context,
             now,
-            AiReportQueries.Exams(),
+            AiReportQueries.Exams(context.AssistantClassId),
             cancellationToken);
         var grades = await reports.ReadStudentGradesAsync(
             context,
             now,
-            AiReportQueries.Grades(),
+            AiReportQueries.Grades(context.AssistantClassId),
             cancellationToken);
         var attendance = await reports.ReadStudentAttendanceAsync(
             context,
             now,
-            AiReportQueries.Attendance(now),
+            AiReportQueries.Attendance(now, context.AssistantClassId),
             cancellationToken);
         var subjects = assignments.Items
             .Select(item => (item.ClassId, item.ClassTitle))
@@ -64,7 +68,7 @@ public sealed class StudentContextBuilder(
 
         return new AiStudentContext(
             AiContextAuthorization.Actor(context),
-            AiContextAuthorization.Scope(context, learnerId),
+            AiContextAuthorization.Scope(context, learnerId, context.AssistantClassId),
             new AiAuthorizedContext(
                 AiContextProjection.Subjects(subjects),
                 AiContextProjection.StudentGrades(grades.Items),
@@ -144,28 +148,29 @@ public sealed class ParentChildContextBuilder(
         var assignments = await reports.ReadParentAssignmentsAsync(
             context,
             now,
-            AiReportQueries.Assignments(),
+            AiReportQueries.Assignments(context.AssistantClassId),
             cancellationToken);
         var exams = await reports.ReadParentExamsAsync(
             context,
             now,
-            AiReportQueries.Exams(),
+            AiReportQueries.Exams(context.AssistantClassId),
             cancellationToken);
         var attendance = await reports.ReadParentAttendanceAsync(
             context,
             now,
-            AiReportQueries.Attendance(now),
+            AiReportQueries.Attendance(now, context.AssistantClassId),
             cancellationToken);
+        var grades = await reports.ReadParentReleasedGradesAsync(context, now, AiReportQueries.Grades(context.AssistantClassId), cancellationToken);
         var subjects = assignments.Items
             .Select(item => (item.ClassId, item.ClassTitle))
             .Concat(exams.Items.Select(item => (item.ClassId, item.ClassTitle)));
 
         return new AiParentChildContext(
             AiContextAuthorization.Actor(context),
-            AiContextAuthorization.Scope(context, learnerId),
+            AiContextAuthorization.Scope(context, learnerId, context.AssistantClassId),
             new AiAuthorizedContext(
                 AiContextProjection.Subjects(subjects),
-                ParentGradeItems(assignments.Items, exams.Items),
+                AiContextProjection.StudentGrades(grades.Items),
                 AiContextProjection.ParentAssignments(assignments.Items),
                 AiContextProjection.ParentExams(exams.Items),
                 AiContextProjection.ParentActivity(attendance.Items)));
@@ -271,6 +276,8 @@ public sealed class TeacherClassContextBuilder(
                 ("assessmentType", "Assignment"),
                 ("assessmentId", item.AssignmentId.ToString("D")),
                 ("studentId", item.LearnerOrganizationPersonId.ToString("D")),
+                ("title", AiContextProjection.Trim(item.Title, 200)),
+                ("releasedAtUtc", item.ReleasedAtUtc),
                 ("score", item.CurrentScore),
                 ("maxScore", item.MaximumScore)));
         var examGrades = exams
@@ -279,6 +286,8 @@ public sealed class TeacherClassContextBuilder(
                 ("assessmentType", "Exam"),
                 ("assessmentId", item.ExamId.ToString("D")),
                 ("studentId", item.LearnerOrganizationPersonId.ToString("D")),
+                ("title", AiContextProjection.Trim(item.Title, 200)),
+                ("releasedAtUtc", item.ReleasedAtUtc),
                 ("score", item.CurrentScore),
                 ("maxScore", item.MaximumScore)));
         return assignmentGrades.Concat(examGrades).Take(AiContextLimits.Grades).ToArray();
@@ -557,16 +566,16 @@ internal static class AiContextAuthorization
 internal static class AiReportQueries
 {
     public static ReportQuerySpec Assignments(Guid? classId = null) =>
-        new(1, AiContextLimits.Assignments, null, null, classId, "duedesc");
+        new(1, AiContextLimits.Assignments, null, null, classId, "aiupcoming") { ActiveClassesOnly = true };
 
     public static ReportQuerySpec Exams(Guid? classId = null) =>
-        new(1, AiContextLimits.Exams, null, null, classId, "availabledesc");
+        new(1, AiContextLimits.Exams, null, null, classId, "aiupcoming") { ActiveClassesOnly = true };
 
-    public static ReportQuerySpec Grades() =>
-        new(1, AiContextLimits.Grades, null, null, null, "releaseddesc");
+    public static ReportQuerySpec Grades(Guid? classId = null) =>
+        new(1, AiContextLimits.Grades, null, null, classId, "releaseddesc") { ActiveClassesOnly = true };
 
     public static ReportQuerySpec Attendance(DateTime now, Guid? classId = null) =>
-        new(1, AiContextLimits.Activity, now.AddDays(-90), now, classId, "occurreddesc");
+        new(1, AiContextLimits.Activity, now.AddDays(-90), now, classId, "occurreddesc") { ActiveClassesOnly = true };
 
     public static ReportQuerySpec TeacherAssignments() =>
         new(1, AiContextLimits.ClassStudents, null, null, null, "duedesc");

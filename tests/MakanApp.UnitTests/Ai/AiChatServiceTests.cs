@@ -24,7 +24,7 @@ public sealed class AiChatServiceTests
         var resolver = new StubContextResolver(context);
         var scopeStore = new StubScopeStore { LearnerId = Guid.NewGuid() };
         var client = new RecordingClient();
-        var service = new AiChatService(resolver, scopeStore, client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+        var service = new AiChatService(resolver, scopeStore, client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
 
         var result = await service.ChatAsync(
             context.UserId,
@@ -40,7 +40,9 @@ public sealed class AiChatServiceTests
         Assert.Equal(context.OrganizationId!.Value.ToString("D"), client.Request.Scope.OrganizationId);
         Assert.Equal(context.OrganizationId.Value.ToString("D"), client.Request.Scope.SchoolId);
         Assert.Equal("پرسش", client.Request.Message.Text);
-        Assert.Empty(client.Request.Context.Subjects);
+        var subject = Assert.Single(client.Request.Context.Subjects);
+        Assert.Equal(FixtureEducationalContext.ClassId.ToString("D"), subject["classId"].GetString());
+        Assert.Equal("کلاس مجاز آزمایشی", subject["title"].GetString());
         Assert.Null(client.Request.Scope.ClassId);
         var expectedLearner = role == OrganizationRole.Student ? scopeStore.LearnerId : childId;
         Assert.Equal(expectedLearner?.ToString("D"), client.Request.Scope.StudentId);
@@ -56,7 +58,7 @@ public sealed class AiChatServiceTests
         var service = new AiChatService(
             new StubContextResolver(context),
             new StubScopeStore(),
-            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
 
         var error = await Assert.ThrowsAsync<AiServiceException>(() => service.ChatAsync(
             context.UserId,
@@ -76,7 +78,7 @@ public sealed class AiChatServiceTests
         var context = new AccessContext(user, user, Guid.NewGuid(), WorkspaceType.Personal, null, null, null, null);
         var client = new RecordingClient();
         var service = new AiChatService(new StubContextResolver(context), new StubScopeStore(), client,
-            new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+            new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
 
         var result = await service.ChatAsync(user, context.SessionId,
             "personal-contract", new SendAiChatCommand("پرسش شخصی", null), default);
@@ -97,7 +99,7 @@ public sealed class AiChatServiceTests
         var service = new AiChatService(
             new StubContextResolver(context),
             new StubScopeStore(),
-            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
 
         var error = await Assert.ThrowsAsync<AiServiceException>(() => service.ChatAsync(
             context.UserId,
@@ -120,7 +122,7 @@ public sealed class AiChatServiceTests
         var service = new AiChatService(
             new StubContextResolver(context),
             new StubScopeStore(),
-            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+            client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
 
         var error = await Assert.ThrowsAsync<AiServiceException>(() => service.ChatAsync(
             context.UserId,
@@ -139,7 +141,7 @@ public sealed class AiChatServiceTests
         var context = OrganizationContext(OrganizationRole.Teacher) with { AssistantClassId = Guid.NewGuid() };
         var resolver = new StubContextResolver(context);
         var client = new RecordingClient { AfterResponse = () => resolver.Current = context with { AssistantClassId = Guid.NewGuid() } };
-        var service = new AiChatService(resolver, new StubScopeStore(), client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations());
+        var service = new AiChatService(resolver, new StubScopeStore(), client, new NoSourceSelection(), new DirectInvocation(), new MemoryAiConversations(), new FixtureEducationalContext());
         var error = await Assert.ThrowsAsync<AiServiceException>(() => service.ChatAsync(context.UserId, context.SessionId,
             "class-context-race", new SendAiChatCommand("private class question", null), default));
         Assert.Equal(AiServiceErrorCodes.ContextNotAllowed, error.Code);
@@ -167,8 +169,23 @@ public sealed class AiChatServiceTests
             CancellationToken cancellationToken) => Task.FromResult(Current);
     }
 
+    private sealed class FixtureEducationalContext : IAiGenericChatContextBuilder
+    {
+        public static readonly Guid ClassId = Guid.Parse("c5c6e7d8-13b1-4f3f-a312-62249e0ee603");
+        public Task<AiAuthorizedContext> BuildAsync(AccessContext context, Guid? learnerId, CancellationToken ct) =>
+            Task.FromResult(new AiAuthorizedContext([new Dictionary<string, System.Text.Json.JsonElement> {
+                ["classId"] = System.Text.Json.JsonSerializer.SerializeToElement(ClassId.ToString("D")),
+                ["title"] = System.Text.Json.JsonSerializer.SerializeToElement("کلاس مجاز آزمایشی") }], [], [], [], []));
+        public Task ReauthorizeAsync(AccessContext context, Guid? learnerId, AiChatAuthorizedContext snapshot, CancellationToken ct) => Task.CompletedTask;
+        public Task ReauthorizeHistoryAsync(AccessContext context, Guid? learnerId, IReadOnlyCollection<Guid> ids, CancellationToken ct) => Task.CompletedTask;
+    }
+
     private sealed class StubScopeStore : IAiScopeStore
     {
+        public Task<IReadOnlyCollection<AiLearnerClassScope>> GetAuthorizedChatClassesAsync(AccessContext context, Guid? learnerId, IReadOnlyCollection<Guid>? classIds, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiLearnerClassScope>>([]);
+        public Task<IReadOnlyCollection<AiChatPublishedAssignment>> GetPublishedChatAssignmentsAsync(Guid organizationId, Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiChatPublishedAssignment>>([]);
+        public Task<IReadOnlyCollection<AiChatPublishedExam>> GetPublishedChatExamsAsync(Guid organizationId, Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiChatPublishedExam>>([]);
+
         public Guid? LearnerId { get; init; }
 
         public Task<Guid?> GetActiveLearnerOrganizationPersonIdAsync(

@@ -29,13 +29,14 @@ public sealed partial class AiChatService
             wire = new(Guid.NewGuid().ToString("N"), correlation, command.ConversationId?.ToString("N"),
                 new(user.ToString("D"), context.ActiveRole!.Value.ToString()),
                 new(context.OrganizationId!.Value.ToString("D"), context.OrganizationId.Value.ToString("D"),
-                    context.AssistantClassId?.ToString("D"), learner?.ToString("D")), new(command.Message.Trim()), AiAuthorizedContext.Empty);
+                    context.AssistantClassId?.ToString("D"), learner?.ToString("D")), new(command.Message.Trim()), await educationalContext.BuildAsync(context, learner, ct));
             intent = wire;
         }
-        // درخواست سادهٔ قدیمی همان hash را دارد؛ history و شناسهٔ ساخته‌شدهٔ سرور جزو intent نیستند.
+        // intent متعلق به درخواست کلاینت است؛ snapshot تازهٔ سرور نباید Retry همان OperationId را به intent دیگری تبدیل کند.
         var plain = !streaming && profile is null && command.Mode is null && command.SourceIntent is null &&
             command.SelectedSourceIds?.Count is not > 0 && command.SelectedSources?.Count is not > 0;
-        var hash = plain ? AiInvocationExecutor.Fingerprint(intent, context) : SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {
+        var fingerprintIntent = intent is AiChatRequest chat ? chat with { Context = AiAuthorizedContext.Empty } : intent;
+        var hash = plain ? AiInvocationExecutor.Fingerprint(fingerprintIntent, context) : SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {
             Kind = "adaptive-chat-v1", Streaming = streaming, command.ConversationId, Message = command.Message.Trim(), Profile = profile,
             command.Mode, command.SourceIntent, Sources = AiSourceSelection.Canonicalize(command.SelectedSourceIds),
             ExactVersions = command.SelectedSources?.OrderBy(x => x.SourceId).ToArray(), Binding = Convert.ToHexString(binding) }));
@@ -51,6 +52,11 @@ public sealed partial class AiChatService
         }
         async Task Authorize(AiConversationState state, CancellationToken token)
         {
+            await EnsureCurrent(context, learner, user, session, token);
+            if (state.EducationalClassIds.Concat(AiContextProjection.ClassIds(wire.Context)).Distinct().Count() > AiConversation.MaximumEducationalClasses)
+                throw new AiServiceException(AiConversationErrorCodes.SourceBindingConflict, "دامنه آموزشی History پر شده است؛ گفت‌وگوی تازه شروع کنید.");
+            await educationalContext.ReauthorizeAsync(context, learner, wire.Context, token);
+            await educationalContext.ReauthorizeHistoryAsync(context, learner, state.EducationalClassIds, token);
             await EnsureCurrent(context, learner, user, session, token);
             await sources.ReauthorizeSelectionAsync(plan, token);
             await sources.ReauthorizeHistoryAsync(user, session, state.SourcePins, options.Payer, token);

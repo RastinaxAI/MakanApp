@@ -361,6 +361,7 @@ public static class DependencyInjection
         services.AddScoped<IAiScopeStore, EfAiScopeStore>();
         services.AddScoped<IAiConversationStore, EfAiConversationStore>();
         services.AddScoped<IAiChatSources, AiChatSources>();
+        services.AddScoped<IAiGenericChatContextBuilder, AiGenericChatContextBuilder>();
         services.AddScoped<IAiChatService>(sp => ActivatorUtilities.CreateInstance<AiChatService>(sp, sp.GetRequiredService<AssistantContextResolver>()));
         services.AddScoped<IAiInvocationExecutor>(sp => ActivatorUtilities.CreateInstance<AiInvocationExecutor>(sp, sp.GetRequiredService<AssistantContextResolver>()));
         services.AddScoped<IAiRuntimeAvailability, AiRuntimeAvailability>();

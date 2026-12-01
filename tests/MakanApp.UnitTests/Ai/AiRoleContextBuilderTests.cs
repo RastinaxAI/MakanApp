@@ -10,7 +10,7 @@ using Xunit;
 
 namespace MakanApp.UnitTests.Ai;
 
-public sealed class AiRoleContextBuilderTests
+public sealed partial class AiRoleContextBuilderTests
 {
     private static readonly DateTime NowUtc = new(2026, 10, 13, 10, 0, 0, DateTimeKind.Utc);
 
@@ -239,6 +239,10 @@ public sealed class AiRoleContextBuilderTests
 
     private sealed class FakeScopeStore : IAiScopeStore
     {
+        public Task<IReadOnlyCollection<AiLearnerClassScope>> GetAuthorizedChatClassesAsync(AccessContext context, Guid? learnerId, IReadOnlyCollection<Guid>? classIds, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiLearnerClassScope>>(LearnerClasses.Where(c => (!context.AssistantClassId.HasValue || context.AssistantClassId == c.ClassId) && (classIds is null || classIds.Contains(c.ClassId))).Take(maximumCount).ToArray());
+        public Task<IReadOnlyCollection<AiChatPublishedAssignment>> GetPublishedChatAssignmentsAsync(Guid organizationId, Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiChatPublishedAssignment>>([]);
+        public Task<IReadOnlyCollection<AiChatPublishedExam>> GetPublishedChatExamsAsync(Guid organizationId, Guid classId, DateTime nowUtc, int maximumCount, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<AiChatPublishedExam>>([]);
+
         public Guid? LearnerId { get; init; }
         public AiSelectedHomework? Homework { get; init; }
         public AiSelectedExam? Exam { get; init; }
@@ -254,6 +258,7 @@ public sealed class AiRoleContextBuilderTests
 
     private sealed class FakeReports : IDetailedReportReadService
     {
+        public Task<ReportPage<StudentReleasedGradeReportItem>> ReadParentReleasedGradesAsync(AccessContext context, DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken) => Task.FromResult(new ReportPage<StudentReleasedGradeReportItem>(dataAsOfUtc, 1, 10, 0, []));
         public bool HasTeacherAssignment { get; init; }
         public TeacherLearnerOverviewDto? TeacherLearner { get; init; }
         public ManagerClassPerformanceDto? ManagerClass { get; init; }

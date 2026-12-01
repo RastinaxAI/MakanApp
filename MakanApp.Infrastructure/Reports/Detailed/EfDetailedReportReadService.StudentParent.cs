@@ -69,6 +69,8 @@ public sealed partial class EfDetailedReportReadService
             from attendance in attendances.DefaultIfEmpty()
             where session.OrganizationId == organizationId &&
                   enrollment.LearnerOrganizationPersonId == learnerId &&
+                  (!query.ActiveClassesOnly || enrollment.Status == EnrollmentStatus.Active && enrollment.EndedAtUtc == null &&
+                      academicClass.Status == ClassStatus.Active && academicClass.EndedAtUtc == null) &&
                   enrollment.EnrolledAtUtc <= session.EndUtc &&
                   (enrollment.EndedAtUtc == null || enrollment.EndedAtUtc >= session.StartUtc) &&
                   session.Status != SessionStatus.Cancelled &&
@@ -101,7 +103,7 @@ public sealed partial class EfDetailedReportReadService
 
         var rows = CreateAssignmentRows(context.OrganizationId!.Value, learnerId.Value, query);
         var totalCount = await rows.CountAsync(cancellationToken);
-        var ordered = OrderAssignments(rows, query.Sort);
+        var ordered = OrderAssignments(rows, query.Sort, dataAsOfUtc);
         var items = await ordered.Skip(Skip(query)).Take(query.PageSize)
             .Select(row => new StudentAssignmentReportItem(row.AssignmentId, row.AssignmentVersionId, row.ClassId, row.ClassTitle, row.Title, row.AssignmentStatus, row.DueAtUtc, row.MaximumScore, row.SubmissionStatus, row.SubmittedAtUtc, row.IsLate, row.ReleasedScore, row.LearnerFeedback, row.ReleasedAtUtc))
             .ToArrayAsync(cancellationToken);
@@ -112,7 +114,7 @@ public sealed partial class EfDetailedReportReadService
     {
         var rows = CreateAssignmentRows(context.OrganizationId!.Value, context.SubjectOrganizationPersonId!.Value, query);
         var totalCount = await rows.CountAsync(cancellationToken);
-        var ordered = OrderAssignments(rows, query.Sort);
+        var ordered = OrderAssignments(rows, query.Sort, dataAsOfUtc);
         var items = await ordered.Skip(Skip(query)).Take(query.PageSize)
             .Select(row => new ParentAssignmentReportItem(row.AssignmentId, row.AssignmentVersionId, row.ClassId, row.ClassTitle, row.Title, row.AssignmentStatus, row.DueAtUtc, row.MaximumScore, row.SubmissionStatus, row.SubmittedAtUtc, row.IsLate, row.ReleasedScore, row.GuardianFeedback, row.ReleasedAtUtc))
             .ToArrayAsync(cancellationToken);
@@ -137,6 +139,8 @@ public sealed partial class EfDetailedReportReadService
                 select new { evaluation.Score, evaluation.LearnerFeedback, GuardianFeedback = evaluation.GuardianVisibleFeedback, release.ReleasedAtUtc }).FirstOrDefault()
             where recipient.OrganizationId == organizationId &&
                   enrollment.LearnerOrganizationPersonId == learnerId &&
+                  (!query.ActiveClassesOnly || enrollment.Status == EnrollmentStatus.Active && enrollment.EndedAtUtc == null &&
+                      academicClass.Status == ClassStatus.Active && academicClass.EndedAtUtc == null) &&
                   (assignment.Status == AssignmentStatus.Published || assignment.Status == AssignmentStatus.Closed) &&
                   version.PublishedAtUtc != null &&
                   (!query.ClassId.HasValue || recipient.ClassId == query.ClassId.Value) &&
@@ -163,8 +167,11 @@ public sealed partial class EfDetailedReportReadService
         return rows.AsNoTracking();
     }
 
-    private static IOrderedQueryable<AssignmentReportRow> OrderAssignments(IQueryable<AssignmentReportRow> rows, string sort) => sort switch
+    private static IOrderedQueryable<AssignmentReportRow> OrderAssignments(IQueryable<AssignmentReportRow> rows, string sort, DateTime nowUtc) => sort switch
     {
+        "aiupcoming" => rows.OrderBy(row => row.DueAtUtc < nowUtc)
+            .ThenBy(row => row.DueAtUtc >= nowUtc ? row.DueAtUtc : DateTime.MaxValue)
+            .ThenByDescending(row => row.DueAtUtc).ThenBy(row => row.AssignmentId),
         "dueasc" => rows.OrderBy(row => row.DueAtUtc).ThenBy(row => row.AssignmentId),
         "titleasc" => rows.OrderBy(row => row.Title).ThenBy(row => row.AssignmentId),
         _ => rows.OrderByDescending(row => row.DueAtUtc).ThenBy(row => row.AssignmentId)
@@ -180,7 +187,7 @@ public sealed partial class EfDetailedReportReadService
 
         var rows = CreateExamRows(context.OrganizationId!.Value, learnerId.Value, query);
         var totalCount = await rows.CountAsync(cancellationToken);
-        var ordered = OrderExams(rows, query.Sort);
+        var ordered = OrderExams(rows, query.Sort, dataAsOfUtc);
         var items = await ordered.Skip(Skip(query)).Take(query.PageSize)
             .Select(row => new StudentExamReportItem(row.ExamId, row.ExamVersionId, row.ClassId, row.ClassTitle, row.Title, row.AvailableFromUtc, row.AvailableUntilUtc, row.DurationMinutes, row.MaximumAttempts, row.MaximumScore, row.AttemptCount, row.LatestAttemptStatus, row.LatestStartedAtUtc, row.LatestFinalizedAtUtc, row.ReleasedScore, row.LearnerFeedback, row.ReleasedAtUtc))
             .ToArrayAsync(cancellationToken);
@@ -191,7 +198,7 @@ public sealed partial class EfDetailedReportReadService
     {
         var rows = CreateExamRows(context.OrganizationId!.Value, context.SubjectOrganizationPersonId!.Value, query);
         var totalCount = await rows.CountAsync(cancellationToken);
-        var ordered = OrderExams(rows, query.Sort);
+        var ordered = OrderExams(rows, query.Sort, dataAsOfUtc);
         var items = await ordered.Skip(Skip(query)).Take(query.PageSize)
             .Select(row => new ParentExamReportItem(row.ExamId, row.ExamVersionId, row.ClassId, row.ClassTitle, row.Title, row.AvailableFromUtc, row.AvailableUntilUtc, row.DurationMinutes, row.MaximumScore, row.AttemptCount, row.LatestAttemptStatus, row.LatestFinalizedAtUtc, row.ReleasedScore, row.GuardianFeedback, row.ReleasedAtUtc))
             .ToArrayAsync(cancellationToken);
@@ -217,7 +224,10 @@ public sealed partial class EfDetailedReportReadService
             where exam.OrganizationId == organizationId &&
                   exam.Status == ExamStatus.Published &&
                   version.Status == ExamVersionStatus.Published &&
+                  (!query.ActiveClassesOnly || exam.LatestPublishedVersionNumber == version.VersionNumber) &&
                   enrollment.LearnerOrganizationPersonId == learnerId &&
+                  (!query.ActiveClassesOnly || enrollment.Status == EnrollmentStatus.Active && enrollment.EndedAtUtc == null &&
+                      academicClass.Status == ClassStatus.Active && academicClass.EndedAtUtc == null) &&
                   enrollment.EnrolledAtUtc <= version.AvailableUntilUtc &&
                   (enrollment.EndedAtUtc == null || enrollment.EndedAtUtc >= version.AvailableFromUtc) &&
                   (!query.ClassId.HasValue || exam.ClassId == query.ClassId.Value) &&
@@ -247,8 +257,11 @@ public sealed partial class EfDetailedReportReadService
         return rows.AsNoTracking();
     }
 
-    private static IOrderedQueryable<ExamReportRow> OrderExams(IQueryable<ExamReportRow> rows, string sort) => sort switch
+    private static IOrderedQueryable<ExamReportRow> OrderExams(IQueryable<ExamReportRow> rows, string sort, DateTime nowUtc) => sort switch
     {
+        "aiupcoming" => rows.OrderBy(row => row.AvailableUntilUtc < nowUtc)
+            .ThenBy(row => row.AvailableUntilUtc >= nowUtc ? row.AvailableFromUtc : DateTime.MaxValue)
+            .ThenByDescending(row => row.AvailableUntilUtc).ThenBy(row => row.ExamId),
         "availableasc" => rows.OrderBy(row => row.AvailableFromUtc).ThenBy(row => row.ExamId),
         "titleasc" => rows.OrderBy(row => row.Title).ThenBy(row => row.ExamId),
         _ => rows.OrderByDescending(row => row.AvailableFromUtc).ThenBy(row => row.ExamId)
@@ -262,6 +275,16 @@ public sealed partial class EfDetailedReportReadService
             return Page(dataAsOfUtc, query, 0, Array.Empty<StudentReleasedGradeReportItem>());
         }
 
+        return await ReadReleasedGradesAsync(context, learnerId.Value, dataAsOfUtc, query, cancellationToken);
+    }
+
+    public Task<ReportPage<StudentReleasedGradeReportItem>> ReadParentReleasedGradesAsync(AccessContext context,
+        DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken) =>
+        ReadReleasedGradesAsync(context, context.SubjectOrganizationPersonId!.Value, dataAsOfUtc, query, cancellationToken);
+
+    private async Task<ReportPage<StudentReleasedGradeReportItem>> ReadReleasedGradesAsync(AccessContext context, Guid learnerId,
+        DateTime dataAsOfUtc, ReportQuerySpec query, CancellationToken cancellationToken)
+    {
         var organizationId = context.OrganizationId!.Value;
         var assignmentGrades =
             from release in _dbContext.GradeReleases
@@ -270,7 +293,9 @@ public sealed partial class EfDetailedReportReadService
             join enrollment in _dbContext.Enrollments on new { attempt.OrganizationId, Id = attempt.EnrollmentId } equals new { OrganizationId = (Guid?)enrollment.OrganizationId, Id = (Guid?)enrollment.Id }
             join version in _dbContext.AssignmentVersions on new { attempt.OrganizationId, Id = attempt.AssignmentVersionId } equals new { version.OrganizationId, version.Id }
             join academicClass in _dbContext.Classes on new { attempt.OrganizationId, Id = version.ClassId } equals new { OrganizationId = (Guid?)academicClass.OrganizationId, academicClass.Id }
-            where release.OrganizationId == organizationId && enrollment.LearnerOrganizationPersonId == learnerId && evaluation.Status == EvaluationRevisionStatus.Released && (!query.ClassId.HasValue || version.ClassId == query.ClassId.Value) && (!query.FromUtc.HasValue || release.ReleasedAtUtc >= query.FromUtc.Value) && (!query.ToUtc.HasValue || release.ReleasedAtUtc <= query.ToUtc.Value)
+            where release.OrganizationId == organizationId && enrollment.LearnerOrganizationPersonId == learnerId &&
+                  (!query.ActiveClassesOnly || enrollment.Status == EnrollmentStatus.Active && enrollment.EndedAtUtc == null &&
+                      academicClass.Status == ClassStatus.Active && academicClass.EndedAtUtc == null) && evaluation.Status == EvaluationRevisionStatus.Released && (!query.ClassId.HasValue || version.ClassId == query.ClassId.Value) && (!query.FromUtc.HasValue || release.ReleasedAtUtc >= query.FromUtc.Value) && (!query.ToUtc.HasValue || release.ReleasedAtUtc <= query.ToUtc.Value)
             select new GradeRow { Kind = DetailedReportGradeKind.Assignment, AssessmentId = version.AssignmentId, ClassId = version.ClassId, ClassTitle = academicClass.Title, Title = version.Title, Score = evaluation.Score, MaximumScore = version.MaxScore, ReleasedAtUtc = release.ReleasedAtUtc };
 
         var examGrades =
@@ -280,7 +305,9 @@ public sealed partial class EfDetailedReportReadService
             join enrollment in _dbContext.Enrollments on new { attempt.OrganizationId, Id = attempt.EnrollmentId } equals new { OrganizationId = (Guid?)enrollment.OrganizationId, Id = (Guid?)enrollment.Id }
             join version in _dbContext.ExamVersions on new { attempt.OrganizationId, Id = attempt.ExamVersionId } equals new { version.OrganizationId, version.Id }
             join academicClass in _dbContext.Classes on new { attempt.OrganizationId, Id = attempt.ClassId } equals new { OrganizationId = (Guid?)academicClass.OrganizationId, academicClass.Id }
-            where release.OrganizationId == organizationId && enrollment.LearnerOrganizationPersonId == learnerId && grade.Status == ExamGradeRevisionStatus.Released && (!query.ClassId.HasValue || attempt.ClassId == query.ClassId.Value) && (!query.FromUtc.HasValue || release.ReleasedAtUtc >= query.FromUtc.Value) && (!query.ToUtc.HasValue || release.ReleasedAtUtc <= query.ToUtc.Value)
+            where release.OrganizationId == organizationId && enrollment.LearnerOrganizationPersonId == learnerId &&
+                  (!query.ActiveClassesOnly || enrollment.Status == EnrollmentStatus.Active && enrollment.EndedAtUtc == null &&
+                      academicClass.Status == ClassStatus.Active && academicClass.EndedAtUtc == null) && grade.Status == ExamGradeRevisionStatus.Released && (!query.ClassId.HasValue || attempt.ClassId == query.ClassId.Value) && (!query.FromUtc.HasValue || release.ReleasedAtUtc >= query.FromUtc.Value) && (!query.ToUtc.HasValue || release.ReleasedAtUtc <= query.ToUtc.Value)
             select new GradeRow { Kind = DetailedReportGradeKind.Exam, AssessmentId = attempt.ExamId, ClassId = attempt.ClassId, ClassTitle = academicClass.Title, Title = version.Title, Score = grade.TotalScore, MaximumScore = version.MaxScore, ReleasedAtUtc = release.ReleasedAtUtc };
 
         var rows = assignmentGrades.Concat(examGrades);

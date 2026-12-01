@@ -5,7 +5,10 @@ using MakanApp.Domain.Intelligence;
 
 namespace MakanApp.Application.Ai;
 
-public sealed record AiConversationState(Guid ConversationId, IReadOnlyList<AiConversationSourcePin> SourcePins);
+public sealed record AiConversationState(Guid ConversationId, IReadOnlyList<AiConversationSourcePin> SourcePins)
+{
+    public IReadOnlyCollection<Guid> EducationalClassIds { get; init; } = [];
+}
 public sealed record AiConversationHistoryResult(string ConversationId, IReadOnlyList<AiHistoryTurn> Turns);
 
 public interface IAiConversationStore
@@ -15,7 +18,8 @@ public interface IAiConversationStore
     Task<(AiConversationState State, IReadOnlyList<AiHistoryTurn> History)> ReadHistoryAsync(Guid user, Guid conversation,
         Guid? excludeOperation, byte[] binding, Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct);
     Task CompleteAsync(Guid user, Guid conversation, Guid operation, byte[] binding, string userText, string assistantText,
-        IReadOnlyList<AiConversationSourcePin> sourcePins, Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct);
+        IReadOnlyList<AiConversationSourcePin> sourcePins, Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct,
+        IReadOnlyCollection<Guid>? educationalClassIds = null);
 }
 
 public static class AiConversationIdentity

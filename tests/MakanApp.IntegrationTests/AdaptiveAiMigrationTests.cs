@@ -12,7 +12,7 @@ using Xunit;
 namespace MakanApp.IntegrationTests;
 
 [Collection(SqlServerCollection.Name)]
-public sealed class AdaptiveAiMigrationTests
+public sealed partial class AdaptiveAiMigrationTests
 {
     [Theory]
     [InlineData(false)] [InlineData(true)]
