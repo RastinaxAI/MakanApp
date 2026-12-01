@@ -42,6 +42,10 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
             Error(operation, "401", [IdentityErrorCodes.AuthRequired]);
             Error(operation, "403", [ApiErrorCodes.Forbidden]);
         }
+        if (route == "api/v1/people/search")
+            operation.Description = "جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود.";
+        if (route == "api/v1/people/resolve")
+            operation.Description = "دقیقاً یکی از username یا شماره کامل؛ @ آغازین username پذیرفته می‌شود. Phone discovery و visibility مستقل‌اند؛ پاسخ عدم کشف، مجوز دور زدن Privacy نیست.";
         var target = route.Contains("personal-class", StringComparison.Ordinal) || route.StartsWith("api/v1/academic/", StringComparison.Ordinal);
         if (target)
         {

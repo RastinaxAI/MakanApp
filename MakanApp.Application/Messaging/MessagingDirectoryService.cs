@@ -124,7 +124,7 @@ public sealed class MessagingDirectoryService(
         int pageSize,
         CancellationToken cancellationToken)
     {
-        var normalizedQuery = query?.Trim();
+        var normalizedQuery = MessagingPeopleSearch.Normalize(query);
         if (string.IsNullOrWhiteSpace(normalizedQuery) ||
             normalizedQuery.Length < options.MinimumPeopleSearchLength ||
             normalizedQuery.Length > options.MaximumPeopleSearchLength)
@@ -358,7 +358,7 @@ public sealed class MessagingDirectoryService(
 
     private static string NormalizeUsername(string value)
     {
-        var normalized = value.Trim();
+        var normalized = MessagingPeopleSearch.Normalize(value);
         if (normalized.Length is < 3 or > 32 ||
             normalized.Any(character => !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_'))
         {

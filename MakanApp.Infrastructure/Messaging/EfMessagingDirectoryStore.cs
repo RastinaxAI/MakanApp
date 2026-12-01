@@ -223,9 +223,12 @@ public sealed class EfMessagingDirectoryStore(MakanDbContext dbContext, TimeProv
                   user.Username != null &&
                   user.NormalizedUsername != null &&
                   user.ProfileCompletedAtUtc != null
-            let displayName = person.DisplayName ?? person.FirstName + " " + person.LastName
+            let displayName = (person.DisplayName ?? person.FirstName + " " + person.LastName)
+                .Replace("ي", "ی").Replace("ك", "ک").Replace("‌", " ")
+            let fullName = (person.FirstName + " " + person.LastName)
+                .Replace("ي", "ی").Replace("ك", "ک").Replace("‌", " ")
             where user.NormalizedUsername!.Contains(normalizedUsernameQuery) ||
-                  displayName.Contains(query)
+                  displayName.Contains(query) || fullName.Contains(query)
             orderby user.NormalizedUsername == normalizedUsernameQuery ? 0 : 1,
                 user.NormalizedUsername,
                 user.Id
