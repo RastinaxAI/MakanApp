@@ -27,11 +27,13 @@
 ## مسیرها
 
 ~~~text
-Workspace:      D:\Project\MakanApp\MakanApp-Backend
-Solution:       D:\Project\MakanApp\MakanApp-Backend\MakanApp.sln
-API project:    D:\Project\MakanApp\MakanApp-Backend\MakanApp.Api\MakanApp.Api.csproj
-Domain project: D:\Project\MakanApp\MakanApp-Backend\MakanApp.Domain\MakanApp.Domain.csproj
+Workspace:      D:\Project\MakanApp
+Solution:       D:\Project\MakanApp\MakanApp.sln
+API project:    D:\Project\MakanApp\MakanApp.Api\MakanApp.Api.csproj
+Domain project: D:\Project\MakanApp\MakanApp.Domain\MakanApp.Domain.csproj
 ~~~
+
+بازیابی Workspace در `2026-12-01`: مسیرهای بالا معتبرند. نتیجهٔ SDK/LocalDB، Regression و تنظیمات بازیابی‌نشده در [گزارش PHASE 00](docs/dev/WORKSPACE_RECOVERY_20261201_FA.md) است؛ خروجی‌های قدیمی انتشار و مسیرهای تاریخی، شاهد محیط فعلی نیستند.
 
 ## ساختار Onion
 

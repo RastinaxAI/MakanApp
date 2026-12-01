@@ -22,19 +22,19 @@ These rules apply to the entire repository unless a more specific `AGENTS.md` ex
 Project root:
 
 ```text
-D:\Project\MakanApp\MakanApp-Backend
+D:\Project\MakanApp
 ```
 
 Solution:
 
 ```text
-D:\Project\MakanApp\MakanApp-Backend\MakanApp.sln
+D:\Project\MakanApp\MakanApp.sln
 ```
 
 Project documents:
 
 ```text
-D:\Project\MakanApp\MakanApp-Backend\docs\project-context
+D:\Project\MakanApp\docs\project-context
 ```
 
 Before implementing a new feature, read the relevant project documents under `docs/project-context`.
@@ -87,7 +87,7 @@ The main projects live directly under the repository root.
 Expected structure:
 
 ```text
-MakanApp-Backend/
+MakanApp/
 ├── MakanApp.sln
 ├── MakanApp.Domain/
 ├── MakanApp.Application/
