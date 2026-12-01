@@ -120,6 +120,7 @@ public sealed class QuestionVersion : IAcademicScoped
         }
 
         ValidateValues(Scope, ExamVersionId, order, type, prompt, score, updatedAtUtc);
+        examVersion.ValidateQuestionScore(score);
         var policy = replaceAttachmentPolicy ? attachmentPolicy : AttachmentPolicy;
         ValidateAttachmentPolicy(type, policy);
         Order = order;

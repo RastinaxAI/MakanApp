@@ -187,7 +187,7 @@ public sealed class ExamQuestionGrade : IAcademicScoped
     public static void ValidateAwardedScore(decimal awardedScore, decimal maximumScore)
     {
         if (maximumScore <= 0 ||
-            maximumScore > ExamVersion.MaximumScoreValue ||
+            maximumScore > ExamVersion.HistoricalMaximumScoreValue ||
             awardedScore < 0 ||
             awardedScore > maximumScore ||
             decimal.Round(awardedScore, 2) != awardedScore)

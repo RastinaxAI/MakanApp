@@ -110,6 +110,7 @@ public sealed partial class ExamService : IExamService
 
         try
         {
+            record.Version.ValidateQuestionScores(record.Questions, command.MaxScore);
             record.Version.UpdateDraft(
                 command.Title,
                 command.Description,
@@ -150,6 +151,7 @@ public sealed partial class ExamService : IExamService
         try
         {
             var nowUtc = UtcNow();
+            record.Version.ValidateQuestionScore(command.Score);
             question = QuestionVersion.CreateDraft(
                 record.Exam.Scope,
                 record.Version.Id,

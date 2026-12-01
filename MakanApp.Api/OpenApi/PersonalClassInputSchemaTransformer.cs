@@ -45,7 +45,18 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
                 case "maxScore": case "score": case "awardedScore":
                     field.Minimum = name == "maxScore" || name == "score" && type.Name.Contains("Question", StringComparison.Ordinal) ? .01m : 0;
                     field.Maximum = AssignmentVersion.MaximumScoreValue; field.MultipleOf = .01m;
-                    field.Description = "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰."; break;
+                    field.Description = "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.";
+                    if (type == typeof(CreateExamDraftCommand) || type == typeof(UpdateExamDraftCommand))
+                    {
+                        field.Minimum = ExamVersion.MinimumScoreValue; field.Maximum = ExamVersion.MaximumScoreValue;
+                        field.Description = "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.";
+                    }
+                    else if (type == typeof(AddExamQuestionCommand) || type == typeof(UpdateExamQuestionCommand))
+                    {
+                        field.Minimum = .01m; field.Maximum = ExamVersion.MaximumScoreValue;
+                        field.Description = "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.";
+                    }
+                    break;
                 case "attachmentFileIds": field.MaxItems = 20; field.UniqueItems = true; break;
                 case "options": field.Description = "سؤال ObjectiveSingleChoice حداقل دو گزینه، دقیقاً یک پاسخ صحیح، ترتیب یکتا و متن‌های غیرتکراری لازم دارد؛ سؤال Descriptive گزینه ندارد. سقف تعداد حدسی تعریف نشده است."; break;
                 case "allowedContentTypes": field.Description = "هنگام فعال‌بودن پیوست باید حداقل یک MIME معتبر و مجاز Storage تعیین شود؛ مجوز نهایی از policy سؤال است."; break;

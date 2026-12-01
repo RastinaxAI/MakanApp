@@ -208,7 +208,7 @@ public sealed class ExamGradeRevision : IAcademicScoped
             throw new ArgumentOutOfRangeException(nameof(revisionNumber));
         }
 
-        ValidateScore(totalScore, ExamVersion.MaximumScoreValue, nameof(totalScore));
+        ValidateScore(totalScore, ExamVersion.HistoricalMaximumScoreValue, nameof(totalScore));
         return new ExamGradeRevision(
             Guid.NewGuid(),
             scope,
@@ -229,7 +229,7 @@ public sealed class ExamGradeRevision : IAcademicScoped
         decimal examMaximumScore,
         bool requireReviewed)
     {
-        ValidateScore(examMaximumScore, ExamVersion.MaximumScoreValue, nameof(examMaximumScore));
+        ValidateScore(examMaximumScore, ExamVersion.HistoricalMaximumScoreValue, nameof(examMaximumScore));
         if (questionGrades.Count == 0 ||
             questionGrades.Any(grade =>
                 grade.Scope != Scope ||
@@ -258,7 +258,7 @@ public sealed class ExamGradeRevision : IAcademicScoped
     private static void ValidateScore(decimal score, decimal maximumScore, string parameterName)
     {
         if (maximumScore <= 0 ||
-            maximumScore > ExamVersion.MaximumScoreValue ||
+            maximumScore > ExamVersion.HistoricalMaximumScoreValue ||
             score < 0 ||
             score > maximumScore ||
             decimal.Round(score, 2) != score)

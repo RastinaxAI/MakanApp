@@ -4,7 +4,10 @@ public sealed class ExamVersion : IAcademicScoped
 {
     public const int MaximumTitleLength = 200;
     public const int MaximumDescriptionLength = 10_000;
-    public const decimal MaximumScoreValue = 9_999_999.99m;
+    public const decimal MinimumScoreValue = 1m;
+    public const decimal MaximumScoreValue = 100m;
+    // سقف ذخیره‌سازی قدیمی فقط برای تصحیح و نمایش نسخه‌های تاریخی حفظ می‌شود.
+    public const decimal HistoricalMaximumScoreValue = 9_999_999.99m;
 
     private ExamVersion()
     {
@@ -202,6 +205,7 @@ public sealed class ExamVersion : IAcademicScoped
                 throw new InvalidOperationException("سؤال متعلق به نسخه جاری آزمون نیست.");
             }
 
+            ValidateQuestionScore(question.Score);
             question.ValidateAnswerKey();
         }
 
@@ -213,6 +217,18 @@ public sealed class ExamVersion : IAcademicScoped
         Status = ExamVersionStatus.Published;
         PublishedAtUtc = publishedAtUtc;
         UpdatedAtUtc = publishedAtUtc;
+    }
+
+    public void ValidateQuestionScore(decimal score)
+    {
+        if (score < 0.01m || score > MaxScore || decimal.Round(score, 2) != score)
+            throw new ArgumentOutOfRangeException(nameof(score), "وزن سؤال باید بین ۰٫۰۱ و سقف نمره همان نسخه باشد.");
+    }
+
+    public void ValidateQuestionScores(IReadOnlyCollection<QuestionVersion> questions, decimal proposedMaxScore)
+    {
+        if (questions.Any(q => q.Score > proposedMaxScore))
+            throw new ArgumentOutOfRangeException("maxScore", "سقف جدید نمی‌تواند از وزن سؤال موجود کمتر باشد.");
     }
 
     private static void ValidateIdentity(
@@ -272,7 +288,7 @@ public sealed class ExamVersion : IAcademicScoped
             throw new ArgumentOutOfRangeException(nameof(maxAttempts));
         }
 
-        if (maxScore <= 0 || maxScore > MaximumScoreValue || decimal.Round(maxScore, 2) != maxScore)
+        if (maxScore < MinimumScoreValue || maxScore > MaximumScoreValue || decimal.Round(maxScore, 2) != maxScore)
         {
             throw new ArgumentOutOfRangeException(nameof(maxScore));
         }
