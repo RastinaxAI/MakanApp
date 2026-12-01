@@ -1,6 +1,8 @@
 # وضعیت جاری Messenger: P0، P1، P2 و مرز P3
 
-بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
+بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d`.
+
+افزودهٔ تثبیت جاری: normalization جست‌وجوی @ و فارسی/عربی و نام مستقل از DisplayName با SQL scoped اصلاح شد؛ حساب Suspended/Incomplete و Block قبل paging حذف می‌شوند. [علت محلی و مرز Runtime](MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md) و [پذیرش D18/M60، شش flow و raceهای مستقل](MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md). MediaReview، Outbox، History و Realtime موجود reuse شدند؛ Provider/Safety/OTP تغییری نکردند. مرورگر و سرور پذیرفته نشده‌اند؛ Publish هر دو محیط BLOCKED_CONFIGURATION است.
 
 Home از صندوق account-wide، History با ACL جاری خود گفتگو و Replay صندوق مستقل از scoped replay است. سن gate عمومی نیست؛ Privacy/Block/Safety و پروفایل معتبر لازم‌اند. [قرارداد History](../product-v6/MESSENGER_HISTORY_FRONTEND_HANDOFF_FA.md).
 

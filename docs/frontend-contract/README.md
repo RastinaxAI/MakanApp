@@ -1,8 +1,8 @@
 # قرارداد جاری مصرف Backend برای Web و Mobile
 
-بازبینی `2026-11-26` با مبنای Git `source@f8178a47de94eae0ec2431adebcb9256a9789786`؛ قرارداد واقعی Backend برای مصرف‌کننده، بدون تغییر Frontend.
+بازبینی `2026-12-01` با مبنای Git `source@097136f8ee69281909b6bf4f7728ae657f98548d`؛ قرارداد واقعی Backend برای مصرف‌کننده، بدون تغییر Frontend.
 
-پوشش: 498 عملیات HTTP، 442 مسیر، 796 schema؛ 153 جدول و 78 Migration.
+پوشش: 498 عملیات HTTP، 442 مسیر، 796 schema؛ 153 جدول و 79 Migration.
 
 [HTML مستقل](MakanApp-Frontend-Backend-Contract.html)، [PDF](MakanApp-Frontend-Backend-Contract.pdf)، [مرجع API](../backend-api-reference.md)، [راهنمای بک‌اند](../backend-api-guide.md).
 
@@ -54,6 +54,10 @@ Send اولیهٔ رسانهٔ بدون تصمیم422 و پروندهٔ موجو
 کارشناس Platform پس از Claim/Evidence با Review+Enforce و expectedVersion/reason، MediaApproved/MediaRejected ثبت می‌کند. self-approval و نسخهٔ کهنه رد می‌شوند؛ Resolve اداری Approval نیست. گیرنده فقط بعد Binding و ACL جاری فایل را با Bearer و private/no-store می‌گیرد؛ Pending/Rejected برای گیرنده404 است. [Handoff رسانه](../messaging/MEDIA_SAFETY_REVIEW_FRONTEND_HANDOFF_FA.md).
 
 ## Chat، History و Streaming هوشمند
+
+Generic Chat سازمانی از snapshot تازه و محدود Backend استفاده می‌کند: نام/درس کلاس، تکلیف و آزمون منتشرشده، نمره Released خود فرد/فرزند و فعالیت مجاز. Personal دادهٔ سازمانی نمی‌گیرد. Parent در کلاس فقط فرزند انتخاب‌شده با Guardian و Enrollment جاری را می‌بیند؛ مجوز Study ایجاد نمی‌شود. لغو دسترسی کلاس، replay آن fact از History را هم متوقف می‌کند. [قرارداد کامل Context](../ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md).
+
+سقف نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال از ۰٫۰۱ تا سقف همان نسخه است؛ صفر تصحیح مجاز و RowVersion کهنه412 است. [قرارداد نمره](../product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md). جست‌وجوی افراد با @، نام پروفایل، ی/ک و نیم‌فاصله normalize می‌شود؛ UserId با OrganizationPersonId متفاوت است. [Discovery](../messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [خطای Frontend](FRONTEND_ERROR_HANDOFF_FA.md).
 
 POST /ai/chat با message/operationId و conversationId اختیاری شروع می‌شود؛ Profile/Grade/فایل اجباری نیست. assistantProfile اختیاری و بدون اثر مجوز است. History مستقل از Messenger و متعلق به Owner/Context است؛ GET /ai/conversations/{id}/history پنجرهٔ زوج‌های کامل موفق، حداکثر۲۰ turn/۴۰۰۰ هرturn/۱۲۰۰۰ مجموع را می‌دهد. پاسخ no-store است؛ تغییر بافت مجوز تاریخچهٔ قبلی نمی‌سازد.
 

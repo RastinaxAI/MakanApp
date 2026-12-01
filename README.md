@@ -1,10 +1,16 @@
 # ماکان‌اپ — MakanApp Backend
 
-بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786` روی شاخهٔ `feature/product-v6-backend-alignment`.
+بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
 
-498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 78 Migration؛ snapshot سورس و مدل طراحی، نه تأیید schema سرور.
+**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
 
 این مخزن Backend ماکان است: .NET 9، ASP.NET Core Controllers، EF Core 9، SQL Server و Onion Architecture داخل Modular Monolith. Frontend workspace مستقلی دارد.
+
+## تحویل تثبیت جاری
+
+[Context آموزشی AI](docs/ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md) و [پذیرش AI18/اجرای واقعی](docs/ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md)؛ [نمرهٔ آزمون](docs/product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md)؛ [Directory و پذیرش D18/M60](docs/messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md)؛ [گزارش آموزشی](docs/dev/DEVELOPER_LEARNING_REPORT_FA.md).
+
+private config معتبر Test/Production موجود نیست؛ با تأیید مالک انتشار هر دو `BLOCKED_CONFIGURATION` و Ready for manual deploy=NO است. هیچ Secret حدسی، ZIP آمادهٔ ادعایی یا تغییر روی سرور ایجاد نشده است.
 
 ## راهنمای استفاده و تغییرات جاری
 

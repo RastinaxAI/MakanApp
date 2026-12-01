@@ -1,8 +1,15 @@
 # وضعیت جاری پروژه و مسیر مطالعه اسناد
 
-بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786` روی `feature/product-v6-backend-alignment`.
+بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
 
-**۴۹۸ عملیات HTTP،۴۴۲ مسیر،۹۱ Controller،۷۹۶ schema،۱۵۳ جدول و۷۸ Migration** از OpenAPI/ApiExplorer و مدل طراحی EF استخراج شد. آخرین Migration `20261122085930_AddMessagingMediaReviews` است؛ استخراج بدون SQL connection/worker/SMS/AI انجام شد. این شمارش، applied schema یا نسخهٔ سرور نیست.
+**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
+
+## تثبیت Backend در این مرحله
+
+- Generic Chat و Stream با Context آموزشی تازه و محدود نقش/کلاس/فرزند اجرا می‌شوند؛ Personal سازمانی خالی می‌ماند؛ [قرارداد](ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md) و [AI18 + پذیرش واقعی](ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md).
+- نمرهٔ نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال وابسته به نسخه است؛ مقیاس تاریخی clamp نمی‌شود؛ [Handoff نمره](product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md).
+- Search فارسی، نام مستقل از DisplayName و @ اصلاح شد؛ [Root Cause محلی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md) و [D18/M60/شش flow](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md). علت Runtime بیرونی بدون Evidence UNKNOWN است.
+- مرورگر/IIS/SQL مقصد اجرا نشدند. private Test/Production config در Clone نیست و مالک backup ندارد؛ `PUBLISH=BLOCKED_CONFIGURATION` و Ready for manual deploy=NO. Secret یا ZIP آمادهٔ ساختگی تولید نشده است.
 
 ## تغییرات مهم نسبت به کتاب‌های قبلی
 
@@ -33,4 +40,4 @@ DB و Blob و SourceVersion و Evidence رسانه و AI History باید ساز
 
 ## Validation این بازبینی
 
-Restore و Build اولیه/نهایی موفق با صفر Warning/Error؛ هر دو دور کامل 3789 تست موفق (1499 Unit، 2274 Integration و 16 Architecture)، صفر Failed/Skipped.۱۴ آزمون ابزار، تطابق EF/Migration، لینک‌ها و PDF/HTML نیز موفق‌اند. [گزارش کامل و فایل‌های تغییرکرده](DOCUMENTATION_UPDATE_REPORT.md). اعداد آزمون و وضعیت‌های تاریخ‌دار اسناد مرحله‌ای، نتیجهٔ اجرای امروز نیستند. [فهرست کامل اسناد](documentation-inventory.csv) مسیر و طبقه‌بندی فایل‌ها را نگه می‌دارد.
+Restore و Build Release موفق با صفر Warning/Error؛ هر دو دور نهایی کامل 3895 تست (1550 Unit، 2329 Integration، 16 Architecture) بدون Failed/Skipped و با fingerprint یکسان اجرا شدند. AI واقعی ۱۱ تماس semantic، D18/M60 محلی و SQL fresh/upgrade/replay PASS هستند. نتیجهٔ ابزار مستندسازی و PDF/HTML در Manifest نهایی است. [گزارش آموزشی](dev/DEVELOPER_LEARNING_REPORT_FA.md) و [فهرست اسناد](documentation-inventory.csv). نتایج تاریخ‌دار گزارش‌های قدیمی، اجرای امروز نیستند.

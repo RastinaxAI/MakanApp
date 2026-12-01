@@ -115,6 +115,12 @@ def write_reference(api, inventory, baseline, date):
         '- statusهای جدول فقط پاسخ‌های منتشرشده در OpenAPI هستند؛ خطای domain و gateهای pipeline می‌توانند پاسخ‌های بیشتری داشته باشند.',
         '- زمان سرور و UTC معتبر است؛ concurrency token دودویی در JSON به شکل Base64 است. enum رشته‌ای است و باید unknown آینده تحمل شود.', '',
         '[راهنمای جریان‌ها](backend-api-guide.md)، [قرارداد Backoffice](platform/BACKOFFICE_FRONTEND_HANDOFF.md)، [سیاست Child Safety](architecture/GAP_05_MESSENGER_CHILD_SAFETY.md)، [استقرار](production/DEPLOYMENT_IIS.md).', '',
+        '## تکمیل Context، نمره و Discovery',
+        '',
+        'Generic Chat و Stream اکنون snapshot آموزشی جاری و مجاز می‌گیرند؛ Personal سازمانی خالی می‌ماند و History به مجوز جاری کلاس‌ها نیز بسته است. [Context و Privacy](ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md)، [پذیرش](ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md).',
+        '',
+        'سقف نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال ۰٫۰۱ تا سقف همان نسخه است؛ مجموع دقیق هنگام Publish و نمرات تاریخی محفوظ‌اند. [نمره](product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md). People Search، @ و نام پروفایل/ی/ک/نیم‌فاصله را normalize می‌کند؛ Privacy و Block محفوظ‌اند. [علت‌یابی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [ماتریس Messenger](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md).',
+        '',
         '## رفتار جاری فراتر از schema',
         '',
         'Open Access با Commerce:EnforcementEnabled=false و AI با AiUsage:Mode=Unmetered فعال\u200cسازی مالی نمی\u200cخواهند. enforcementEnabled در Summary مصرف شود؛ NoSubscription و Quota تاریخی مجوز قفل\u200cکردن قابلیت عادی نیستند. ACL و Feature flagهای مستقل پابرجا هستند؛ پرداخت/Push بیرونی و آموزش PersonalClass فعلاً Deferred. [سیاست جاری](product/OPEN_ACCESS_FILE_DELIVERY_FA.md).',
@@ -271,6 +277,10 @@ Send اولیهٔ رسانهٔ بدون تصمیم422 و پروندهٔ موجو
 کارشناس Platform پس از Claim/Evidence با Review+Enforce و expectedVersion/reason، MediaApproved/MediaRejected ثبت می‌کند. self-approval و نسخهٔ کهنه رد می‌شوند؛ Resolve اداری Approval نیست. گیرنده فقط بعد Binding و ACL جاری فایل را با Bearer و private/no-store می‌گیرد؛ Pending/Rejected برای گیرنده404 است. [Handoff رسانه](../messaging/MEDIA_SAFETY_REVIEW_FRONTEND_HANDOFF_FA.md).
 
 ## Chat، History و Streaming هوشمند
+
+Generic Chat سازمانی از snapshot تازه و محدود Backend استفاده می‌کند: نام/درس کلاس، تکلیف و آزمون منتشرشده، نمره Released خود فرد/فرزند و فعالیت مجاز. Personal دادهٔ سازمانی نمی‌گیرد. Parent در کلاس فقط فرزند انتخاب‌شده با Guardian و Enrollment جاری را می‌بیند؛ مجوز Study ایجاد نمی‌شود. لغو دسترسی کلاس، replay آن fact از History را هم متوقف می‌کند. [قرارداد کامل Context](../ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md).
+
+سقف نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال از ۰٫۰۱ تا سقف همان نسخه است؛ صفر تصحیح مجاز و RowVersion کهنه412 است. [قرارداد نمره](../product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md). جست‌وجوی افراد با @، نام پروفایل، ی/ک و نیم‌فاصله normalize می‌شود؛ UserId با OrganizationPersonId متفاوت است. [Discovery](../messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [خطای Frontend](FRONTEND_ERROR_HANDOFF_FA.md).
 
 POST /ai/chat با message/operationId و conversationId اختیاری شروع می‌شود؛ Profile/Grade/فایل اجباری نیست. assistantProfile اختیاری و بدون اثر مجوز است. History مستقل از Messenger و متعلق به Owner/Context است؛ GET /ai/conversations/{id}/history پنجرهٔ زوج‌های کامل موفق، حداکثر۲۰ turn/۴۰۰۰ هرturn/۱۲۰۰۰ مجموع را می‌دهد. پاسخ no-store است؛ تغییر بافت مجوز تاریخچهٔ قبلی نمی‌سازد.
 

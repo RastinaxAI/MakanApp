@@ -1,8 +1,18 @@
 # راهنمای جامع پروژه و استفاده از بک‌اند و API ماکان
 
-بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786` روی شاخهٔ `feature/product-v6-backend-alignment`.
+بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
 
-**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 78 Migration**؛ استخراج محلی OpenAPI/EF بدون اجرای Provider.
+**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
+
+## Context AI، نمرهٔ آزمون و جست‌وجوی افراد
+
+Generic Chat سازمانی اکنون از `AiGenericChatContextBuilder` و port/report موجود دادهٔ فعال و مجاز می‌گیرد؛ Client فقط Assistant context رسمی را انتخاب می‌کند و roster/grade را به Prompt تزریق نمی‌کند. Personal، Organization و OrganizationClass یکسان نیستند. نمرات Released، تکالیف/آزمون Published، عنوان و تاریخ واقعی با حدهای قبلی وارد snapshot می‌شوند. هر turn تازه است و History به Owner/Context/SourceVersion و کلاس‌های استفاده‌شده بسته می‌ماند؛ لغو دسترسی بازپخش fact قبلی را مجاز نمی‌کند. [Handoff و محدودیت‌ها](ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md)، [پذیرش](ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md).
+
+MaxScore نسخهٔ جدید آزمون ۱ تا ۱۰۰ و وزن سؤال از ۰٫۰۱ تا سقف همان نسخه است؛ دو رقم اعشار، مجموع دقیق هنگام Publish و نمرهٔ ارزیابی از نسخهٔ تثبیت‌شده می‌آیند. تاریخی‌ها تبدیل/round/clamp نمی‌شوند. [قرارداد نمره و خطا](product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md).
+
+Search افراد @ آغازین، ی/ک فارسی/عربی و whitespace ورودی را normalize و نام/نام خانوادگی را مستقل از DisplayName در SQL می‌جوید؛ شماره فقط exact resolve با Privacy قبلی است. شناسهٔ OrganizationPerson حساب Messenger نیست. [علت محلی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [ماتریس D18/M60 و flowهای HTTP/SignalR](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md)، [خطای Client](frontend-contract/FRONTEND_ERROR_HANDOFF_FA.md) و [مرز Admin](platform/ADMIN_PANEL_HANDOFF_FA.md).
+
+انتشار این مرحله به‌دلیل نبود private config معتبر دو محیط `BLOCKED_CONFIGURATION` است؛ هیچ ZIP آماده، Deploy یا SQL مقصد تأیید نشده است. SQL افزایشی و دو Regression محلی جای تنظیم معتبر و پذیرش IIS را نمی‌گیرند.
 
 ## وضعیت جاری و تغییرات مؤثر بر مطالعه
 
@@ -1698,7 +1708,7 @@ Unit قوانین مدل و سرویس‌های قابل تست را بررسی 
 
 Persistence با `MakanDbContext` و schemaهای `identity`، `organization`، `guardian`، `academic`، `assessment`، `storage` و `messaging` سازمان‌دهی شده است. روابط هم‌سازمانی با FKهای ترکیبی، یکتایی وضعیت فعال با filtered unique index و تغییرات حساس با `rowversion` و transaction محافظت می‌شوند. Outbox پیام‌رسانی اعلان را پس از commit کسب‌وکاری ارسال می‌کند.
 
-برای جزئیات مدل، [راهنمای ساختار دیتابیس](database-current-structure.md) را کنار migrationها بخوانید؛ بازبینی جاری آن 153 جدول و 78 migration را از مدل طراحی EF پوشش می‌دهد. تطابق schema سرور باید جدا بررسی شود.
+برای جزئیات مدل، [راهنمای ساختار دیتابیس](database-current-structure.md) را کنار migrationها بخوانید؛ بازبینی جاری آن 153 جدول و 79 migration را از مدل طراحی EF پوشش می‌دهد. تطابق schema سرور باید جدا بررسی شود.
 
 مسیر مطالعه یک جریان واقعی آزمون:
 

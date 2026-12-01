@@ -1,8 +1,8 @@
 # ساختار فعلی دیتابیس MakanApp
 
-مدل طراحی EF Core از working tree با مبنای Git `source@f8178a47de94eae0ec2431adebcb9256a9789786`؛ بازبینی `2026-11-26`. این سند metadata سورس است، نه گزارش اتصال یا تأیید schema یک سرور.
+مدل طراحی EF Core از working tree با مبنای Git `source@097136f8ee69281909b6bf4f7728ae657f98548d`؛ بازبینی `2026-12-01`. این سند metadata سورس است، نه گزارش اتصال یا تأیید schema یک سرور.
 
-**153 جدول، 1653 ستون، 410 FK، 473 index مستقل از key و 428 CHECK؛ 78 Migration.**
+**153 جدول، 1654 ستون، 410 FK، 473 index مستقل از key و 429 CHECK؛ 79 Migration.**
 
 ## مفاهیم و مرزها
 
@@ -120,6 +120,7 @@ Blob، metadata، نسخهٔ Source، Evidence رسانه و History AI باید
 | 76 | 20261118065656_AddUnmeteredAiOperations | [کد](../MakanApp.Infrastructure/Persistence/Migrations/20261118065656_AddUnmeteredAiOperations.cs) |
 | 77 | 20261118164500_AddAdaptiveAiConversations | [کد](../MakanApp.Infrastructure/Persistence/Migrations/20261118164500_AddAdaptiveAiConversations.cs) |
 | 78 | 20261122085930_AddMessagingMediaReviews | [کد](../MakanApp.Infrastructure/Persistence/Migrations/20261122085930_AddMessagingMediaReviews.cs) |
+| 79 | 20261201164953_AddAiConversationEducationalClassBindings | [کد](../MakanApp.Infrastructure/Persistence/Migrations/20261201164953_AddAiConversationEducationalClassBindings.cs) |
 
 آخرین شناسه باید در history محیط هدف جدا بررسی شود؛ برنامه migration را خودکار اجرا نمی‌کند. فایل SQL اصلاح‌شدهٔ idempotent فقط پس از Backup و بازبینی اپراتور اجرا می‌شود.
 
@@ -3298,6 +3299,7 @@ Entity: `MakanApp.Domain.Intelligence.AiConversation`؛ مالک نگاشت: [EF
 |---|---|---|---|---|
 | ContextFingerprint | `binary(32)` | خیر | خیر | Never |
 | CreatedAtUtc | `datetime2` | خیر | خیر | Never |
+| EducationalClassIds | `nvarchar(4000)` | خیر | خیر | OnAdd / N'[]' |
 | Id | `uniqueidentifier` | خیر | خیر | Never |
 | NextSequence | `bigint` | خیر | خیر | Never |
 | OwnerUserId | `uniqueidentifier` | خیر | خیر | Never |
@@ -3328,6 +3330,7 @@ CHECKها:
 
 | نام | SQL |
 |---|---|
+| CK_AiConversations_EducationalClasses | `ISJSON([EducationalClassIds]) = 1` |
 | CK_AiConversations_Sequence | `[NextSequence] >= 1 AND [NextSequence] % 2 = 1` |
 | CK_AiConversations_Sources | `ISJSON([SourcePins]) = 1` |
 

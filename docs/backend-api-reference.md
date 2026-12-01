@@ -1,6 +1,6 @@
 # مرجع جاری Endpointها و قراردادهای API ماکان
 
-بازبینی `2026-11-26` با مبنای Git `source@f8178a47de94eae0ec2431adebcb9256a9789786` و metadata فایل‌های working tree؛ تولید از OpenAPI میزبان Testing و ApiExplorer، بدون SQL connection، worker، SMS یا AI واقعی.
+بازبینی `2026-12-01` با مبنای Git `source@097136f8ee69281909b6bf4f7728ae657f98548d` و metadata فایل‌های working tree؛ تولید از OpenAPI میزبان Testing و ApiExplorer، بدون SQL connection، worker، SMS یا AI واقعی.
 
 پوشش: **498 عملیات HTTP، 442 مسیر متمایز، 91 Controller و 796 schema**. Health، Swagger و Hub در این شمارش نیستند.
 
@@ -17,6 +17,12 @@
 - زمان سرور و UTC معتبر است؛ concurrency token دودویی در JSON به شکل Base64 است. enum رشته‌ای است و باید unknown آینده تحمل شود.
 
 [راهنمای جریان‌ها](backend-api-guide.md)، [قرارداد Backoffice](platform/BACKOFFICE_FRONTEND_HANDOFF.md)، [سیاست Child Safety](architecture/GAP_05_MESSENGER_CHILD_SAFETY.md)، [استقرار](production/DEPLOYMENT_IIS.md).
+
+## تکمیل Context، نمره و Discovery
+
+Generic Chat و Stream اکنون snapshot آموزشی جاری و مجاز می‌گیرند؛ Personal سازمانی خالی می‌ماند و History به مجوز جاری کلاس‌ها نیز بسته است. [Context و Privacy](ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md)، [پذیرش](ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md).
+
+سقف نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال ۰٫۰۱ تا سقف همان نسخه است؛ مجموع دقیق هنگام Publish و نمرات تاریخی محفوظ‌اند. [نمره](product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md). People Search، @ و نام پروفایل/ی/ک/نیم‌فاصله را normalize می‌کند؛ Privacy و Block محفوظ‌اند. [علت‌یابی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [ماتریس Messenger](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md).
 
 ## رفتار جاری فراتر از schema
 
@@ -12622,7 +12628,7 @@ object
 | `order` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
 | `type` | [ExamQuestionType](#contract-ExamQuestionType) | بله | خیر/تصریح نشده | — |
 | `prompt` | string | بله | خیر/تصریح نشده | {"minLength": 1, "pattern": "^\\s*(?:\\S&#124;\\S[\\s\\S]{0,19998}\\S)\\s*$"} |
-| `score` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 9999999.99} |
+| `score` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 100} |
 | `options` | آرایه از [ExamQuestionOptionCommand](#contract-ExamQuestionOptionCommand) | بله | بله | — |
 | `expectedVersionRowVersion` | string / byte | بله | خیر/تصریح نشده | — |
 | `attachmentPolicy` | [ExamQuestionAttachmentPolicyCommand](#contract-ExamQuestionAttachmentPolicyCommand) | خیر | خیر/تصریح نشده | — |
@@ -14772,7 +14778,7 @@ object
 | `availableUntilUtc` | string / date-time | بله | خیر/تصریح نشده | — |
 | `durationMinutes` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
 | `maxAttempts` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
-| `maxScore` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 9999999.99} |
+| `maxScore` | number / double | بله | خیر/تصریح نشده | {"minimum": 1, "maximum": 100} |
 | `randomizationPolicy` | [ExamRandomizationPolicy](#contract-ExamRandomizationPolicy) | بله | خیر/تصریح نشده | — |
 
 <a id="contract-CreateInviteLinkCommand"></a>
@@ -21812,6 +21818,7 @@ object
 | `currentScore` | number / double | بله | بله | — |
 | `evaluationStatus` | [NullableOfEvaluationRevisionStatus](#contract-NullableOfEvaluationRevisionStatus) | بله | خیر/تصریح نشده | — |
 | `isReleased` | boolean | بله | خیر/تصریح نشده | — |
+| `releasedAtUtc` | string / date-time | خیر | بله | — |
 
 <a id="contract-TeacherAssignmentResult"></a>
 ### TeacherAssignmentResult
@@ -21910,6 +21917,7 @@ object
 | `currentScore` | number / double | بله | بله | — |
 | `gradeStatus` | [NullableOfExamGradeRevisionStatus](#contract-NullableOfExamGradeRevisionStatus) | بله | خیر/تصریح نشده | — |
 | `isReleased` | boolean | بله | خیر/تصریح نشده | — |
+| `releasedAtUtc` | string / date-time | خیر | بله | — |
 
 <a id="contract-TeacherLearnerOverviewDto"></a>
 ### TeacherLearnerOverviewDto
@@ -22060,7 +22068,7 @@ object
 | `availableUntilUtc` | string / date-time | بله | خیر/تصریح نشده | — |
 | `durationMinutes` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
 | `maxAttempts` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
-| `maxScore` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 9999999.99} |
+| `maxScore` | number / double | بله | خیر/تصریح نشده | {"minimum": 1, "maximum": 100} |
 | `randomizationPolicy` | [ExamRandomizationPolicy](#contract-ExamRandomizationPolicy) | بله | خیر/تصریح نشده | — |
 | `expectedVersionRowVersion` | string / byte | بله | خیر/تصریح نشده | — |
 
@@ -22074,7 +22082,7 @@ object
 | `order` | integer / int32 | بله | خیر/تصریح نشده | {"minimum": 1} |
 | `type` | [ExamQuestionType](#contract-ExamQuestionType) | بله | خیر/تصریح نشده | — |
 | `prompt` | string | بله | خیر/تصریح نشده | {"minLength": 1, "pattern": "^\\s*(?:\\S&#124;\\S[\\s\\S]{0,19998}\\S)\\s*$"} |
-| `score` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 9999999.99} |
+| `score` | number / double | بله | خیر/تصریح نشده | {"minimum": 0.01, "maximum": 100} |
 | `options` | آرایه از [ExamQuestionOptionCommand](#contract-ExamQuestionOptionCommand) | بله | بله | — |
 | `expectedVersionRowVersion` | string / byte | بله | خیر/تصریح نشده | — |
 | `expectedQuestionRowVersion` | string / byte | بله | خیر/تصریح نشده | — |
