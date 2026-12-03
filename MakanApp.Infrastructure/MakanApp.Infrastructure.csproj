@@ -11,6 +11,9 @@
     <PackageReference Include="Google.Apis.Auth" Version="1.73.0" />
     <PackageReference Include="libphonenumber-csharp" Version="9.0.37" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.5" />
+    <!-- حداقل نسخهٔ امن وابستگی‌های گذرا برای رفع Advisoryهای ثبت‌شده صریح تثبیت می‌شود. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.23" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="9.0.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
