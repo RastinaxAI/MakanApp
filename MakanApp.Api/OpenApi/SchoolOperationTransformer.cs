@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using System.Text.Json.Nodes;
+using Microsoft.OpenApi;
 using System.Text.Json;
 
 namespace MakanApp.Api.OpenApi;
@@ -9,6 +9,8 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
+        operation.Responses ??= new();
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
         var method = context.Description.HttpMethod;
         var school = route == "api/v1/organization/members" || route.Contains("guardian-invitations", StringComparison.Ordinal) ||
@@ -17,8 +19,8 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
         if (route == "api/v1/academic/schedule")
         {
             operation.Description = "بازهٔ fromUtc و toUtc اجباری است؛ هر دو UTC با پسوند Z، پایان پس از آغاز و حداکثر یک سال پس از آغاز. حذف یا بازهٔ نامعتبر: 400 SESSION_TIME_INVALID. مجوزهای فعلی تقویم حفظ می‌شوند.";
-            foreach (var parameter in operation.Parameters.Where(x => x.Name is "fromUtc" or "toUtc"))
-            { parameter.Required = true; parameter.Description = "زمان UTC اجباری با پسوند Z"; parameter.Example = new OpenApiString(parameter.Name == "fromUtc" ? "2026-11-01T00:00:00Z" : "2026-11-08T00:00:00Z"); }
+            foreach (var parameter in (operation.Parameters?.OfType<OpenApiParameter>() ?? []).Where(x => x.Name is "fromUtc" or "toUtc"))
+            { parameter.Required = true; parameter.Description = "زمان UTC اجباری با پسوند Z"; parameter.Example = JsonValue.Create(parameter.Name == "fromUtc" ? "2026-11-01T00:00:00Z" : "2026-11-08T00:00:00Z"); }
             Error(operation, "400", "SESSION_TIME_INVALID");
         }
         if (route == "api/v1/invitations/{invitationId}/accept")
@@ -27,13 +29,13 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
             Request(operation, """{"confirmPersonLink":false,"confirmGuardianRelation":true}""");
             Error(operation, "400", "GUARDIAN_INVITATION_CONSENT_REQUIRED");
             if (operation.Responses.TryGetValue("200", out var accepted))
-                foreach (var media in accepted.Content.Values) media.Example = Example("""{"invitationId":"00000000-0000-0000-0000-000000000001","organizationId":"00000000-0000-0000-0000-000000000002","organizationName":"آموزشگاه","membershipId":"00000000-0000-0000-0000-000000000003","roleAssignmentId":"00000000-0000-0000-0000-000000000004","role":"Parent","alreadyAccepted":false,"organizationPersonId":null,"guardianRelationId":"00000000-0000-0000-0000-000000000005"}""");
+                foreach (var media in (accepted.Content?.Values ?? [])) media.Example = Example("""{"invitationId":"00000000-0000-0000-0000-000000000001","organizationId":"00000000-0000-0000-0000-000000000002","organizationName":"آموزشگاه","membershipId":"00000000-0000-0000-0000-000000000003","roleAssignmentId":"00000000-0000-0000-0000-000000000004","role":"Parent","alreadyAccepted":false,"organizationPersonId":null,"guardianRelationId":"00000000-0000-0000-0000-000000000005"}""");
         }
         if (route == "api/v1/invitations" && method == "GET")
         {
             operation.Description = "inbox دعوت‌های حساب احرازشده؛ دعوت والد نیازمند requiresGuardianConsent و تأیید صریح است. organizationPersonId متعلق به Person Link است و با guardianLearnerOrganizationPersonId یکی نیست.";
             if (operation.Responses.TryGetValue("200", out var inbox))
-                foreach (var media in inbox.Content.Values) media.Example = Example("""[{"id":"00000000-0000-0000-0000-000000000001","organizationId":"00000000-0000-0000-0000-000000000002","organizationName":"آموزشگاه","invitedByUserId":"00000000-0000-0000-0000-000000000003","role":"Parent","status":"Pending","expiresAtUtc":"2026-11-01T12:00:00Z","organizationPersonId":null,"organizationPersonDisplayName":null,"guardianLearnerOrganizationPersonId":"00000000-0000-0000-0000-000000000004","guardianLearnerDisplayName":"فراگیر","requiresPersonLinkConsent":false,"requiresGuardianConsent":true,"nextAction":"CONFIRM_GUARDIAN_RELATION"}]""");
+                foreach (var media in (inbox.Content?.Values ?? [])) media.Example = Example("""[{"id":"00000000-0000-0000-0000-000000000001","organizationId":"00000000-0000-0000-0000-000000000002","organizationName":"آموزشگاه","invitedByUserId":"00000000-0000-0000-0000-000000000003","role":"Parent","status":"Pending","expiresAtUtc":"2026-11-01T12:00:00Z","organizationPersonId":null,"organizationPersonDisplayName":null,"guardianLearnerOrganizationPersonId":"00000000-0000-0000-0000-000000000004","guardianLearnerDisplayName":"فراگیر","requiresPersonLinkConsent":false,"requiresGuardianConsent":true,"nextAction":"CONFIRM_GUARDIAN_RELATION"}]""");
         }
         if (!school) return Task.CompletedTask;
         operation.Description = "نشست معتبر و Workspace سازمانی جاری لازم است؛ OrganizationId ارسالی از کلاینت مجوز نیست. " +
@@ -44,11 +46,11 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
                     : route.Contains("guardian-invitations", StringComparison.Ordinal)
                         ? "فقط Manager جاری. یکی از username دقیق یا phoneNumber قابل نرمال‌سازی به حساب موجود و تلفن تأییدشده؛ هیچ fuzzy matching یا ایجاد حساب انجام نمی‌شود. انقضای UTC در آینده و حداکثر ۳۰ روز. خطای مقصد 404 بدون افشای هویت. دعوت در inbox مقصد و nextAction=CONFIRM_GUARDIAN_RELATION نمایش داده می‌شود؛ پذیرش صریح در endpoint موجود لازم است. Messaging privacy تغییر نمی‌کند."
                         : "فقط Manager سازمان جاری. فهرست اعضا شامل حساب/شخص/عضویت/نقش‌های مستقل است؛ profilePhoto فقط طبق سیاست فعلی Avatar و در غیر این صورت null. کاتالوگ‌ها شامل موارد استفاده‌نشده هم هستند.");
-        foreach (var p in operation.Parameters)
+        foreach (var p in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
         {
-            if (p.Name.Equals("page", StringComparison.OrdinalIgnoreCase)) { p.Description = "صفحه از ۱؛ حداکثر 100000"; p.Example = new OpenApiInteger(1); }
-            if (p.Name.Equals("pageSize", StringComparison.OrdinalIgnoreCase)) { p.Description = "۱ تا ۱۰۰؛ پیش‌فرض ۵۰"; p.Example = new OpenApiInteger(50); }
-            if (p.Name.Equals("search", StringComparison.OrdinalIgnoreCase)) p.Description = "جست‌وجوی trimشده تا ۱۰۰ نویسه؛ فقط در محدودهٔ مجاز";
+            if (string.Equals(p.Name, "page", StringComparison.OrdinalIgnoreCase)) { p.Description = "صفحه از ۱؛ حداکثر 100000"; p.Example = JsonValue.Create(1); }
+            if (string.Equals(p.Name, "pageSize", StringComparison.OrdinalIgnoreCase)) { p.Description = "۱ تا ۱۰۰؛ پیش‌فرض ۵۰"; p.Example = JsonValue.Create(50); }
+            if (string.Equals(p.Name, "search", StringComparison.OrdinalIgnoreCase)) p.Description = "جست‌وجوی trimشده تا ۱۰۰ نویسه؛ فقط در محدودهٔ مجاز";
         }
         operation.Description += " فهرست‌ها items/totalCount/page/pageSize/dataAsOfUtc دارند؛ ترتیب پایدار با شناسهٔ یکتا به‌عنوان tie-breaker. status اختیاری و enum رشته‌ای؛ فیلدهای اختیاری null هستند. تغییر هم‌زمان داده بین صفحات snapshot واحد تضمین نمی‌کند.";
         Error(operation, "400", "SCHOOL_REQUEST_INVALID"); Error(operation, "401", "AUTH_REQUIRED");
@@ -69,7 +71,7 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
                 : """{"clientOperationId":"00000000-0000-0000-0000-000000000001","title":"درس اول","body":"متن درس","displayOrder":0,"fileAssetIds":[]}""");
 
         foreach (var response in operation.Responses.Where(x => x.Key is "200" or "201"))
-            foreach (var content in response.Value.Content.Where(x => x.Key.Contains("json", StringComparison.Ordinal)))
+            foreach (var content in operation.MutableResponse(response.Key).Content!.Where(x => x.Key.Contains("json", StringComparison.Ordinal)))
                 content.Value.Example = Example(route.Contains("lessons", StringComparison.Ordinal) && !route.EndsWith("/lessons", StringComparison.Ordinal) || method == "POST" && route.Contains("lessons", StringComparison.Ordinal)
                     ? LessonExample
                     : route.Contains("guardian-invitations", StringComparison.Ordinal) ? GuardianExample : PageExample(route));
@@ -79,42 +81,42 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
     private static void Request(OpenApiOperation operation, string json)
     {
         if (operation.RequestBody is not null)
-            foreach (var content in operation.RequestBody.Content.Where(x => x.Key.Contains("json", StringComparison.Ordinal))) content.Value.Example = Example(json);
+            foreach (var content in (operation.RequestBody.Content ?? new Dictionary<string, OpenApiMediaType>()).Where(x => x.Key.Contains("json", StringComparison.Ordinal))) content.Value.Example = Example(json);
     }
-    private static IOpenApiAny Example(string json)
+    private static JsonNode? Example(string json)
     {
         using var document = JsonDocument.Parse(json);
         return ConvertElement(document.RootElement);
-        static IOpenApiAny ConvertElement(JsonElement element)
+        static JsonNode? ConvertElement(JsonElement element)
         {
             if (element.ValueKind == JsonValueKind.Object)
             {
-                var result = new OpenApiObject();
+                var result = new JsonObject();
                 foreach (var property in element.EnumerateObject()) result[property.Name] = ConvertElement(property.Value);
                 return result;
             }
             if (element.ValueKind == JsonValueKind.Array)
             {
-                var result = new OpenApiArray();
+                var result = new JsonArray();
                 foreach (var item in element.EnumerateArray()) result.Add(ConvertElement(item));
                 return result;
             }
             return element.ValueKind switch
             {
-                JsonValueKind.String => new OpenApiString(element.GetString()),
-                JsonValueKind.Number => new OpenApiInteger(element.GetInt32()),
-                JsonValueKind.True => new OpenApiBoolean(true), JsonValueKind.False => new OpenApiBoolean(false),
-                _ => new OpenApiNull()
+                JsonValueKind.String => JsonValue.Create(element.GetString()),
+                JsonValueKind.Number => JsonValue.Create(element.GetInt32()),
+                JsonValueKind.True => JsonValue.Create(true), JsonValueKind.False => JsonValue.Create(false),
+                _ => null
             };
         }
     }
     private static void Error(OpenApiOperation operation, string status, string code)
     {
-        operation.Responses.TryAdd(status, new OpenApiResponse { Description = "ProblemDetails؛ مجوز، وضعیت یا نسخهٔ معتبر لازم است." });
-        operation.Responses[status].Content.TryAdd("application/problem+json", new OpenApiMediaType
+        (operation.Responses ??= new()).TryAdd(status, new OpenApiResponse { Description = "ProblemDetails؛ مجوز، وضعیت یا نسخهٔ معتبر لازم است." });
+        operation.MutableResponse(status).Content!.TryAdd("application/problem+json", new OpenApiMediaType
         {
-            Schema = new OpenApiSchema { Type = "object" },
-            Example = new OpenApiObject { ["status"] = new OpenApiInteger(int.Parse(status, System.Globalization.CultureInfo.InvariantCulture)), ["code"] = new OpenApiString(code), ["correlationId"] = new OpenApiString("example-correlation") }
+            Schema = new OpenApiSchema { Type = JsonSchemaType.Object },
+            Example = new JsonObject { ["status"] = JsonValue.Create(int.Parse(status, System.Globalization.CultureInfo.InvariantCulture)), ["code"] = JsonValue.Create(code), ["correlationId"] = JsonValue.Create("example-correlation") }
         });
     }
     private const string LessonExample = """{"id":"00000000-0000-0000-0000-000000000001","organizationId":"00000000-0000-0000-0000-000000000002","classId":"00000000-0000-0000-0000-000000000003","courseId":"00000000-0000-0000-0000-000000000004","title":"درس اول","body":"متن درس","displayOrder":0,"status":"Draft","revisionNumber":1,"version":"AAAAAAAAAAE=","createdByUserId":"00000000-0000-0000-0000-000000000005","createdAtUtc":"2026-10-28T12:00:00Z","updatedAtUtc":null,"publishedAtUtc":null,"attachments":[],"replayed":false}""";

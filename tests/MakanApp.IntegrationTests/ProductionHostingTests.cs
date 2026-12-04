@@ -126,7 +126,9 @@ public sealed class ProductionHostingTests(MakanAppWebApplicationFactory factory
         using var client = CreateClient(application);
         var origins = application.Services.GetRequiredService<IConfiguration>()
             .GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-        Assert.Equal(hasAllowlist ? 1 : 0, origins.Length);
+        // Binder نسخهٔ ۱۰، null صریح را در آرایه حفظ می‌کند؛ مقدار مجازِ مؤثر را می‌سنجیم.
+        Assert.Equal(hasAllowlist ? 1 : 0, origins.Count(origin => origin is not null));
+        Assert.All(origins, origin => Assert.Equal(hasAllowlist ? "https://listed.example.test" : null, origin));
 
         foreach (var origin in new[] { "https://arbitrary.example", "http://localhost:54321", "null" })
         {

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -8,8 +8,8 @@ public sealed class ApiContractDocumentTransformer : IOpenApiDocumentTransformer
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         document.Components ??= new OpenApiComponents();
-        document.Components.SecuritySchemes ??= new Dictionary<string, OpenApiSecurityScheme>();
-        document.Components.Schemas ??= new Dictionary<string, OpenApiSchema>();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.Schemas ??= new Dictionary<string, IOpenApiSchema>();
         document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "Opaque",
@@ -17,22 +17,21 @@ public sealed class ApiContractDocumentTransformer : IOpenApiDocumentTransformer
         };
         document.Components.Schemas["MakanProblemDetails"] = new OpenApiSchema
         {
-            Type = "object", AdditionalPropertiesAllowed = true,
+            Type = JsonSchemaType.Object, AdditionalPropertiesAllowed = true,
             Required = new HashSet<string> { "status", "code", "traceId", "correlationId" },
-            Properties = new Dictionary<string, OpenApiSchema>
+            Properties = new Dictionary<string, IOpenApiSchema>
             {
-                ["type"] = new() { Type = "string" }, ["title"] = new() { Type = "string" },
-                ["status"] = new() { Type = "integer", Minimum = 400, Maximum = 599 },
-                ["detail"] = new() { Type = "string", Nullable = true }, ["instance"] = new() { Type = "string", Nullable = true },
-                ["code"] = new() { Type = "string", Description = "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید." },
-                ["traceId"] = new() { Type = "string" }, ["correlationId"] = new() { Type = "string" },
-                ["errors"] = new() { Type = "object", Nullable = true, AdditionalProperties = new OpenApiSchema
-                    { Type = "array", Items = new OpenApiSchema { Type = "string" } } }
+                ["type"] = new OpenApiSchema { Type = JsonSchemaType.String }, ["title"] = new OpenApiSchema { Type = JsonSchemaType.String },
+                ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer, Minimum = System.Convert.ToString(400, System.Globalization.CultureInfo.InvariantCulture), Maximum = System.Convert.ToString(599 , System.Globalization.CultureInfo.InvariantCulture)},
+                ["detail"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null }, ["instance"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null },
+                ["code"] = new OpenApiSchema { Type = JsonSchemaType.String, Description = "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید." },
+                ["traceId"] = new OpenApiSchema { Type = JsonSchemaType.String }, ["correlationId"] = new OpenApiSchema { Type = JsonSchemaType.String },
+                ["errors"] = new OpenApiSchema { Type = JsonSchemaType.Object | JsonSchemaType.Null, AdditionalProperties = new OpenApiSchema
+                    { Type = JsonSchemaType.Array, Items = new OpenApiSchema { Type = JsonSchemaType.String } } }
             }
         };
         return Task.CompletedTask;
     }
 
-    internal static OpenApiSchema ProblemReference() => new()
-    { Reference = new OpenApiReference { Type = ReferenceType.Schema, Id = "MakanProblemDetails" } };
+    internal static OpenApiSchemaReference ProblemReference() => new("MakanProblemDetails");
 }

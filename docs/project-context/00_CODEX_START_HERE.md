@@ -6,6 +6,8 @@
 
 > این فایل اولین مرجع Codex برای شروع کار روی پروژه ماکان است.
 
+> تصمیم صریح جاری مالک در 2026-12-04: تمام پروژه‌های Backend به .NET 10 LTS و EF Core 10 ارتقا می‌یابند؛ منع خودکار تغییر نسخه در متن تاریخی، مانع این ارتقای صریح نیست. SQL Server، Controller API، Onion و Modular Monolith حفظ می‌شوند. [گزارش Framework](../production/FRAMEWORK_UPGRADE_REPORT_FA.md) مرجع جاری است.
+
 ## 1) هدف
 
 این بسته برای هم‌راستا کردن Codex با سه چیز ساخته شده است:

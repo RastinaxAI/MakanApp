@@ -263,7 +263,10 @@ builder.Services.AddHsts(options =>
 });
 builder.Services.AddOpenApi(options =>
 {
+    // نسخهٔ سند برای حفظ سازگاری کلاینت‌های فعلی همان OpenAPI 3.0 می‌ماند.
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
     options.AddSchemaTransformer<StringEnumSchemaTransformer>();
+    options.AddSchemaTransformer<NumericTransportSchemaTransformer>();
     options.AddSchemaTransformer<CommercialAccessSchemaTransformer>();
     options.AddSchemaTransformer<AdaptiveAiSchemaTransformer>();
     options.AddSchemaTransformer<KnowledgeContractTransformer>();
@@ -277,6 +280,7 @@ builder.Services.AddOpenApi(options =>
     options.AddOperationTransformer<CommercePaymentOperationTransformer>();
     options.AddOperationTransformer<AssignmentSubmissionPolicyOperationTransformer>();
     options.AddDocumentTransformer<ApiContractDocumentTransformer>();
+    options.AddDocumentTransformer<NullableEnumDocumentTransformer>();
 });
 builder.Services.AddProblemDetails(options =>
 {
@@ -355,7 +359,13 @@ if (builder.Configuration.GetValue("ReverseProxy:Enabled", false))
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<HttpRequestMetricsMiddleware>();
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // .NET 10 خطای handled را پیش‌فرض گزارش نمی‌کند؛ diagnostics قبلی فقط در Development حفظ می‌شود.
+    // محیط‌های دیگر همان رفتار پیش‌فرض جدید را با لاگ/metric امن موجود نگه می‌دارند؛ خطای unhandled حذف نمی‌شود.
+    SuppressDiagnosticsCallback = context => !app.Environment.IsDevelopment() &&
+        context.ExceptionHandledBy == Microsoft.AspNetCore.Diagnostics.ExceptionHandledType.ExceptionHandlerService
+});
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseStatusCodePages(ApiProblemDetailsContract.WriteEmptyErrorAsync);
 

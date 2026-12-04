@@ -143,7 +143,7 @@ Poll/Quiz و Checklist APIهای Messenger و داده‌های همان scope �
 |---|---|
 | `MakanApp.Domain` | مدل و قانون دامنه، بدون EF Core یا HTTP |
 | `MakanApp.Application` | سرویس کاربردی، قرارداد ورودی و خروجی، اعتبارسنجی و مجوز منبع |
-| `MakanApp.Infrastructure` | پیاده‌سازی portها، EF Core 9، SQL Server، فایل و adapterهای فنی |
+| `MakanApp.Infrastructure` | پیاده‌سازی portها، EF Core 10، SQL Server، فایل و adapterهای فنی |
 | `MakanApp.Api` | Controller، احراز هویت، ProblemDetails، SignalR و ترکیب DI |
 | `tests` | تست‌های Unit، Integration و Architecture |
 
@@ -343,7 +343,7 @@ Bearer -> active UserSession -> UserId + SessionId
 
 ### پیش‌نیاز و بررسی اولیه
 
-- .NET SDK سازگار با هدف `net9.0`؛ baseline پروژه .NET 9 است.
+- .NET SDK 10.0.404 یا Patch سازگار با global.json، هدف `net10.0` و EF Core 10؛ [گزارش ارتقا](production/FRAMEWORK_UPGRADE_REPORT_FA.md).
 - SQL Server محلی یا یک پایگاه توسعه مجاز؛ تست‌های Integration مشخصاً به Windows و SQL Server LocalDB نیاز دارند.
 - دسترسی به NuGet برای restore اولیه.
 - برای کار با migration، ابزار محلی `dotnet-ef` نسخه `9.0.5` در `.config/dotnet-tools.json` تعریف شده است.
@@ -445,7 +445,7 @@ dotnet run --project MakanApp.Api/MakanApp.Api.csproj --configuration Debug --la
 |---|---|
 | `Otp:Enabled` / `AllowMockAuthentication` | base/Development/Test فعلی false/true؛ Production نمونه true/false؛ Production/Staging هر ترکیب ناامن را رد می‌کنند |
 | `Observability:OperationalMetrics:SnapshotIntervalSeconds` | پیش‌فرض ۳۰؛ ۵..۳۶۰۰ ثانیه؛ SQL در refresh محدود، نه callback gauge |
-| `Hosting:ShutdownTimeoutSeconds` | override اختیاری ۵..۹۰ ثانیه؛ بدون آن budget نهایی Host حفظ می‌شود، پیش‌فرض .NET 9 برابر ۳۰s |
+| `Hosting:ShutdownTimeoutSeconds` | override اختیاری ۵..۹۰ ثانیه؛ بدون آن budget نهایی Host حفظ می‌شود، پیش‌فرض Generic Host برابر ۳۰s |
 | `Storage:TerminalCleanup:Enabled` | پیش‌فرض false؛ فعال‌سازی به grace صریح و سیاست نگه‌داری نیاز دارد |
 
 بخش‌های صرفاً MFA یعنی `BackofficeSecurity` و `Security:DataProtection` حذف شده‌اند؛ `/health/ready` تنظیمات معتبر، SQL و Storage را می‌سنجد. کلیدهای قدیمی سرور در این مرحله حذف نمی‌شوند. [قرارداد تنظیم جاری](operations/PRODUCTION_CONFIGURATION_RUNBOOK.md).

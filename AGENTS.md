@@ -54,10 +54,10 @@ Important source-of-truth rule:
 Use:
 
 - C#
-- .NET 9
+- .NET 10 LTS
 - ASP.NET Core Web API
 - ASP.NET Core Controllers
-- Entity Framework Core 9
+- Entity Framework Core 10
 - Microsoft SQL Server
 - `Microsoft.EntityFrameworkCore.SqlServer`
 - xUnit
@@ -65,7 +65,9 @@ Use:
 - Onion Architecture
 - Modular Monolith
 
-Do not change `.NET 9` without explicit approval.
+Do not change `.NET 10 LTS` without explicit approval.
+
+تصمیم صریح مالک محصول در ۲۰۲۶-۱۲-۰۴، ارتقای کل Solution و ابزارهای واقعی به `net10.0` و EF Core 10 است. محدودیت نسخهٔ ۹ در اسناد قدیمی برای وضعیت جاری superseded است؛ SQL Server، Controller API، Onion و Modular Monolith تغییر نکرده‌اند. SDK پایدار با `global.json` تعیین می‌شود و Preview/RC مجاز نیست.
 
 Do not introduce another primary database.
 

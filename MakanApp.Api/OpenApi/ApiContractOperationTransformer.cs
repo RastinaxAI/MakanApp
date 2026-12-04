@@ -10,8 +10,8 @@ using MakanApp.Application.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using System.Text.Json.Nodes;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -19,6 +19,8 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
+        operation.Responses ??= new();
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
         var method = context.Description.HttpMethod ?? "GET";
         // شناسه از قرارداد HTTP ساخته می‌شود؛ نام داخلی متد یا ترتیب کشف endpoint در آن اثری ندارد.
@@ -28,13 +30,13 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
         var anonymous = metadata.OfType<IAllowAnonymous>().Any() || authorizations.Length == 0;
         // مدل‌نویس فعلی آرایهٔ خالی را حذف می‌کند؛ requirement خالی، دسترسی anonymous را صریح نگه می‌دارد.
         operation.Security = anonymous ? [new OpenApiSecurityRequirement()] : [new OpenApiSecurityRequirement
-        { [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>() }];
-        operation.Extensions["x-authentication"] = new OpenApiString(anonymous ? "anonymous" : "bearer-session");
+        { [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = [] }];
+        operation.Extensions["x-authentication"] = new JsonNodeExtension(JsonValue.Create(anonymous ? "anonymous" : "bearer-session"));
         var permissions = authorizations.Select(a => a.Policy).Where(p => p is not null).Distinct().Order().ToArray();
         if (permissions.Length > 0)
         {
-            var values = new OpenApiArray(); foreach (var permission in permissions) values.Add(new OpenApiString(permission));
-            operation.Extensions["x-platform-permissions"] = values;
+            var values = new JsonArray(); foreach (var permission in permissions) values.Add(JsonValue.Create(permission));
+            operation.Extensions["x-platform-permissions"] = new JsonNodeExtension(values);
             operation.Description = (operation.Description ?? "") + "\nنشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: " + string.Join(", ", permissions) + ". نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود.";
         }
         if (!anonymous)
@@ -113,22 +115,23 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
                 Error(operation, "400", [MakanApp.Application.Organization.SchoolOnboardingErrorCodes.Invalid, SchoolErrorCodes.Invalid]);
                 Error(operation, "403", [MakanApp.Application.Organization.OrganizationErrorCodes.WorkspaceNotAllowed, AcademicErrorCodes.AcademicReadNotAllowed]);
             }
-            foreach (var p in operation.Parameters ?? [])
+            foreach (var p in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
             {
+                if (p.Name is null) continue;
                 var metadataParameter = context.Description.ParameterDescriptions.SingleOrDefault(d =>
                     string.Equals(d.Name, p.Name, StringComparison.OrdinalIgnoreCase));
                 var parameterType = metadataParameter?.ModelMetadata?.ModelType ?? metadataParameter?.Type;
                 var enumType = parameterType is null ? null : Nullable.GetUnderlyingType(parameterType) ?? parameterType;
                 if (p.In == ParameterLocation.Query) p.Name = System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(p.Name);
                 if (enumType?.IsEnum == true && !enumType.IsDefined(typeof(FlagsAttribute), false))
-                    p.Schema.Enum = Enum.GetNames(enumType).Select(n => (IOpenApiAny)new OpenApiString(n)).ToList();
+                    p.MutableSchema().Enum = Enum.GetNames(enumType).Select(n => (JsonNode)JsonValue.Create(n)!).ToList();
                 if (enumType?.IsEnum == true && enumType.IsDefined(typeof(FlagsAttribute), false))
                     p.Description = "نقش یا ترکیب نقش‌های معتبر با comma؛ None یا بیت ناشناخته برای فیلتر پذیرفته نمی‌شود.";
-                if (p.Name == "page") { p.Schema.Minimum = 1; p.Schema.Maximum = route.Contains("personal-classes", StringComparison.Ordinal) ? 1_000_000 : 100_000; p.Schema.Default = new OpenApiInteger(1); }
-                if (p.Name == "pageSize") { p.Schema.Minimum = 1; p.Schema.Maximum = 100; p.Schema.Default = new OpenApiInteger(route.StartsWith("api/admin/", StringComparison.Ordinal) ? 30 : route.EndsWith("/discovery", StringComparison.Ordinal) ? 25 : 50); }
-                if (p.Name == "search") p.Schema.MaxLength = route.Contains("personal-classes", StringComparison.Ordinal) ? 100 : 200;
+                if (p.Name == "page") { p.MutableSchema().Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Maximum = System.Convert.ToString(route.Contains("personal-classes", StringComparison.Ordinal) ? 1_000_000 : 100_000, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Default = JsonValue.Create(1); }
+                if (p.Name == "pageSize") { p.MutableSchema().Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Maximum = System.Convert.ToString(100, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Default = JsonValue.Create(route.StartsWith("api/admin/", StringComparison.Ordinal) ? 30 : route.EndsWith("/discovery", StringComparison.Ordinal) ? 25 : 50); }
+                if (p.Name == "search") p.MutableSchema().MaxLength = route.Contains("personal-classes", StringComparison.Ordinal) ? 100 : 200;
                 if (p.Name == "clientOperationId")
-                { p.Schema.MaxLength = 100; p.Schema.MinLength = 1; p.Description = "شناسهٔ string همان قصد؛ trim و exact lookup با semantics مقایسهٔ SQL موجود. نبود نتیجه: صفحهٔ خالی ۲۰۰؛ این GET عملیات را Retry نمی‌کند."; }
+                { p.MutableSchema().MaxLength = 100; p.MutableSchema().MinLength = 1; p.Description = "شناسهٔ string همان قصد؛ trim و exact lookup با semantics مقایسهٔ SQL موجود. نبود نتیجه: صفحهٔ خالی ۲۰۰؛ این GET عملیات را Retry نمی‌کند."; }
             }
         }
         if (route == "api/v1/academic/classes/{classId}" && method == "PATCH")
@@ -137,20 +140,20 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
         {
             Error(operation, "400", [MakanApp.Application.Messaging.MessagingErrorCodes.AcademicActivityQueryInvalid]);
             Error(operation, "404", [MakanApp.Application.Messaging.MessagingErrorCodes.ConversationNotFound, MakanApp.Application.Messaging.MessagingErrorCodes.AcademicActivityPublicationMissing]);
-            var revision = operation.Parameters?.SingleOrDefault(p => p.Name == "revision");
-            if (revision is not null) { revision.Required = false; revision.Schema.Minimum = 1; revision.Description = "اختیاری؛ در نبود مقدار، جدیدترین رویداد ثبت‌شدهٔ همان منبع مجاز خوانده می‌شود. از publicationReceipt مقدار دقیق را بگیرید؛ GET هیچ رویدادی نمی‌سازد."; }
+            var revision = operation.Parameters?.OfType<OpenApiParameter>().SingleOrDefault(p => p.Name == "revision");
+            if (revision is not null) { revision.Required = false; revision.MutableSchema().Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); revision.Description = "اختیاری؛ در نبود مقدار، جدیدترین رویداد ثبت‌شدهٔ همان منبع مجاز خوانده می‌شود. از publicationReceipt مقدار دقیق را بگیرید؛ GET هیچ رویدادی نمی‌سازد."; }
         }
-        if (method == "POST" && route == "api/v1/files" && operation.RequestBody?.Content.TryGetValue("multipart/form-data", out var multipart) == true)
+        if (method == "POST" && route == "api/v1/files" && operation.RequestBody?.Content?.TryGetValue("multipart/form-data", out var multipart) == true)
         {
-            operation.RequestBody.Required = true;
-            multipart.Schema.Required ??= new HashSet<string>(); multipart.Schema.Required.Add("File");
-            if (multipart.Schema.Properties.TryGetValue("File", out var file))
+            if (operation.RequestBody is OpenApiRequestBody requestBody) requestBody.Required = true;
+            multipart.MutableSchema().Required ??= new HashSet<string>(); multipart.MutableSchema().Required!.Add("File");
+            if (multipart.MutableSchema().TryGetEditableProperty("File", out var file))
             {
-                file.Type = "string"; file.Format = "binary";
+                file.Type = JsonSchemaType.String; file.Format = "binary";
                 file.Description = "بخش File اجباری است؛ سقف هر فایل از Storage می‌آید و محدودیت تعداد/حجم پاسخ از policy فعالیت نیز بررسی می‌شود.";
-                file.Extensions["x-max-file-size-bytes"] = new OpenApiLong(storage.MaxFileSizeBytes);
-                var mimes = new OpenApiArray(); foreach (var mime in storage.AllowedContentTypes) mimes.Add(new OpenApiString(mime));
-                file.Extensions["x-allowed-content-types"] = mimes;
+                file.Extensions!["x-max-file-size-bytes"] = new JsonNodeExtension(JsonValue.Create(storage.MaxFileSizeBytes));
+                var mimes = new JsonArray(); foreach (var mime in storage.AllowedContentTypes) mimes.Add(JsonValue.Create(mime));
+                file.Extensions!["x-allowed-content-types"] = new JsonNodeExtension(mimes);
             }
         }
         var binary = method == "GET" && (route.EndsWith("/content", StringComparison.Ordinal) &&
@@ -162,20 +165,20 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
             if (!route.StartsWith("api/v1/reports/", StringComparison.Ordinal))
             {
                 operation.Responses["206"] = FileAndMessagingOperationTransformer.Binary("بازهٔ معتبر فایل روی stream قابل seek؛ Content-Range را بخوانید.");
-                operation.Responses["206"].Headers["Content-Range"] = new OpenApiHeader
-                    { Description = "بازهٔ واقعی و اندازهٔ کل فایل", Schema = new OpenApiSchema { Type = "string" } };
+                operation.MutableResponse("206").Headers!["Content-Range"] = new OpenApiHeader
+                    { Description = "بازهٔ واقعی و اندازهٔ کل فایل", Schema = new OpenApiSchema { Type = JsonSchemaType.String } };
                 operation.Responses["416"] = new OpenApiResponse { Description = "بازهٔ درخواستی معتبر نیست؛ پاسخ فایل موفق نیست و ممکن است بدنه نداشته باشد." };
             }
         }
         // schemaهای اختصاصی خطا، مانند Safety، با قرارداد پایه ترکیب می‌شوند و از بین نمی‌روند.
         foreach (var response in operation.Responses.Where(p => int.TryParse(p.Key, out var status) && status >= 400 && status != 416))
         {
-            response.Value.Content.TryAdd("application/problem+json", new OpenApiMediaType());
-            var media = response.Value.Content["application/problem+json"];
-            if (media.Schema is { Properties.Count: > 0 } existing)
+            operation.MutableResponse(response.Key).Content!.TryAdd("application/problem+json", new OpenApiMediaType());
+            var media = operation.MutableResponse(response.Key).Content!["application/problem+json"];
+            if (media.Schema is OpenApiSchema { Properties.Count: > 0 } existing)
             {
-                existing.AllOf ??= new List<OpenApiSchema>();
-                if (!existing.AllOf.Any(s => s.Reference?.Id == "MakanProblemDetails")) existing.AllOf.Add(ApiContractDocumentTransformer.ProblemReference());
+                existing.AllOf ??= new List<IOpenApiSchema>();
+                if (!existing.AllOf.Any(s => s is OpenApiSchemaReference reference && reference.Reference.Id == "MakanProblemDetails")) existing.AllOf.Add(ApiContractDocumentTransformer.ProblemReference());
             }
             else media.Schema = ApiContractDocumentTransformer.ProblemReference();
         }
@@ -184,23 +187,24 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
 
     private static void Error(OpenApiOperation operation, string status, IReadOnlyCollection<string> codes)
     {
-        operation.Responses.TryAdd(status, new OpenApiResponse { Description = "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات." });
-        var response = operation.Responses[status];
-        var values = response.Extensions.TryGetValue("x-error-codes", out var existing) && existing is OpenApiArray list ? list : new OpenApiArray();
-        foreach (var code in codes) if (!values.OfType<OpenApiString>().Any(v => v.Value == code)) values.Add(new OpenApiString(code));
-        response.Extensions["x-error-codes"] = values;
-        response.Content.TryAdd("application/problem+json", new OpenApiMediaType { Schema = ApiContractDocumentTransformer.ProblemReference() });
+        (operation.Responses ??= new()).TryAdd(status, new OpenApiResponse { Description = "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات." });
+        var response = operation.MutableResponse(status);
+        var values = response.Extensions!.TryGetValue("x-error-codes", out var existing) && existing is JsonNodeExtension { Node: JsonArray list } ? list : new JsonArray();
+        foreach (var code in codes) if (!values.Any(v => v?.GetValue<string>() == code)) values.Add(JsonValue.Create(code));
+        response.Extensions!["x-error-codes"] = new JsonNodeExtension(values);
+        response.Content!.TryAdd("application/problem+json", new OpenApiMediaType { Schema = ApiContractDocumentTransformer.ProblemReference() });
     }
 
     private static void DescribeParameters(OpenApiOperation operation, string route)
     {
-        foreach (var p in operation.Parameters ?? [])
+        foreach (var p in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
         {
-            if (p.Name == "page") { p.Schema.Minimum = 1; p.Schema.Maximum = route.Contains("personal-class", StringComparison.Ordinal) && !route.StartsWith("api/v1/academic/", StringComparison.Ordinal) ? 1_000_000 : 100_000; p.Schema.Default = new OpenApiInteger(1); }
-            if (p.Name == "pageSize") { p.Schema.Minimum = 1; p.Schema.Maximum = 100; p.Schema.Default = new OpenApiInteger(route.Contains("personal-class", StringComparison.Ordinal) && !route.Contains("/academic/", StringComparison.Ordinal) ? 30 : 25); }
-            if (p.Name == "search") { p.Schema.MaxLength = 200; p.Description = "جست‌وجوی trimشده؛ فقط دادهٔ مجاز همان context."; }
-            if (p.Name.Contains("Version", StringComparison.OrdinalIgnoreCase) && p.Schema.Type == "string")
-            { p.Schema.Format = "byte"; p.Description = "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict دارد."; }
+            if (p.Name is null) continue;
+            if (p.Name == "page") { p.MutableSchema().Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Maximum = System.Convert.ToString(route.Contains("personal-class", StringComparison.Ordinal) && !route.StartsWith("api/v1/academic/", StringComparison.Ordinal) ? 1_000_000 : 100_000, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Default = JsonValue.Create(1); }
+            if (p.Name == "pageSize") { p.MutableSchema().Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Maximum = System.Convert.ToString(100, System.Globalization.CultureInfo.InvariantCulture); p.MutableSchema().Default = JsonValue.Create(route.Contains("personal-class", StringComparison.Ordinal) && !route.Contains("/academic/", StringComparison.Ordinal) ? 30 : 25); }
+            if (p.Name == "search") { p.MutableSchema().MaxLength = 200; p.Description = "جست‌وجوی trimشده؛ فقط دادهٔ مجاز همان context."; }
+            if (p.Name.Contains("Version", StringComparison.OrdinalIgnoreCase) && p.MutableSchema().Type == JsonSchemaType.String)
+            { p.MutableSchema().Format = "byte"; p.Description = "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict دارد."; }
         }
     }
 }

@@ -4,7 +4,7 @@
 
 **498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
 
-این مخزن Backend ماکان است: .NET 9، ASP.NET Core Controllers، EF Core 9، SQL Server و Onion Architecture داخل Modular Monolith. Frontend workspace مستقلی دارد.
+این مخزن Backend ماکان است: .NET 10 LTS، ASP.NET Core Controllers، EF Core 10، SQL Server و Onion Architecture داخل Modular Monolith. Frontend workspace مستقلی دارد.
 
 ## تحویل تثبیت جاری
 
@@ -86,12 +86,12 @@ Infrastructure ----------------------> Domain
 
 ## پیش‌نیازها
 
-- Windows و Visual Studio 2022 یا VS Code با C# Dev Kit
-- .NET SDK 9
+- Windows و Visual Studio 2026 سازگار با SDK .NET 10 یا VS Code با C# Dev Kit به‌روز
+- .NET SDK 10.0.404 یا Patch سازگار با global.json؛ بدون Preview
 - Microsoft SQL Server
 - دسترسی به NuGet برای نخستین restore
 
-تمام پروژه‌ها `net9.0` را هدف می‌گیرند. وجود SDK جدیدتر روی سیستم، TargetFramework پروژه را تغییر نمی‌دهد.
+تمام ۱۱ پروژهٔ واقعی `net10.0` را هدف می‌گیرند. `global.json` نسخهٔ پایدار SDK و `latestPatch` را مشخص می‌کند. [گزارش ارتقای Framework](docs/production/FRAMEWORK_UPGRADE_REPORT_FA.md) تفاوت Build محلی با نصب Hosting Bundle مقصد را توضیح می‌دهد.
 
 ## SQL Server و EF Core
 
@@ -107,7 +107,7 @@ ConnectionStrings:MakanDatabase
 dotnet user-secrets set "ConnectionStrings:MakanDatabase" "Server=YOUR_SQL_SERVER;Database=YOUR_DATABASE;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=False" --project MakanApp.Api/MakanApp.Api.csproj
 ~~~
 
-در محیط‌های دیگر مقدار از secret store، environment یا فایل خصوصی دارای ACL تأمین می‌شود. ۴۸ Migration نسخه‌بندی‌شده داریم؛ آخرین شناسه `20261017033804_AddConversationChecklists` است. `Database.EnsureCreated` در برنامه استفاده نمی‌شود و migration هنگام startup اجرا نمی‌شود؛ اعمال آن عملیات کنترل‌شده و جداگانه است. [ساختار جاری دیتابیس](docs/database-current-structure.md) و ابزار SQL بررسی‌شده در [runbook IIS](docs/production/DEPLOYMENT_IIS.md) را ببینید؛ این تغییر مستندات Migration تازه نمی‌خواهد.
+در محیط‌های دیگر مقدار از secret store، environment یا فایل خصوصی دارای ACL تأمین می‌شود. ۷۹ Migration نسخه‌بندی‌شده داریم؛ آخرین شناسه `20261201164953_AddAiConversationEducationalClassBindings` است. `Database.EnsureCreated` در برنامه استفاده نمی‌شود و migration هنگام startup اجرا نمی‌شود؛ اعمال آن عملیات کنترل‌شده و جداگانه است. [ساختار جاری دیتابیس](docs/database-current-structure.md) و ابزار SQL بررسی‌شده در [runbook IIS](docs/production/DEPLOYMENT_IIS.md) را ببینید؛ این تغییر مستندات Migration تازه نمی‌خواهد.
 
 زیرساخت Order/Payment اکنون Adapter زیبال، Callback GET، Verify/Inquiry، بازیابی مجاز و رسید تاریخی دارد. مقدار پیش‌فرض commit‌شده `Payments:Provider=Unavailable` حفظ شده؛ فعال‌سازی Zibal به Merchant خصوصی، Callback و Return allowlisted معتبر نیاز دارد و کانفیگ ناقص fail-fast است. Test رسمی فقط Merchant عمومی `zibal` در Test/Testing را می‌پذیرد و Production آن را رد می‌کند. تست‌های خودکار فقط از gateway/HTTP handler کنترل‌شده و SQL اختصاصی استفاده می‌کنند؛ پذیرش مالی واقعی و استقرار مستقل‌اند. [معماری](docs/architecture/STEP_13B_ORDER_AND_PAYMENT.md)، [قرارداد کلاینت](docs/commerce/ZIBAL_FRONTEND_HANDOFF_FA.md) و [عملیات/تنظیمات](docs/commerce/ZIBAL_OPERATIONS_FA.md).
 
@@ -336,7 +336,7 @@ dotnet test MakanApp.sln --configuration Debug --nologo
 ~~~
 
 - Unit Tests علاوه بر قواعد Identity و Organization، lifecycle رکوردهای `OrganizationPerson` و `GuardianRelation`، مدل‌های Academic/Assessment/Commerce و قواعد Domain و eligibility در Messaging را بررسی می‌کنند.
-- Integration Tests migration واقعی، endpointهای Identity/Profile/Organization/Guardian/Academic/Assessment/Messaging/Commerce، Outbox، SignalR، Delta Sync، حریم خصوصی، tenant isolation، idempotency و concurrency را روی LocalDB اختصاصی `MakanApp_MessagingSafety_IntegrationTests_Step7E` بررسی و آن database را در پایان حذف می‌کنند؛ EF Core InMemory استفاده نمی‌شود.
+- Integration Tests migration واقعی، endpointهای Identity/Profile/Organization/Guardian/Academic/Assessment/Messaging/Commerce، Outbox، SignalR، Delta Sync، حریم خصوصی، tenant isolation، idempotency و concurrency را روی LocalDBهای اختصاصی با نام GUIDدار و guard صریحِ اتصال بررسی می‌کنند؛ Schema پیش از Host آماده و Host پیش از پاک‌سازی دیتابیس موقت متوقف می‌شود؛ EF Core InMemory استفاده نمی‌شود.
 - Architecture Tests جهت وابستگی Onion و نبود EF Core/ASP.NET Core در لایه‌های داخلی را enforce می‌کنند.
 
 ## اجرا

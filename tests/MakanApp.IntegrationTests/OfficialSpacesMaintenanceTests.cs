@@ -54,7 +54,7 @@ public sealed partial class MessagingEndpointsTests
             var root = new DirectoryInfo(AppContext.BaseDirectory);
             while (!File.Exists(Path.Combine(root.FullName, "MakanApp.sln"))) root = root.Parent ?? throw new InvalidOperationException();
             var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
-            var tool = Path.Combine(root.FullName, "tools", "organization", "MakanApp.OfficialSpacesMaintenance", "bin", configuration, "net9.0", "MakanApp.OfficialSpacesMaintenance.dll");
+            var tool = Path.Combine(root.FullName, "tools", "organization", "MakanApp.OfficialSpacesMaintenance", "bin", configuration, "net10.0", "MakanApp.OfficialSpacesMaintenance.dll");
             Assert.True(File.Exists(tool));
             var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
             start.ArgumentList.Add(tool); foreach (var argument in arguments) start.ArgumentList.Add(argument);

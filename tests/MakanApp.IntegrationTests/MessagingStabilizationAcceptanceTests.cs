@@ -72,7 +72,7 @@ public sealed partial class MessagingEndpointsTests
         evidence.Mark("commandStartedAtUtc");
         var receipt = await SendMessageAndReadAsync(sender, conversation.ConversationId, Guid.NewGuid(), "پذیرش محلی گیرنده");
         evidence.Mark("receiptObservedAtUtc");
-        var received = await observed.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        var received = await factory.WaitForRealtimeAsync(observed.Task, receipt.MessageId, TimeSpan.FromSeconds(15));
         Assert.Equal(receipt.MessageId, received.ResourceId);
         Assert.Equal(conversation.ConversationId, received.ConversationId);
         var inbox = (await receiver.GetFromJsonAsync<ConversationSummaryResult[]>("/api/v1/conversations", JsonOptions))!;
@@ -84,12 +84,12 @@ public sealed partial class MessagingEndpointsTests
         var reply = await SendMessageAndReadAsync(receiver, conversation.ConversationId, Guid.NewGuid(), "پاسخ آزمایشی محلی");
         Assert.True(reply.MessageId != Guid.Empty);
         MessagingRealtimeNotification senderReceived;
-        do { senderReceived = await senderEvents.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)); }
+        do { senderReceived = await factory.WaitForRealtimeAsync(senderEvents.Reader.ReadAsync().AsTask(), reply.MessageId, TimeSpan.FromSeconds(15)); }
         while (senderReceived.ResourceId != reply.MessageId);
         Assert.Equal(conversation.ConversationId, senderReceived.ConversationId);
         evidence.Mark("senderReplyReceivedAtUtc");
         var latest = await SendMessageAndReadAsync(otherPeer, older.ConversationId, Guid.NewGuid(), "آخرین پیام گفتگوی پیشین");
-        Assert.Equal(latest.MessageId, (await olderUpdated.Task.WaitAsync(TimeSpan.FromSeconds(15))).ResourceId);
+        Assert.Equal(latest.MessageId, (await factory.WaitForRealtimeAsync(olderUpdated.Task, latest.MessageId, TimeSpan.FromSeconds(15))).ResourceId);
         var reordered = (await receiver.GetFromJsonAsync<ConversationSummaryResult[]>("/api/v1/conversations", JsonOptions))!;
         Assert.Equal(older.ConversationId, reordered[0].ConversationId);
         Assert.Equal("آخرین پیام گفتگوی پیشین", reordered[0].LastMessagePreview);

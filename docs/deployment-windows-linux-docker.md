@@ -40,7 +40,7 @@ Outbox عمومی اکنون invalidation را پس از Commit و بیرون tr
 
 DB و Storage پیوست آزمون، تکلیف، Lesson و Photo با هم backup/restore شوند. AnswerRevision تاریخی و فایل Retained با Detach حذف فیزیکی نمی‌شوند؛ Parent/Guardian و Teacher لغوشده grant raw attachment ندارند. MediaReview انسانی در Moderation موجود است؛ Pending/Rejected همچنان تحویل ندارد. [پیوست آموزشی](product/ACADEMIC_ANSWER_ATTACHMENTS_IMPLEMENTATION_FA.md) و [اشتراک](product/SUBSCRIPTION_FRONTEND_HANDOFF_FA.md).
 
-این سند روش استقرار backend فعلی MakanApp و تأمین امن تنظیمات محرمانه را توضیح می‌دهد. مثال‌ها برای `.NET 9`، `SQL Server` و provider واقعی `MeliPayamakOtp` نوشته شده‌اند.
+این سند روش استقرار backend فعلی MakanApp و تأمین امن تنظیمات محرمانه را توضیح می‌دهد. مثال‌ها برای `.NET 10 LTS`، `SQL Server` و provider واقعی `MeliPayamakOtp` نوشته شده‌اند.
 
 در انتشار تاریخی مالک، Production روی HTTP با استثنای صریح انتخاب شده بود؛ appsettings.Staging.json حذف شده. فایل واقعی Production محلی و ignored است و نمونهٔ عمومی .json.example بدون secret نسخه‌بندی می‌شود. دو استثنای Hosting:AllowInsecureHttp و Database:AllowUntrustedServerCertificate فقط با تأیید صریح مالک در فایل خصوصی همان انتشار فعال بودند؛ وضعیت محیط جدید باید جدا بررسی شود؛ پیش‌فرض امن تغییر نکرده است. HTTP، OTP و توکن را رمزگذاری نمی‌کند. این تصمیم gate امن [GAP-02](release/GAP_02_STAGING_CORE_SMOKE_VALIDATION.md) را نمی‌بندد و ابزارهای HTTPS-only را دور نمی‌زند. [مراحل جاری IIS](production/DEPLOYMENT_IIS.md) مبنای Windows است؛ نمونه‌های Linux/Docker حالت امن و مقادیر مختص محیط می‌خواهند.
 
@@ -196,7 +196,7 @@ CORS فقط از Cors:AllowAnyOrigin می‌آید، مستقل از محیط. �
 
 ### 3.1 پیش‌نیاز
 
-1. .NET 9 Hosting Bundle را روی Windows Server نصب کنید.
+1. .NET 10 Hosting Bundle x64 سازگار با Runtime بسته را روی Windows Server نصب کنید.
 2. یک Application Pool اختصاصی، برای مثال `MakanApp`, بسازید.
 3. گزینه `.NET CLR Version` در Application Pool را روی `No Managed Code` قرار دهید.
    برای x64، Enable 32-Bit Applications=false و برای DPAPI، Load User Profile=true باشد؛ هویت قبلی App Pool را عوض نکنید. WebSocket Protocol نیز بررسی شود.
@@ -404,7 +404,7 @@ Program.cs خارج Testing طبق Hosting:RequireHttps redirect می‌کند �
 این بخش template است و در repository فعلی Dockerfile ایجاد نمی‌کند.
 
 ```dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY MakanApp.Domain/MakanApp.Domain.csproj MakanApp.Domain/
@@ -421,7 +421,7 @@ RUN dotnet publish MakanApp.Api/MakanApp.Api.csproj \
     --no-restore \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 

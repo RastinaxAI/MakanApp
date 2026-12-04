@@ -1,8 +1,8 @@
 using MakanApp.Application.Knowledge;
 using MakanApp.Application.Ai;
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using System.Text.Json.Nodes;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -10,30 +10,35 @@ public sealed class KnowledgeContractTransformer(AiUsageOptions aiUsage) : IOpen
 {
     public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken ct)
     {
+        schema.Properties ??= new Dictionary<string, IOpenApiSchema>();
+        schema.Required ??= new HashSet<string>();
+        schema.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var type = context.JsonTypeInfo.Type;
         if (type == typeof(KnowledgeProcessingStatus)) SetEnum("state", Enum.GetNames<KnowledgeProcessingState>());
         if (type == typeof(KnowledgeRetrieveResponse)) SetEnum("status", ["Ok", "Empty"]);
         if (type == typeof(KnowledgeRagResponse)) SetEnum("status", ["Ok", "InsufficientEvidence"]);
         if (type == typeof(KnowledgeQueryCommand))
         {
-            if (schema.Properties.TryGetValue("payer", out var payer)) payer.Description = aiUsage.IsUnmetered
+            if (schema.TryGetEditableProperty("payer", out var payer)) payer.Description = aiUsage.IsUnmetered
                 ? "در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست."
                 : "انتخاب تجاری مستقل از ACL منبع؛ FreeTrial باید صریح باشد.";
-            if (schema.Properties.TryGetValue("query", out var query)) { query.MinLength = 1; query.MaxLength = 4000; }
-            if (schema.Properties.TryGetValue("sources", out var sources)) { sources.MinItems = 1; sources.MaxItems = 32; }
-            if (schema.Properties.TryGetValue("maxResults", out var maximum)) { maximum.Minimum = 1; maximum.Maximum = 20; }
+            if (schema.TryGetEditableProperty("query", out var query)) { query.MinLength = 1; query.MaxLength = 4000; }
+            if (schema.TryGetEditableProperty("sources", out var sources)) { sources.MinItems = 1; sources.MaxItems = 32; }
+            if (schema.TryGetEditableProperty("maxResults", out var maximum)) { maximum.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); maximum.Maximum = System.Convert.ToString(20, System.Globalization.CultureInfo.InvariantCulture); }
         }
-        if (type == typeof(KnowledgeSourceVersion) && schema.Properties.TryGetValue("version", out var version)) version.Minimum = 1;
+        if (type == typeof(KnowledgeSourceVersion) && schema.TryGetEditableProperty("version", out var version)) version.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture);
         return Task.CompletedTask;
         void SetEnum(string name, string[] values)
         {
-            if (schema.Properties.TryGetValue(name, out var property))
-                property.Enum = values.Select(value => (IOpenApiAny)new OpenApiString(value)).ToList();
+            if (schema.TryGetEditableProperty(name, out var property))
+                property.Enum = values.Select(value => (JsonNode)JsonValue.Create(value)!).ToList();
         }
     }
 
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken ct)
     {
+        operation.Responses ??= new();
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? string.Empty;
         if (!route.StartsWith("api/v1/ai/knowledge/", StringComparison.Ordinal) &&
             !(route.StartsWith("api/v1/sources/", StringComparison.Ordinal) && route.Contains("/knowledge/", StringComparison.Ordinal))) return Task.CompletedTask;
@@ -53,7 +58,7 @@ public sealed class KnowledgeContractTransformer(AiUsageOptions aiUsage) : IOpen
             ("502", "پاسخ یا Citation معتبر و grounded نیست."), ("503", "Feature یا dependency آماده نیست."),
             ("504", "مهلت HTTP یا polling تمام شده است؛ retry خودکار وجود ندارد.")
         }) operation.Responses.TryAdd(status, new OpenApiResponse { Description = description, Content = new Dictionary<string, OpenApiMediaType>
-        { ["application/problem+json"] = new() { Schema = new() { Reference = new() { Type = ReferenceType.Schema, Id = "ProblemDetails" } } } } });
+        { ["application/problem+json"] = new() { Schema = new OpenApiSchemaReference("ProblemDetails", context.Document) } } });
         return Task.CompletedTask;
     }
 }

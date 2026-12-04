@@ -64,7 +64,10 @@ public sealed class RecordingTestLoggerProvider(SensitiveLogTestControl control)
                     ? values.GroupBy(item => item.Key).ToDictionary(group => group.Key, group => group.Last().Value)
                     : new Dictionary<string, object?>();
                 var scopeValues = new List<object?>();
-                scopes().ForEachScope((scope, captured) => captured.Add(scope), scopeValues);
+                // Scope داخلی Hosting می‌تواند HttpContext کامل را نگه دارد؛ مقادیر قابل ثبت را همان لحظه Snapshot می‌کنیم.
+                // هیچ متن، exception یا مقدار ثبت‌شده‌ای فیلتر نمی‌شود و آزمون نشت همچنان همهٔ مقادیر را می‌بیند.
+                scopes().ForEachScope((scope, captured) => captured.Add(
+                    scope is IEnumerable<KeyValuePair<string, object?>> scopeProperties ? scopeProperties.ToArray() : scope), scopeValues);
                 // تمام inner exception و stack نیز ضبط می‌شود تا تست نشت را پنهان نکند.
                 var exceptionText = exception?.ToString();
                 control.Record(new CapturedLogEntry(category, logLevel, eventId, properties, scopeValues, exceptionText),

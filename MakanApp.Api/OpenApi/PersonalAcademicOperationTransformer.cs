@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -7,6 +7,8 @@ public sealed class PersonalAcademicOperationTransformer : IOpenApiOperationTran
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
+        operation.Responses ??= new();
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
         if (route.Contains("academic-permissions", StringComparison.Ordinal))
             operation.Description = "مجوز آموزشی مستقل از نقش محلی است. Platform با permission مستقل به دورهٔ عضویت مدیر اختیار می‌دهد؛ مدیر فقط زیرمجموعهٔ اختیار مؤثر خود را به Teacher تفویض می‌کند. ClientOperationId تکرارپذیر است؛ ExpectedMembershipVersion و ExpectedGrantVersion برای کنترل هم‌زمانی لازم‌اند. لغو منبع، تفویض وابسته را بی‌اثر می‌کند. این مسیر دسترسی به پاسخ یا نمرهٔ خصوصی نمی‌دهد.";
@@ -23,7 +25,7 @@ public sealed class PersonalAcademicOperationTransformer : IOpenApiOperationTran
                 Description = "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
                 Content = new Dictionary<string, OpenApiMediaType>
                 {
-                    ["application/problem+json"] = new() { Schema = new OpenApiSchema { Type = "object" } }
+                    ["application/problem+json"] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.Object } }
                 }
             });
         return Task.CompletedTask;

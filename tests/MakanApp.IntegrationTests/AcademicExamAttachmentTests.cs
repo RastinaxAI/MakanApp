@@ -61,8 +61,9 @@ public sealed partial class ExamEndpointsTests
                 evidence.Stage = "TEACHER_DOWNLOAD";
                 using var downloaded = await s.Teacher.GetAsync(metadata.DownloadPath);
                 Assert.Equal(HttpStatusCode.OK, downloaded.StatusCode);
+                var downloadedBytes = await downloaded.Content.ReadAsByteArrayAsync();
                 evidence.HashMatches = SHA256.HashData(StabilizationMediaFixtures.Bytes(mime))
-                    .SequenceEqual(SHA256.HashData(await downloaded.Content.ReadAsByteArrayAsync()));
+                    .SequenceEqual(SHA256.HashData(downloadedBytes));
                 Assert.True(evidence.HashMatches);
                 using var late = await s.Student.PostAsJsonAsync(AcademicAttachmentRoute(s),
                     new AttachExamAnswerFileCommand(file.Id, Guid.NewGuid(), s.Lease.WriteLeaseVersion, 1), JsonOptions);

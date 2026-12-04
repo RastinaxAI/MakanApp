@@ -1,7 +1,7 @@
 using MakanApp.Application.Assessment;
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using System.Text.Json.Nodes;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -9,6 +9,8 @@ public sealed class AssignmentSubmissionPolicyOperationTransformer : IOpenApiOpe
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
+        operation.Responses ??= new();
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
         var method = context.Description.HttpMethod ?? "GET";
         if (route == "api/v1/academic/assignments/{assignmentId}/submission-policy" && method == "PATCH")
@@ -28,14 +30,14 @@ public sealed class AssignmentSubmissionPolicyOperationTransformer : IOpenApiOpe
                     {
                         Schema = new OpenApiSchema
                         {
-                            Type = "object", AdditionalPropertiesAllowed = false,
+                            Type = JsonSchemaType.Object, AdditionalPropertiesAllowed = false,
                             Required = new HashSet<string> { "dueAtUtc", "allowLateSubmission", "expectedAssignmentRowVersion", "expectedVersionRowVersion" },
-                            Properties = new Dictionary<string, OpenApiSchema>
+                            Properties = new Dictionary<string, IOpenApiSchema>
                             {
-                                ["dueAtUtc"] = new() { Type = "string", Format = "date-time", Description = "UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late." },
-                                ["allowLateSubmission"] = new() { Type = "boolean", Description = "اجباری؛ حذف فیلد با false یکسان نیست." },
-                                ["expectedAssignmentRowVersion"] = new() { Type = "string", Description = "نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET." },
-                                ["expectedVersionRowVersion"] = new() { Type = "string", Description = "نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET." }
+                                ["dueAtUtc"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time", Description = "UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late." },
+                                ["allowLateSubmission"] = new OpenApiSchema { Type = JsonSchemaType.Boolean, Description = "اجباری؛ حذف فیلد با false یکسان نیست." },
+                                ["expectedAssignmentRowVersion"] = new OpenApiSchema { Type = JsonSchemaType.String, Description = "نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET." },
+                                ["expectedVersionRowVersion"] = new OpenApiSchema { Type = JsonSchemaType.String, Description = "نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET." }
                             }
                         }
                     }
@@ -57,32 +59,32 @@ public sealed class AssignmentSubmissionPolicyOperationTransformer : IOpenApiOpe
             "موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. " +
             "ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.";
         operation.Responses.TryAdd("409", new OpenApiResponse { Description = "ProblemDetails برای تعارض عملیات." });
-        var response = operation.Responses["409"];
-        response.Content["application/problem+json"] = new OpenApiMediaType
+        var response = operation.MutableResponse("409");
+        response.Content!["application/problem+json"] = new OpenApiMediaType
         {
             Schema = new OpenApiSchema
             {
                 AllOf = [ApiContractDocumentTransformer.ProblemReference()],
                 Description = "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند.",
-                Properties = new Dictionary<string, OpenApiSchema>
+                Properties = new Dictionary<string, IOpenApiSchema>
                 {
                     ["assignmentId"] = Identifier(), ["assignmentVersionId"] = Identifier(), ["classId"] = Identifier(),
-                    ["classKind"] = new() { Type = "string" }, ["attemptId"] = Identifier(nullable: true),
-                    ["requestTimeUtc"] = new() { Type = "string", Format = "date-time", Description = "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر." },
-                    ["dueAtUtc"] = new() { Type = "string", Format = "date-time" },
-                    ["allowLateSubmission"] = new() { Type = "boolean" },
-                    ["attemptStatus"] = new() { Type = "string", Nullable = true },
-                    ["assignmentStatus"] = new() { Type = "string" },
-                    ["assignmentVersionIsPublished"] = new() { Type = "boolean" },
-                    ["requiredAction"] = new() { Type = "string", Example = new OpenApiString("REFETCH_ASSIGNMENT_AND_ATTEMPT") },
-                    ["operationState"] = new() { Type = "string", Example = new OpenApiString("NotApplied") },
-                    ["retryable"] = new() { Type = "boolean", Example = new OpenApiBoolean(false) }
+                    ["classKind"] = new OpenApiSchema { Type = JsonSchemaType.String }, ["attemptId"] = Identifier(nullable: true),
+                    ["requestTimeUtc"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time", Description = "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر." },
+                    ["dueAtUtc"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time" },
+                    ["allowLateSubmission"] = new OpenApiSchema { Type = JsonSchemaType.Boolean },
+                    ["attemptStatus"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null },
+                    ["assignmentStatus"] = new OpenApiSchema { Type = JsonSchemaType.String },
+                    ["assignmentVersionIsPublished"] = new OpenApiSchema { Type = JsonSchemaType.Boolean },
+                    ["requiredAction"] = new OpenApiSchema { Type = JsonSchemaType.String, Examples = [JsonValue.Create("REFETCH_ASSIGNMENT_AND_ATTEMPT")] },
+                    ["operationState"] = new OpenApiSchema { Type = JsonSchemaType.String, Examples = [JsonValue.Create("NotApplied")] },
+                    ["retryable"] = new OpenApiSchema { Type = JsonSchemaType.Boolean, Examples = [JsonValue.Create(false)] }
                 }
             }
         };
-        response.Extensions["x-deadline-error-code"] = new OpenApiString(AssessmentErrorCodes.SubmissionDeadlinePassed);
+        response.Extensions!["x-deadline-error-code"] = new JsonNodeExtension(JsonValue.Create(AssessmentErrorCodes.SubmissionDeadlinePassed));
         return Task.CompletedTask;
     }
 
-    private static OpenApiSchema Identifier(bool nullable = false) => new() { Type = "string", Format = "uuid", Nullable = nullable };
+    private static OpenApiSchema Identifier(bool nullable = false) => new OpenApiSchema { Type = JsonSchemaType.String | (nullable ? JsonSchemaType.Null : 0), Format = "uuid" };
 }

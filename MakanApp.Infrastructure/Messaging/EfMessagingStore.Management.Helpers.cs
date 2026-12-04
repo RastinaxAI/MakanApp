@@ -172,7 +172,12 @@ public sealed partial class EfMessagingStore
 
     private async Task LockPersonalClassSourcesAsync(Guid[] conversationIds, CancellationToken ct)
     {
-        var ids = await dbContext.Conversations.AsNoTracking().Where(c => conversationIds.Contains(c.Id) && c.PersonalClassId != null)
+        // این مرحله فقط FK تغییرناپذیر منبع را می‌خواند، نه مجوز یا وضعیت آن را.
+        // S lock مقدماتی نباید تا تبدیل U/X گفتگو باقی بماند؛ ترتیب Class سپس Conversation حفظ می‌شود.
+        // وضعیت و مجوز منبع پس از قفل‌های اصلی، همچنان در transaction سریال‌پذیر بازبینی می‌شوند.
+        var ids = await dbContext.Conversations
+            .FromSqlRaw("SELECT * FROM [messaging].[Conversations] WITH (READCOMMITTEDLOCK)")
+            .AsNoTracking().Where(c => conversationIds.Contains(c.Id) && c.PersonalClassId != null)
             .Select(c => c.PersonalClassId!.Value).Distinct().OrderBy(id => id).ToArrayAsync(ct);
         foreach (var id in ids)
             await dbContext.PersonalClasses.FromSqlInterpolated($"SELECT * FROM [academic].[PersonalClasses] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={id}")

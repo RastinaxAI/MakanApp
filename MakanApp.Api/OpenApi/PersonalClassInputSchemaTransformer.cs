@@ -1,8 +1,8 @@
 using MakanApp.Application.Assessment;
 using MakanApp.Domain.Assessment;
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Any;
-using Microsoft.OpenApi.Models;
+using System.Text.Json.Nodes;
+using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
@@ -10,13 +10,16 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
 {
     public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
     {
+        schema.Properties ??= new Dictionary<string, IOpenApiSchema>();
+        schema.Required ??= new HashSet<string>();
+        schema.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var type = context.JsonTypeInfo.Type;
         // collection دوم همان DTO در .NET 9 ممکن است items خالی بگیرد؛ schema همان نوع واقعی reuse می‌شود.
         if (type == typeof(MakanApp.Application.Platform.PlatformClassDetail) &&
-            schema.Properties.TryGetValue("activeTeachers", out var teachers) &&
-            schema.Properties.TryGetValue("activeLearners", out var learners))
+            schema.TryGetEditableProperty("activeTeachers", out var teachers) &&
+            schema.TryGetEditableProperty("activeLearners", out var learners))
             learners.Items = teachers.Items;
-        schema.Properties ??= new Dictionary<string, OpenApiSchema>();
+        schema.Properties ??= new Dictionary<string, IOpenApiSchema>();
         schema.Required ??= new HashSet<string>();
         var personal = type.Namespace == "MakanApp.Application.Academic" && type.Name.Contains("PersonalClass", StringComparison.Ordinal);
         var assessment = type.Namespace == "MakanApp.Application.Assessment";
@@ -26,8 +29,9 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
         var schoolMembership = type.Namespace == "MakanApp.Application.Organization" && type.Name is
             "GrantSchoolRoleCommand" or "ChangeSchoolRoleCommand" or "EndSchoolRoleCommand" or "EndSchoolMembershipCommand";
         if ((!personal && !assessment && !school && !schoolMembership) || !(type.Name.EndsWith("Command", StringComparison.Ordinal) || type.Name.EndsWith("Input", StringComparison.Ordinal) || type.Name.EndsWith("Query", StringComparison.Ordinal))) return Task.CompletedTask;
-        foreach (var (name, field) in schema.Properties)
+        foreach (var name in schema.Properties.Keys.ToArray())
         {
+            if (!schema.TryGetEditableProperty(name, out var field)) continue;
             switch (name)
             {
                 case "title": Text(field, 1, 200); break;
@@ -40,33 +44,33 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
                 case "answerText": Text(field, 0, SubmissionAttempt.MaximumAnswerLength); break;
                 case "textAnswer": field.MaxLength = AnswerRevision.MaximumTextAnswerLength; break;
                 case "learnerFeedback": case "guardianVisibleFeedback": case "teacherPrivateNote": case "evaluatorPrivateNote": Text(field, 0, 10000); break;
-                case "capacity": case "suggestedCapacity": case "durationMinutes": case "maxAttempts": case "maximumCount": case "maximumTotalBytes": field.Minimum = 1; break;
-                case "order": field.Minimum = 1; break;
+                case "capacity": case "suggestedCapacity": case "durationMinutes": case "maxAttempts": case "maximumCount": case "maximumTotalBytes": field.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); break;
+                case "order": field.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); break;
                 case "maxScore": case "score": case "awardedScore":
-                    field.Minimum = name == "maxScore" || name == "score" && type.Name.Contains("Question", StringComparison.Ordinal) ? .01m : 0;
-                    field.Maximum = AssignmentVersion.MaximumScoreValue; field.MultipleOf = .01m;
+                    field.Minimum = System.Convert.ToString(name == "maxScore" || name == "score" && type.Name.Contains("Question", StringComparison.Ordinal) ? .01m : 0, System.Globalization.CultureInfo.InvariantCulture);
+                    field.Maximum = System.Convert.ToString(AssignmentVersion.MaximumScoreValue, System.Globalization.CultureInfo.InvariantCulture); field.MultipleOf = .01m;
                     field.Description = "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.";
                     if (type == typeof(CreateExamDraftCommand) || type == typeof(UpdateExamDraftCommand))
                     {
-                        field.Minimum = ExamVersion.MinimumScoreValue; field.Maximum = ExamVersion.MaximumScoreValue;
+                        field.Minimum = System.Convert.ToString(ExamVersion.MinimumScoreValue, System.Globalization.CultureInfo.InvariantCulture); field.Maximum = System.Convert.ToString(ExamVersion.MaximumScoreValue, System.Globalization.CultureInfo.InvariantCulture);
                         field.Description = "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.";
                     }
                     else if (type == typeof(AddExamQuestionCommand) || type == typeof(UpdateExamQuestionCommand))
                     {
-                        field.Minimum = .01m; field.Maximum = ExamVersion.MaximumScoreValue;
+                        field.Minimum = System.Convert.ToString(.01m, System.Globalization.CultureInfo.InvariantCulture); field.Maximum = System.Convert.ToString(ExamVersion.MaximumScoreValue, System.Globalization.CultureInfo.InvariantCulture);
                         field.Description = "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.";
                     }
                     break;
                 case "attachmentFileIds": field.MaxItems = 20; field.UniqueItems = true; break;
                 case "options": field.Description = "سؤال ObjectiveSingleChoice حداقل دو گزینه، دقیقاً یک پاسخ صحیح، ترتیب یکتا و متن‌های غیرتکراری لازم دارد؛ سؤال Descriptive گزینه ندارد. سقف تعداد حدسی تعریف نشده است."; break;
                 case "allowedContentTypes": field.Description = "هنگام فعال‌بودن پیوست باید حداقل یک MIME معتبر و مجاز Storage تعیین شود؛ مجوز نهایی از policy سؤال است."; break;
-                case "page": field.Minimum = 1; field.Maximum = personal ? 1_000_000 : 100_000; field.Default = new OpenApiInteger(1); break;
-                case "pageSize": field.Minimum = 1; field.Maximum = 100; field.Default = new OpenApiInteger(personal ? 30 : 25); break;
+                case "page": field.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); field.Maximum = System.Convert.ToString(personal ? 1_000_000 : 100_000, System.Globalization.CultureInfo.InvariantCulture); field.Default = JsonValue.Create(1); break;
+                case "pageSize": field.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); field.Maximum = System.Convert.ToString(100, System.Globalization.CultureInfo.InvariantCulture); field.Default = JsonValue.Create(personal ? 30 : 25); break;
                 case "search": field.MaxLength = 200; break;
                 case "dueAtUtc": field.Description = "UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود."; field.Format = "date-time"; break;
                 case "availableFromUtc": case "availableUntilUtc": field.Description = "UTC با پسوند Z؛ پایان بازه باید بعد از آغاز باشد. زمان دستگاه authority نیست."; field.Format = "date-time"; break;
             }
-            if (name.Contains("Version", StringComparison.Ordinal) && field.Type == "string")
+            if (name.Contains("Version", StringComparison.Ordinal) && field.Type == JsonSchemaType.String)
             { field.Format = "byte"; field.Description = "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد."; }
             if (name == "clientOperationId") field.Description = "UUID غیرخالیِ قصد عملیات؛ در retry همان شناسه و همان payload را نگه دارید؛ payload متفاوت conflict دارد.";
         }
@@ -99,9 +103,9 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
         // maxLength روی متن خام، فاصله‌های ابتدا/انتها را هم می‌شمارد؛ Domain طول Trimشده را محدود می‌کند.
         field.Pattern = "^\\s*" + (min == 0 ? "(?:" : "") + "(?:\\S|\\S[\\s\\S]{0," + (max - 2) + "}\\S)" + (min == 0 ? ")?" : "") + "\\s*$";
         field.Description = "محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد.";
-        field.Extensions["x-normalization"] = new OpenApiString("trim");
-        field.Extensions["x-normalized-max-length"] = new OpenApiInteger(max);
+        (field.Extensions ??= new Dictionary<string, IOpenApiExtension>())["x-normalization"] = new JsonNodeExtension(JsonValue.Create("trim"));
+        field.Extensions["x-normalized-max-length"] = new JsonNodeExtension(JsonValue.Create(max));
     }
     private static void Required(OpenApiSchema schema, string[] names)
-    { foreach (var name in names) if (schema.Properties.ContainsKey(name)) schema.Required.Add(name); }
+    { foreach (var name in names) if (schema.Properties?.ContainsKey(name) == true) (schema.Required ??= new HashSet<string>()).Add(name); }
 }

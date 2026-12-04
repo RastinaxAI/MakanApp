@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -81,6 +82,7 @@ public sealed partial class MakanAppWebApplicationFactory :
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:MakanDatabase", _instanceConnectionString);
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -119,8 +121,9 @@ public sealed partial class MakanAppWebApplicationFactory :
             var deletionDispatcher = services.FirstOrDefault(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(AccountDeletionDispatcher));
             if (deletionDispatcher is not null) services.Remove(deletionDispatcher);
             services.AddDbContext<MakanDbContext>((provider, options) =>
-                options.AddInterceptors(provider.GetRequiredService<RealtimeBoundaryGate>(),
-                    new RealtimeSqlDiagnostics(RealtimeDiagnostics)));
+                options.UseSqlServer(_instanceConnectionString)
+                    .AddInterceptors(provider.GetRequiredService<RealtimeBoundaryGate>(),
+                        new RealtimeSqlDiagnostics(RealtimeDiagnostics)));
             // فقط drill صریح Ring دیسکی مستقل دارد؛ fixture معمولی ring شخصی توسعه‌دهنده را لمس نمی‌کند.
             if (_recoveryDataProtectionRoot is null)
                 services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
@@ -299,20 +302,38 @@ public sealed partial class MakanAppWebApplicationFactory :
 
     async Task IAsyncLifetime.InitializeAsync()
     {
+        // در .NET 10، Worker هم‌زمان با Start اجرا می‌شود؛ Schema تست باید قبل از Host آماده باشد.
+        await using var schema = CreateIsolatedSchemaContext();
+        await schema.Database.EnsureDeletedAsync();
+        await schema.Database.MigrateAsync();
+        // Host پس از آماده‌شدن Schema و پیش از بازگشت از Initialize ساخته می‌شود تا به تنظیمات همان fixture بسته بماند.
         await using var scope = Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-        await dbContext.Database.EnsureDeletedAsync();
-        await dbContext.Database.MigrateAsync();
+        var configured = new SqlConnectionStringBuilder(scope.ServiceProvider.GetRequiredService<MakanDbContext>().Database.GetConnectionString());
+        var expected = new SqlConnectionStringBuilder(_instanceConnectionString);
+        if (!configured.DataSource.Equals(expected.DataSource, StringComparison.OrdinalIgnoreCase) ||
+            !configured.InitialCatalog.Equals(expected.InitialCatalog, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("اتصال Host باید دقیقاً به دیتابیس مستقل همین fixture تعلق داشته باشد.");
+    }
+
+    private MakanDbContext CreateIsolatedSchemaContext()
+    {
+        var connection = new SqlConnectionStringBuilder(_instanceConnectionString);
+        var isolated = connection.InitialCatalog == DatabaseName ||
+            System.Text.RegularExpressions.Regex.IsMatch(connection.InitialCatalog,
+                "^MakanApp_(DevelopmentTestUsers_[a-f0-9]{32}|KnowledgeProbe_[a-f0-9]{32}|DeletionProbe_[a-f0-9]{32}|Recovery_[A-Za-z0-9_]{8,80})\\z");
+        if (!connection.DataSource.Equals(@"(localdb)\MSSQLLocalDB", StringComparison.OrdinalIgnoreCase) || !isolated)
+            throw new InvalidOperationException("عملیات Schema فقط در پایگاه مستقل تست مجاز است.");
+        return new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
     }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
         try
         {
-            await using var scope = Services.CreateAsyncScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-            await dbContext.Database.EnsureDeletedAsync();
-            Dispose();
+            // ابتدا Workerها متوقف می‌شوند؛ حذف پایگاه موقت نباید با Query پس‌زمینه رقابت کند.
+            await DisposeAsync();
+            await using var schema = CreateIsolatedSchemaContext();
+            await schema.Database.EnsureDeletedAsync();
         }
         finally
         {
