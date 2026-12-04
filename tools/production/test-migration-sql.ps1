@@ -115,10 +115,15 @@ try {
     Invoke-TestSql $upgrade $baselineSql
     Assert-History $upgrade 20 $baselineId
     Add-LegacyData $upgrade
-    foreach ($batch in [regex]::Split($rawSql, '(?m)^[ \t]*GO[ \t]*\r?$')) {
-        if ($batch -match 'BEGIN TRANSACTION;') { Assert-SqlFailure $upgrade $batch 207 }
-        elseif (-not [string]::IsNullOrWhiteSpace($batch)) { Invoke-TestSql $upgrade $batch }
-    }
+    # EF 10 برای Migrationهای مختلف batch تراکنشی جدا دارد؛ فقط batch واقعیِ backfill را می‌آزماییم.
+    # BEGIN مربوط به Migration قبلاً اعمال‌شده، الزاماً خطای 207 ندارد؛ شاهد منفی نباید به تعداد transaction وابسته باشد.
+    $raw207Batches = @([regex]::Split($rawSql, '(?m)^[ \t]*GO[ \t]*\r?$') | Where-Object {
+        $_ -match '20261012212650_HardenMessengerConversationBehavior' -and
+        $_.Contains('UPDATE [messaging].[Conversations]') -and $_.Contains('[Visibility]') -and
+        $_.Contains('[GroupHistoryPolicy]') -and $_.Contains('[MemberCapabilities]')
+    })
+    Assert-Equal 1 $raw207Batches.Count 'exact original missing-column backfill batch'
+    Assert-SqlFailure $upgrade $raw207Batches[0] 207
     Assert-History $upgrade 20 $baselineId
     $checks.Add('original_error_207_reproduced')
     Invoke-TestSql $upgrade $fullSql
@@ -151,7 +156,7 @@ VALUES ('$syntheticUserId', SYSUTCDATETIME(), 1, 0, N'be23-synthetic-v6-user');
     Invoke-TestSql $failure $baselineSql
     Add-LegacyData $failure
     Assert-Equal 1 ([regex]::Matches($fullSql, 'COMMIT;').Count) 'single owned transaction'
-    $failingSql = $fullSql.Replace('COMMIT;', "THROW 51099, N''INJECTED_TEST_FAILURE'', 1; COMMIT;")
+    $failingSql = $fullSql.Replace('COMMIT;', "THROW 51099, N'INJECTED_TEST_FAILURE', 1; COMMIT;")
     Assert-SqlFailure $failure $failingSql 51099
     Assert-History $failure 20 $baselineId
     Assert-Equal 0 (Invoke-TestSql $failure "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'messaging.Conversations') AND name=N'Visibility'" -Scalar) 'failed upgrade must rollback DDL'

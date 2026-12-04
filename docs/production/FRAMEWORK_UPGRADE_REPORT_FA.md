@@ -33,3 +33,14 @@ Checkpoint واقعی Framework: Restore و Build موفق با صفر Warning/E
 هر دو بسته Framework-dependent و از یک Commit نهایی خواهند بود. Windows Server مقصد باید Runtime/Hosting Bundle سازگار .NET 10 x64 و ANCM داشته باشد؛ صحت نصب مقصد از Build محلی نتیجه نمی‌شود. Bundle قدیمی را بدون بررسی سایر برنامه‌ها حذف نکنید. [ماتریس سیستم‌عامل .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) و [راهنمای IIS](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/iis/?view=aspnetcore-10.0) مرجع بررسی اپراتورند.
 
 Full Regression، Smoke باینری Publish و پذیرش واقعی سرور سه شاهد متفاوت‌اند. این Task مجوز Deploy، تغییر IIS، SQL مقصد یا Merge به main ندارد. کانفیگ خصوصی موجود بدون چاپ Secret حفظ می‌شود. اعتبار قالب اتصال با `Microsoft.Data.SqlClient` واقعی بررسی شده؛ parser قدیمی System.Data و بارگذاری facade به جای runtime assembly شاهد معتبر قالب جدید نبودند و تلاش‌های ابزار خصوصی در evidence محفوظ‌اند.
+
+
+## اصلاح‌های تأییدشدهٔ قرارداد و ابزار SQL پس از Checkpoint
+
+مقایسهٔ واقعی OpenAPI نشان داد nullable یک property می‌توانست Schema مشترک enum اجباری را نیز nullable کند؛ Schema مشترک اکنون non-null و wrapper اختیاری مستقل است. یک تست HTTP اضافه، OrganizationRole اجباری و AccessContext.activeRole اختیاری را هم‌زمان بررسی می‌کند. هیچ serializer دادهٔ واقعی تغییر نکرد.
+
+Kestrel واقعی، بدنهٔ بیش از سقف ۶۴ KiB را با 500 UNEXPECTED_ERROR پاسخ می‌داد. نگاشت محدود BadHttpRequestException با StatusCode=413 اکنون REQUEST_TOO_LARGE/413 و Warning امن با correlation/trace می‌دهد؛ متن exception و internals منتقل نمی‌شوند. دو تست Production/Staging و تست TCP واقعی این مسیر را بررسی کردند. این خطا علت دو Error قدیمی Smoke اعلام نشده است.
+
+EF 10 چند transaction در SQL خام تولید می‌کند. ابزار فایل با --no-transactions از EF، یک transaction یگانهٔ متعلق به خود اسکریپت می‌سازد؛ guard نشست تازه، XACT_ABORT، deferred compilation، کنترل @@TRANCOUNT و Rollback کامل حفظ شدند. تست 207 به batch واقعی backfill متصل است، نه به فرضِ شکست هر BEGIN. تزریق خطا پیش از COMMIT نهایی، بازگشت history، DDL و پیام قدیمی را ثابت می‌کند؛ هیچ Migration تاریخی عوض نشده است. منبع رفتار transaction: [COMMIT در SQL Server](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/commit-transaction-transact-sql?view=sql-server-ver17). ابزار EF 10.0.15 گزینهٔ --no-transactions را در help محلی تأیید کرد.
+
+ROUND_2 واقعی: ۱۵۹۶ Unit + ۲۴۰۳ Integration + ۱۶ Architecture = ۴۰۱۵ تست، صفر Failed/Skipped؛ Restore و Build بدون Warning/Error. ROUND_3 مستقل روی Commit نهایی و Smoke دو Publish در Manifest نهایی گزارش می‌شوند؛ این جمله به‌تنهایی ادعای اجرای آن‌ها نیست.

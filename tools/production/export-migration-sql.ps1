@@ -31,13 +31,17 @@ function ConvertTo-SqlLiteral([string]$Value) { return "N'" + $Value.Replace("'"
 
 Push-Location $repositoryRoot
 try {
-    $efArguments = @('ef', 'migrations', 'script', $FromMigration, $ToMigration, '--idempotent',
+    $efArguments = @('ef', 'migrations', 'script', $FromMigration, $ToMigration, '--idempotent', '--no-transactions',
         '--project', 'MakanApp.Infrastructure', '--startup-project', 'MakanApp.Infrastructure',
         '--context', 'MakanDbContext', '--configuration', $Configuration, '--output', $rawPath)
     if ($NoBuild) { $efArguments += '--no-build' }
     $efOutput = & dotnet @efArguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'تولید SQL توسط EF موفق نشد؛ فایل قابل اجرا تحویل داده نشده است.' }
     $rawSql = [IO.File]::ReadAllText($rawPath)
+    # مرز transaction خروجی EF به نسخه وابسته است؛ مالکیت یگانهٔ transaction با همین اسکریپت می‌ماند.
+    if ([regex]::IsMatch($rawSql, '(?im)^\s*(BEGIN TRANSACTION|COMMIT(?: TRANSACTION)?|ROLLBACK(?: TRANSACTION)?)\s*;')) {
+        throw 'خروجی بدون تراکنش EF با قرارداد ابزار سازگار نیست؛ بازبینی دستی لازم است.'
+    }
 
     # شرط history حفظ می‌شود؛ هر عملیات در زمان اجرا و پس از DDL قبلی کامپایل می‌شود.
     $guardPattern = @'
@@ -74,6 +78,7 @@ BEGIN
 END;
 SET XACT_ABORT ON;
 BEGIN TRY
+    BEGIN TRANSACTION;
 '@)
     foreach ($batch in [regex]::Split($deferredSql, '(?m)^[ \t]*GO[ \t]*\r?$')) {
         if (-not [string]::IsNullOrWhiteSpace($batch)) {
@@ -81,8 +86,9 @@ BEGIN TRY
         }
     }
     [void]$script.AppendLine(@'
-    IF @@TRANCOUNT <> 0
-        THROW 51001, N'تراکنش Migration تکمیل نشده است.', 1;
+    IF @@TRANCOUNT <> 1
+        THROW 51001, N'مرز تراکنش Migration معتبر نیست.', 1;
+    COMMIT;
 END TRY
 BEGIN CATCH
     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
@@ -97,6 +103,7 @@ SELECT DB_NAME() AS DatabaseName, @@TRANCOUNT AS OpenTransactions, XACT_STATE() 
         MigrationCount = $migrationIds.Count
         FromMigration = $FromMigration
         LastMigration = $ToMigration
+        TransactionMode = 'SingleScriptOwned'
         DeferredOperations = $guards.Count
         DatabaseExecuted = $false
         Sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $OutputPath).Hash

@@ -1,3 +1,4 @@
+/* قالب تاریخی ایجاد User است؛ برای Release جدید از DBA بخواهید چهار principal مستقل بسازد و اسکریپت‌های sql-runtime-permissions.sql / sql-migration-permissions.sql را با متغیر صریح اجرا کند. این فایل گواه پوشش schemaهای جاری یا least privilege مقصد نیست. */
 :setvar DatabaseName "MakanApp"
 :setvar MigrationLogin "makanapp_migration"
 :setvar MigrationUser "makanapp_migration"

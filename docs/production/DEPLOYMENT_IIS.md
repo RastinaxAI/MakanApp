@@ -1,5 +1,7 @@
 # استقرار MakanApp روی IIS
 
+> راهنمای جاری .NET 10: [IIS](DEPLOYMENT_IIS_NET10_FA.md)، [Migration و چهار principal](DATABASE_MIGRATION_NET10_FA.md) و [Rollback](ROLLBACK_NET10_FA.md). تنظیم خصوصی دو محیط حفظ است؛ Runtime مدیریتی و history مقصد و دو Error قدیمی Smoke هنوز gate مستقل‌اند. متن مرحله‌های تاریخی پایین، پذیرش امروز نیست.
+
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
 
 ## مبنای جاری انتشار و تنظیمات
