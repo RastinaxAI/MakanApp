@@ -36,6 +36,20 @@ public sealed class PeopleController(IMessagingDirectoryService directoryService
             command,
             cancellationToken));
 
+    [HttpPost("resolve-batch")]
+    [RequireHttps]
+    [RequestSizeLimit(ContactDiscoveryBatch.MaximumRequestBodyBytes)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [EnableRateLimiting("messaging-contact-discovery")]
+    [ProducesResponseType<PeopleBatchResolveResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<PeopleBatchResolveResult>> ResolveBatch(
+        ResolvePeopleBatchCommand command, CancellationToken cancellationToken) =>
+        Ok(await directoryService.ResolvePeopleBatchAsync(AuthenticatedSession.GetUserId(User), command, cancellationToken));
+
     [HttpGet("{userId:guid}")]
     [ProducesResponseType<MessagingPublicProfileResult>(StatusCodes.Status200OK)]
     public async Task<ActionResult<MessagingPublicProfileResult>> GetProfile(

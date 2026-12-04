@@ -1,15 +1,19 @@
 # وضعیت جاری پروژه و مسیر مطالعه اسناد
 
-بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
+> Snapshot قرارداد 2026-12-04: ۴۹۹ عملیات و ۴۴۳ مسیر؛ ۷۶۴ Schema، ۱۵۳ جدول و ۷۹ Migration. هیچ عملیات قبلی حذف نشده است؛ کاهش Schema از ادغام نام‌های تکراری/nullable در Framework جدید می‌آید. Hash سورس نهایی و سه Regression در Manifest همان Release ثبت می‌شوند؛ تاریخ/اعداد داخل گزارش‌های پیشین متعلق به همان بازبینی‌اند.
 
-**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
+> تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
+
+بازبینی جاری `2026-12-04` با Baseline `69cdbf6fc1ff007bf6892e282233d771226019dd` روی شاخهٔ `feature/product-v6-backend-alignment`؛ SHA نهایی و نتایج Release از Manifest همان بسته خوانده شوند.
+
+**499 عملیات HTTP، 443 مسیر، 91 Controller، 764 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
 
 ## تثبیت Backend در این مرحله
 
 - Generic Chat و Stream با Context آموزشی تازه و محدود نقش/کلاس/فرزند اجرا می‌شوند؛ Personal سازمانی خالی می‌ماند؛ [قرارداد](ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md) و [AI18 + پذیرش واقعی](ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md).
 - نمرهٔ نسخه جدید آزمون ۱ تا ۱۰۰ و وزن سؤال وابسته به نسخه است؛ مقیاس تاریخی clamp نمی‌شود؛ [Handoff نمره](product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md).
 - Search فارسی، نام مستقل از DisplayName و @ اصلاح شد؛ [Root Cause محلی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md) و [D18/M60/شش flow](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md). علت Runtime بیرونی بدون Evidence UNKNOWN است.
-- مرورگر/IIS/SQL مقصد اجرا نشدند. private Test/Production config در Clone نیست و مالک backup ندارد؛ `PUBLISH=BLOCKED_CONFIGURATION` و Ready for manual deploy=NO. Secret یا ZIP آمادهٔ ساختگی تولید نشده است.
+- مرورگر/IIS/SQL مقصد اجرا نشده‌اند. private config دو محیط در مرحلهٔ بازیابی بعدی موجود و Git-ignored است؛ صحت قالب به معنی Runtime acceptance نیست. gate حساب مدیریتی SQL، تاریخچهٔ مقصد و دو خطای Smoke قدیمی باز مانده‌اند. وضعیت دقیق انتشار از Manifest تاریخ‌دار همان بسته خوانده شود.
 
 ## تغییرات مهم نسبت به کتاب‌های قبلی
 

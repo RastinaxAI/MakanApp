@@ -29,6 +29,7 @@ public static class ApiProblemDetailsContract
             Title = "Request failed",
             Detail = context.Response.StatusCode switch
             {
+                403 => "این درخواست مجاز نیست.",
                 404 => "مسیر درخواستی در دسترس نیست.",
                 405 => "روش این درخواست برای مسیر انتخاب‌شده مجاز نیست.",
                 413 => "اندازهٔ درخواست بیش از حد مجاز است.",
@@ -65,6 +66,7 @@ public static class ApiProblemDetailsContract
     private static string? FrameworkCode(int? status) => status switch
     {
         400 => ApiErrorCodes.InvalidRequest,
+        403 => ApiErrorCodes.Forbidden,
         404 => ApiErrorCodes.ResourceNotFound,
         405 => ApiErrorCodes.MethodNotAllowed,
         413 => ApiErrorCodes.RequestTooLarge,

@@ -1,5 +1,7 @@
 # وضعیت جاری Messenger: P0، P1، P2 و مرز P3
 
+> تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
+
 بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d`.
 
 افزودهٔ تثبیت جاری: normalization جست‌وجوی @ و فارسی/عربی و نام مستقل از DisplayName با SQL scoped اصلاح شد؛ حساب Suspended/Incomplete و Block قبل paging حذف می‌شوند. [علت محلی و مرز Runtime](MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md) و [پذیرش D18/M60، شش flow و raceهای مستقل](MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md). MediaReview، Outbox، History و Realtime موجود reuse شدند؛ Provider/Safety/OTP تغییری نکردند. مرورگر و سرور پذیرفته نشده‌اند؛ Publish هر دو محیط BLOCKED_CONFIGURATION است.

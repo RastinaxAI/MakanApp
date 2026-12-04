@@ -1,8 +1,12 @@
 # قرارداد جاری مصرف Backend برای Web و Mobile
 
-بازبینی `2026-12-01` با مبنای Git `source@097136f8ee69281909b6bf4f7728ae657f98548d`؛ قرارداد واقعی Backend برای مصرف‌کننده، بدون تغییر Frontend.
+> Snapshot قرارداد 2026-12-04: ۴۹۹ عملیات و ۴۴۳ مسیر؛ ۷۶۴ Schema، ۱۵۳ جدول و ۷۹ Migration. هیچ عملیات قبلی حذف نشده است؛ کاهش Schema از ادغام نام‌های تکراری/nullable در Framework جدید می‌آید. Hash سورس نهایی و سه Regression در Manifest همان Release ثبت می‌شوند؛ تاریخ/اعداد داخل گزارش‌های پیشین متعلق به همان بازبینی‌اند.
 
-پوشش: 498 عملیات HTTP، 442 مسیر، 796 schema؛ 153 جدول و 79 Migration.
+> تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](../messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](../messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](../messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
+
+بازبینی جاری `2026-12-04` با Baseline `69cdbf6fc1ff007bf6892e282233d771226019dd`؛ قرارداد Backend برای مصرف‌کننده، بدون تغییر Frontend. SHA نهایی در Manifest بسته است؛ PDF/HTML قبلی مرجع تاریخ‌دار نسخهٔ پیشین‌اند و برای تغییرات جاری این Markdown، راهنماهای جدید و OpenAPI نهایی خوانده شوند.
+
+پوشش جاری: 499 عملیات HTTP، 443 مسیر، 764 schema؛ 153 جدول و 79 Migration.
 
 [HTML مستقل](MakanApp-Frontend-Backend-Contract.html)، [PDF](MakanApp-Frontend-Backend-Contract.pdf)، [مرجع API](../backend-api-reference.md)، [راهنمای بک‌اند](../backend-api-guide.md).
 

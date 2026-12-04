@@ -42,7 +42,7 @@ public sealed class MessagingDirectoryModelTests
 
         Assert.Equal(PrivacyAudience.Everyone, defaults.DirectMessagesAudience);
         Assert.Equal(PrivacyAudience.Nobody, defaults.PhoneNumberVisibilityAudience);
-        Assert.Equal(PrivacyAudience.Nobody, defaults.PhoneNumberDiscoveryAudience);
+        Assert.Equal(PrivacyAudience.Everyone, defaults.PhoneNumberDiscoveryAudience);
         Assert.Equal(PrivacyAudience.Contacts, defaults.GroupInvitesAudience);
         Assert.False(defaults.IsExplicit);
         Assert.Null(defaults.Version);

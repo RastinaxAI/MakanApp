@@ -183,7 +183,7 @@ public sealed class CommunicationEligibilityPolicyTests
     }
 
     [Fact]
-    public void TeacherAndStudentRequireSharedActiveClassRelationship()
+    public void LegacyOrganizationTeacherAndStudentRequireSharedActiveClassRelationship()
     {
         var related = CreateFacts(
             ConversationScope.Organization,
@@ -199,7 +199,7 @@ public sealed class CommunicationEligibilityPolicyTests
     }
 
     [Fact]
-    public void StudentCannotStartConversationWithStudent()
+    public void LegacyOrganizationStudentToStudentKeepsItsExistingRestriction()
     {
         var facts = CreateFacts(
             ConversationScope.Organization,
@@ -212,7 +212,7 @@ public sealed class CommunicationEligibilityPolicyTests
     }
 
     [Fact]
-    public void OrganizationConversationRequiresMatchingAccessContext()
+    public void LegacyOrganizationConversationRequiresMatchingAccessContext()
     {
         var facts = CreateFacts(
             ConversationScope.Organization,

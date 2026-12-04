@@ -395,6 +395,36 @@ public sealed class ProductionObservabilityTests
         Assert.Contains("synthetic-visible-sql-status", captured, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public async Task TransportBodyTooLargeKeeps413CodeCorrelationAndSafeWarningWithoutPrivateTransportDetails(string environment)
+    {
+        using var host = CreateHost(providerOverride: true, environment: environment);
+        using var client = Client(host);
+        client.DefaultRequestHeaders.Add("X-Correlation-ID", "body-limit-safe-correlation");
+        using var response = await client.PostAsync("/ph3-test/observability/body-too-large", null);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(body);
+        var problem = document.RootElement;
+        Assert.Equal("REQUEST_TOO_LARGE", problem.GetProperty("code").GetString());
+        Assert.Equal("body-limit-safe-correlation", problem.GetProperty("correlationId").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("traceId").GetString()));
+        Assert.Equal(413, Completion(host).Properties["StatusCode"]);
+        var control = host.Services.GetRequiredService<SensitiveLogTestControl>();
+        var failure = Assert.Single(control.Entries(), entry => entry.EventId.Name == "KnownRequestFailure");
+        Assert.Equal(LogLevel.Warning, failure.Level);
+        Assert.Equal("REQUEST_TOO_LARGE", failure.Properties["ErrorCode"]);
+        Assert.Equal(413, failure.Properties["StatusCode"]);
+        Assert.Equal("body-limit-safe-correlation", failure.Properties["CorrelationId"]);
+        Assert.Equal(Completion(host).Properties["TraceId"], failure.Properties["TraceId"]);
+        Assert.Null(failure.ExceptionText);
+        var captured = body + string.Join('\n', control.Snapshot()) + JsonSerializer.Serialize(control.Entries());
+        Assert.DoesNotContain("synthetic-large-body-private-marker", captured, StringComparison.Ordinal);
+        Assert.DoesNotContain("BadHttpRequestException", captured, StringComparison.Ordinal);
+    }
+
     private static CapturedLogEntry Completion(WebApplicationFactory<Program> host) =>
         Assert.Single(host.Services.GetRequiredService<SensitiveLogTestControl>().Entries(),
             item => item.EventId.Name == "RequestCompleted");
@@ -471,6 +501,9 @@ public sealed class ObservabilityFaultTestController : ControllerBase
     public const string HostileCode = "NOT_A_REAL_ERROR_PRIVATE_CODE_MARKER";
     public const string KnownPrivateMessage = "synthetic-known-private-message";
     public const string KnownInnerPrivateMarker = "synthetic-known-inner-private-marker";
+
+    [HttpPost("body-too-large")]
+    public IActionResult BodyTooLarge() => throw new BadHttpRequestException("synthetic-large-body-private-marker", 413);
 
     [HttpPost("private-failure")]
     public IActionResult PrivateFailure() => throw new IOException("synthetic-private-handler-path-marker");

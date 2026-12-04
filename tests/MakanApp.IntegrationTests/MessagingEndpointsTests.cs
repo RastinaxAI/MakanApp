@@ -80,7 +80,7 @@ public sealed partial class MessagingEndpointsTests(MakanAppWebApplicationFactor
     }
 
     [Fact]
-    public async Task SamePairCanHaveDistinctPersonalAndOrganizationConversations()
+    public async Task ExistingLegacyAndGlobalDirectHaveDistinctHistoryAndScopedLists()
     {
         using var firstClient = factory.CreateClient();
         using var secondClient = factory.CreateClient();
@@ -102,10 +102,7 @@ public sealed partial class MessagingEndpointsTests(MakanAppWebApplicationFactor
             firstClient,
             manager.MembershipId,
             OrganizationRole.Manager);
-        var organization = await StartDirectAndReadAsync(
-            firstClient,
-            second.UserId,
-            ConversationScope.Organization);
+        var organization = await factory.CreateLegacyOrganizationDirectFixtureAsync(organizationId, first.UserId, second.UserId);
         var organizationList = await firstClient.GetFromJsonAsync<ConversationSummaryResult[]>(
             "/api/v1/conversations",
             JsonOptions);
@@ -136,48 +133,27 @@ public sealed partial class MessagingEndpointsTests(MakanAppWebApplicationFactor
     }
 
     [Fact]
-    public async Task OrganizationConversationRejectsCrossOrganizationTarget()
+    public async Task RequestedOrganizationDirectIsGlobalAcrossOrganizations()
     {
-        using var actorClient = factory.CreateClient();
-        using var targetClient = factory.CreateClient();
-        var actor = await CreateMessagingUserAsync(actorClient);
-        var target = await CreateMessagingUserAsync(targetClient);
-        var actorOrganizationId = await factory.CreateOrganizationAsync(NewOrganizationName());
-        var targetOrganizationId = await factory.CreateOrganizationAsync(NewOrganizationName());
-        var actorMembership = await factory.CreateMembershipAsync(
-            actor.UserId,
-            actorOrganizationId,
-            OrganizationRole.Manager);
-        await factory.CreateMembershipAsync(
-            target.UserId,
-            targetOrganizationId,
-            OrganizationRole.Teacher);
-        await SelectOrganizationAsync(
-            actorClient,
-            actorMembership.MembershipId,
-            OrganizationRole.Manager);
-
-        using var response = await StartDirectAsync(
-            actorClient,
-            target.UserId,
-            ConversationScope.Organization);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal(
-            MessagingErrorCodes.DirectRecipientNotAvailable,
-            await ReadProblemCodeAsync(response));
+        using var actorClient = factory.CreateClient(); using var targetClient = factory.CreateClient();
+        var actor = await CreateMessagingUserAsync(actorClient); var target = await CreateMessagingUserAsync(targetClient);
+        var organizationA = await SelectGlobalRoleFixtureAsync(actorClient, actor.UserId, "Manager");
+        var organizationB = await SelectGlobalRoleFixtureAsync(targetClient, target.UserId, "Teacher");
+        Assert.NotEqual(organizationA, organizationB);
+        var direct = await StartDirectAndReadAsync(actorClient, target.UserId, ConversationScope.Organization);
+        Assert.Equal(ConversationScope.Personal, direct.Scope); Assert.Null(direct.OrganizationId);
+        var reverse = await StartDirectAndReadAsync(targetClient, actor.UserId, ConversationScope.Organization);
+        Assert.True(reverse.AlreadyExisted); Assert.Equal(direct.ConversationId, reverse.ConversationId);
     }
 
     [Fact]
-    public async Task TeacherAndStudentCanMessageOnlyWhileSharedClassRelationshipIsActive()
+    public async Task LegacyOrganizationTeacherAndStudentSendKeepsItsCurrentClassRelationshipGuard()
     {
         var setup = await CreateTeacherStudentSetupAsync();
         using var teacherClient = setup.TeacherClient;
         using var studentClient = setup.StudentClient;
-        var conversation = await StartDirectAndReadAsync(
-            teacherClient,
-            setup.Student.UserId,
-            ConversationScope.Organization);
+        var legacyContext = (await teacherClient.GetFromJsonAsync<AccessContext>("/api/v1/workspaces/current", JsonOptions))!;
+        var conversation = await factory.CreateLegacyOrganizationDirectFixtureAsync(legacyContext.OrganizationId!.Value, setup.Teacher.UserId, setup.Student.UserId);
         var sent = await SendMessageAndReadAsync(
             teacherClient,
             conversation.ConversationId,
@@ -497,10 +473,10 @@ public sealed partial class MessagingEndpointsTests(MakanAppWebApplicationFactor
         }
     }
 
-    private async Task<MessagingUser> CreateMessagingUserAsync(HttpClient client)
+    private async Task<MessagingUser> CreateMessagingUserAsync(HttpClient client, string? phoneNumber = null)
     {
         var number = Interlocked.Increment(ref _phoneSequence);
-        var phone = $"+9891{number:D8}";
+        var phone = phoneNumber ?? $"+9891{number:D8}";
         using var challengeResponse = await client.PostAsJsonAsync(
             "/api/v1/auth/otp/challenges",
             new RequestOtpCommand(phone),

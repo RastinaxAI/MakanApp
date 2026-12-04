@@ -118,12 +118,14 @@ public sealed partial class MakanAppWebApplicationFactory :
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<RealtimeBoundaryGate>();
+            services.AddHttpContextAccessor();
+            services.AddSingleton<MessagingPerformanceMetrics>();
             var deletionDispatcher = services.FirstOrDefault(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(AccountDeletionDispatcher));
             if (deletionDispatcher is not null) services.Remove(deletionDispatcher);
             services.AddDbContext<MakanDbContext>((provider, options) =>
                 options.UseSqlServer(_instanceConnectionString)
                     .AddInterceptors(provider.GetRequiredService<RealtimeBoundaryGate>(),
-                        new RealtimeSqlDiagnostics(RealtimeDiagnostics)));
+                        new RealtimeSqlDiagnostics(RealtimeDiagnostics), provider.GetRequiredService<MessagingPerformanceMetrics>()));
             // فقط drill صریح Ring دیسکی مستقل دارد؛ fixture معمولی ring شخصی توسعه‌دهنده را لمس نمی‌کند.
             if (_recoveryDataProtectionRoot is null)
                 services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());

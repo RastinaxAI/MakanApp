@@ -118,8 +118,6 @@ public sealed class CommunicationEligibilityPolicy : ICommunicationEligibilityPo
     private static bool CanUsePersonal(
         CommunicationEligibilityFacts facts,
         MessagingEligibilityOperation operation) =>
-        (!operation.Equals(MessagingEligibilityOperation.Start) ||
-         facts.AccessContext.WorkspaceType == WorkspaceType.Personal) &&
         !facts.OrganizationId.HasValue &&
         facts.TargetAllowsPersonalDirect;
 

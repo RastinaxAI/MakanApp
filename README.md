@@ -1,8 +1,12 @@
 # ماکان‌اپ — MakanApp Backend
 
-بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
+> Snapshot قرارداد 2026-12-04: ۴۹۹ عملیات و ۴۴۳ مسیر؛ ۷۶۴ Schema، ۱۵۳ جدول و ۷۹ Migration. هیچ عملیات قبلی حذف نشده است؛ کاهش Schema از ادغام نام‌های تکراری/nullable در Framework جدید می‌آید. Hash سورس نهایی و سه Regression در Manifest همان Release ثبت می‌شوند؛ تاریخ/اعداد داخل گزارش‌های پیشین متعلق به همان بازبینی‌اند.
 
-**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
+> تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد Direct سراسری](docs/messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [موبایل](docs/messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [وب](docs/messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
+
+بازبینی جاری `2026-12-04` با Baseline `69cdbf6fc1ff007bf6892e282233d771226019dd` روی شاخهٔ `feature/product-v6-backend-alignment`؛ SHA نهایی و نتایج Release از Manifest همان بسته خوانده شوند.
+
+**499 عملیات HTTP، 443 مسیر، 91 Controller، 764 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
 
 این مخزن Backend ماکان است: .NET 10 LTS، ASP.NET Core Controllers، EF Core 10، SQL Server و Onion Architecture داخل Modular Monolith. Frontend workspace مستقلی دارد.
 
@@ -10,7 +14,7 @@
 
 [Context آموزشی AI](docs/ai-handoff/AI_CONTEXT_HYDRATION_HANDOFF_FA.md) و [پذیرش AI18/اجرای واقعی](docs/ai-handoff/AI_CONTEXT_ACCEPTANCE_REPORT_FA.md)؛ [نمرهٔ آزمون](docs/product/EXAM_SCORING_FRONTEND_HANDOFF_FA.md)؛ [Directory و پذیرش D18/M60](docs/messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md)؛ [گزارش آموزشی](docs/dev/DEVELOPER_LEARNING_REPORT_FA.md).
 
-private config معتبر Test/Production موجود نیست؛ با تأیید مالک انتشار هر دو `BLOCKED_CONFIGURATION` و Ready for manual deploy=NO است. هیچ Secret حدسی، ZIP آمادهٔ ادعایی یا تغییر روی سرور ایجاد نشده است.
+کانفیگ خصوصی Test/Production بازیابی و در مسیر Git-ignored، بدون تغییر credentialهای موجود، اعتبارسنجی شده است. این به معنی پذیرش سرور یا مجوز Production نیست؛ حساب Runtime مدیریتی SQL و دو Error قدیمی Smoke همچنان gate مستقل‌اند. وضعیت بستهٔ نهایی، سه Regression و SHAها در Manifest همان Release ثبت می‌شوند.
 
 ## راهنمای استفاده و تغییرات جاری
 
@@ -305,7 +309,7 @@ Invoke-RestMethod -Method Post -Uri "https://localhost:7063/api/v1/auth/otp/chal
 
 ماژول `Messaging` زیرساخت پایدار گفت‌وگوی مستقیم دو `User` را در Scope شخصی یا سازمانی فراهم می‌کند. زوج کاربران به شکل canonical ذخیره می‌شود؛ بنابراین A+B و B+A در Scope یکسان یک Conversation هستند. Scope سازمانی فقط از `AccessContext` معتبر نشست تعیین می‌شود و Client نمی‌تواند `OrganizationId` را به‌عنوان مجوز تحمیل کند.
 
-Direct شخصی طبق سیاست messaging-20261101 از سن مستقل است؛ Profile، Privacy مقصد، Block و Safety معتبر لازم‌اند. سازمان از عضویت/نقش جاری و منبع آموزشی مجوز می‌گیرد؛ Guardian حق مرور خصوصی ندارد. [قرارداد جاری پیام‌رسان](docs/product/MESSAGING_POLICY_20261101_FRONTEND_HANDOFF_FA.md).
+Direct جدید طبق تصمیم 2026-12-04 همیشه سراسریِ همان دو حساب است، حتی با انتخاب Workspace/Scope سازمانی؛ نقش، مدرسه، کلاس، رابطهٔ آموزشی، اشتراک، مخاطب یا آنلاین‌بودن مقصد شرط نیست. Profile، Privacy انتخابی، Block و Safety معتبر لازم‌اند. Direct سازمانی قدیمی، گروه/کانال و منبع رسمی ACL جاری خود را حفظ می‌کنند؛ Guardian حق مرور خصوصی ندارد. [قرارداد جاری پیام‌رسان](docs/product/MESSAGING_POLICY_20261101_FRONTEND_HANDOFF_FA.md).
 
 | متد | مسیر | کاربرد |
 |---|---|---|

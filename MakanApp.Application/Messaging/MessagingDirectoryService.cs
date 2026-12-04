@@ -3,7 +3,7 @@ using MakanApp.Domain.Messaging;
 
 namespace MakanApp.Application.Messaging;
 
-public sealed class MessagingDirectoryService(
+public sealed partial class MessagingDirectoryService(
     IMessagingDirectoryStore store,
     MessagingOptions options,
     TimeProvider timeProvider) : IMessagingDirectoryService

@@ -19,8 +19,9 @@ public sealed class StringEnumSchemaTransformer(IOptions<Microsoft.AspNetCore.Mv
         if (enumType.IsEnum && Enum.GetValues(enumType).Cast<object>().FirstOrDefault() is { } sample &&
             JsonSerializer.SerializeToElement(sample, enumType, mvcOptions.Value.JsonSerializerOptions).ValueKind == JsonValueKind.String)
         {
-            // نمایش enum مطابق serializer واقعی است؛ در نسخهٔ nullable، wrapper جدید exporter قرارداد قبلی را عوض نمی‌کند.
-            schema.Type = JsonSchemaType.String | (nullableType is not null ? JsonSchemaType.Null : 0);
+            // Exporter نسخهٔ ۱۰، nullable را با wrapper جدا نشان می‌دهد؛ Schema مشترک enum نباید nullable شود.
+            // wrapper در NullableEnumDocumentTransformer اصلاح می‌شود و به property اجباری دیگر سرایت نمی‌کند.
+            schema.Type = JsonSchemaType.String;
             schema.Format = null;
             if (nullableType is not null)
             {
@@ -28,8 +29,8 @@ public sealed class StringEnumSchemaTransformer(IOptions<Microsoft.AspNetCore.Mv
                 schema.AnyOf = null;
                 // Flags ترکیبی هستند؛ enum بستهٔ تک‌مقداری برای آن‌ها معتبر نیست.
                 schema.Enum = enumType.IsDefined(typeof(FlagsAttribute), false) ? null :
-                    [.. Enum.GetValues(enumType).Cast<object>().Select(value =>
-                        JsonSerializer.SerializeToNode(value, enumType, mvcOptions.Value.JsonSerializerOptions)!), null!];
+                    Enum.GetValues(enumType).Cast<object>().Select(value =>
+                        JsonSerializer.SerializeToNode(value, enumType, mvcOptions.Value.JsonSerializerOptions)!).ToList();
             }
         }
         return Task.CompletedTask;

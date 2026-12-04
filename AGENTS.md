@@ -1165,3 +1165,13 @@ At the end of every implementation step:
    - remote name
    - push result
    in the final Persian developer learning report.
+
+## Global Messaging and Contacts — تصمیم صریح 2026-12-04
+
+- Direct جدید، حتی وقتی Workspace/Scope درخواست Organization است، بین همان دو Central Account در Personal ساخته یا بازیابی می‌شود. هیچ شرط نقش، مدرسه، سازمان، کلاس، رابطهٔ Guardian/Teacher، اشتراک، ذخیرهٔ مخاطب، تأیید درخواست یا آنلاین‌بودن مقصد اضافه نکنید.
+- Direct سازمانی تاریخی تبدیل، ادغام یا عمومی نمی‌شود؛ تاریخچه و ACL جاری رکورد خودش، گروه/کانال و Official Space محفوظ‌اند. مجوز خواندن از منبع و رابطهٔ جاری می‌آید، نه صرفاً Workspace نمایش‌داده‌شده.
+- حساب/نشست معتبر، Profile لازم، Block هر دو جهت، Privacy انتخابی، مالکیت پیام/فایل، Safety، نرخ و Idempotency حفظ شوند. Guardian یا School Manager حق مرور خصوصی از این تصمیم نمی‌گیرد و ACL آموزشی/Knowledge/مالی تغییر نمی‌کند.
+- Discovery شماره exact و سراسری است. نبود Privacy صریح یعنی PhoneNumberDiscoveryAudience=Everyone؛ تنظیم ذخیره‌شده بازنویسی نمی‌شود. Phone visibility و Presence/Last Seen مجوزهای مستقل قبلی خود را دارند.
+- Batch مخاطبین از People/Normalizer مرکزی و Consent دستگاه موجود استفاده می‌کند؛ فقط خواندن، HTTPS، DTO حداقلی، سقف ۱۰۰ مخاطب × ۵ شماره و Rate Limit حساب دارد. شماره/نام گوشی یا unmatchedها از این عملیات ذخیره یا log نمی‌شوند.
+- برای ماندگاری انتخابی، Contacts و دفترچهٔ خصوصی/Sync/Delta موجود reuse می‌شوند؛ Account Link خصوصی مجوز Direct، ContactsAudience یا رابطهٔ سازمانی نمی‌سازد. لغو Permission باید Sync/Discovery بعدی را متوقف کند.
+- قراردادهای مرجع: `docs/messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md`، `MOBILE_CONTACTS_INTEGRATION_FA.md` و `WEB_MESSAGING_INTEGRATION_FA.md`. نتایج تست و Deploy را از گزارش تاریخ‌دار همان Release بخوانید؛ اجرای محلی شاهد Runtime مقصد نیست.

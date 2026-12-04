@@ -280,10 +280,7 @@ public sealed partial class MessagingEndpointsTests
         await factory.CreateMembershipAsync(setup.Second.UserId, organizationB, OrganizationRole.Teacher);
 
         await SelectOrganizationAsync(setup.FirstClient, firstB.MembershipId, OrganizationRole.Manager);
-        var conversationB = await StartDirectAndReadAsync(
-            setup.FirstClient,
-            setup.Second.UserId,
-            ConversationScope.Organization);
+        var conversationB = await factory.CreateLegacyOrganizationDirectFixtureAsync(organizationB, setup.First.UserId, setup.Second.UserId);
         var fileB = await UploadFileAsync(setup.FirstClient, "application/pdf", "org-b.pdf");
         var sourceB = await SendAdvancedMessageAsync(
             setup.FirstClient,
@@ -296,10 +293,7 @@ public sealed partial class MessagingEndpointsTests
             });
 
         await SelectOrganizationAsync(setup.FirstClient, firstA.MembershipId, OrganizationRole.Manager);
-        var conversationA = await StartDirectAndReadAsync(
-            setup.FirstClient,
-            setup.Second.UserId,
-            ConversationScope.Organization);
+        var conversationA = await factory.CreateLegacyOrganizationDirectFixtureAsync(organizationA, setup.First.UserId, setup.Second.UserId);
         using var attach = await setup.FirstClient.PostAsJsonAsync(
             $"/api/v1/conversations/{conversationA.ConversationId}/messages",
             new SendMessageCommand

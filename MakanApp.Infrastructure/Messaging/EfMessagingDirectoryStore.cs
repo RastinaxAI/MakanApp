@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Messaging;
 
-public sealed class EfMessagingDirectoryStore(MakanDbContext dbContext, TimeProvider clock,
+public sealed partial class EfMessagingDirectoryStore(MakanDbContext dbContext, TimeProvider clock,
     MakanApp.Infrastructure.Realtime.RealtimeInvalidationWriter realtime)
     : IMessagingDirectoryStore
 {

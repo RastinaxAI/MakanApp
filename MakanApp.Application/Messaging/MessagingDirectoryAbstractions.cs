@@ -47,6 +47,9 @@ public sealed record RecentContactStorePage(
 
 public interface IMessagingDirectoryStore
 {
+    Task<IReadOnlyDictionary<string, MessagingProfileStoreRecord>> FindByPhonesForDiscoveryAsync(
+        Guid requesterUserId, Guid deviceId, IReadOnlyCollection<string> normalizedPhoneNumbers, CancellationToken cancellationToken);
+
     Task<UserContactStorePage> GetContactsAsync(
         Guid ownerUserId,
         string? query,
@@ -123,6 +126,8 @@ public interface IMessagingDirectoryStore
 
 public interface IMessagingDirectoryService
 {
+    Task<PeopleBatchResolveResult> ResolvePeopleBatchAsync(Guid userId, ResolvePeopleBatchCommand command, CancellationToken cancellationToken);
+
     Task<UserContactPageResult> GetContactsAsync(
         Guid userId,
         string? query,

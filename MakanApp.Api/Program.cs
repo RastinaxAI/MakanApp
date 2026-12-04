@@ -137,6 +137,9 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(
             GetAuthenticatedPartitionKey(httpContext),
             _ => FixedWindow(builder.Environment, 60)));
+    options.AddPolicy("messaging-contact-discovery", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(GetAuthenticatedPartitionKey(httpContext),
+            _ => FixedWindow(builder.Environment, ContactDiscoveryBatch.RequestsPerMinute, allowTestingOverride: false)));
     options.AddPolicy("school-parent-invite", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(GetAuthenticatedPartitionKey(httpContext),
             _ => FixedWindow(builder.Environment, 10)));
@@ -267,6 +270,7 @@ builder.Services.AddOpenApi(options =>
     options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
     options.AddSchemaTransformer<StringEnumSchemaTransformer>();
     options.AddSchemaTransformer<NumericTransportSchemaTransformer>();
+    options.AddSchemaTransformer<ContactDiscoveryContractTransformer>();
     options.AddSchemaTransformer<CommercialAccessSchemaTransformer>();
     options.AddSchemaTransformer<AdaptiveAiSchemaTransformer>();
     options.AddSchemaTransformer<KnowledgeContractTransformer>();
@@ -277,6 +281,7 @@ builder.Services.AddOpenApi(options =>
     options.AddOperationTransformer<KnowledgeContractTransformer>();
     options.AddOperationTransformer<PersonalAcademicOperationTransformer>();
     options.AddOperationTransformer<ApiContractOperationTransformer>();
+    options.AddOperationTransformer<ContactDiscoveryContractTransformer>();
     options.AddOperationTransformer<CommercePaymentOperationTransformer>();
     options.AddOperationTransformer<AssignmentSubmissionPolicyOperationTransformer>();
     options.AddDocumentTransformer<ApiContractDocumentTransformer>();
@@ -421,9 +426,9 @@ static string GetIpPartitionKey(HttpContext context) =>
 static string GetAuthenticatedPartitionKey(HttpContext context) =>
     context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? GetIpPartitionKey(context);
 
-static FixedWindowRateLimiterOptions FixedWindow(IHostEnvironment environment, int permitLimit) => new()
+static FixedWindowRateLimiterOptions FixedWindow(IHostEnvironment environment, int permitLimit, bool allowTestingOverride = true) => new()
 {
-    PermitLimit = environment.IsEnvironment("Testing") ? 10_000 : permitLimit,
+    PermitLimit = allowTestingOverride && environment.IsEnvironment("Testing") ? 10_000 : permitLimit,
     Window = TimeSpan.FromMinutes(1),
     QueueLimit = 0,
     AutoReplenishment = true

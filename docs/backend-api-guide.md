@@ -1,8 +1,12 @@
 # راهنمای جامع پروژه و استفاده از بک‌اند و API ماکان
 
-بازبینی `2026-12-01` از `source@097136f8ee69281909b6bf4f7728ae657f98548d` روی شاخهٔ `feature/product-v6-backend-alignment`.
+> Snapshot قرارداد 2026-12-04: ۴۹۹ عملیات و ۴۴۳ مسیر؛ ۷۶۴ Schema، ۱۵۳ جدول و ۷۹ Migration. هیچ عملیات قبلی حذف نشده است؛ کاهش Schema از ادغام نام‌های تکراری/nullable در Framework جدید می‌آید. Hash سورس نهایی و سه Regression در Manifest همان Release ثبت می‌شوند؛ تاریخ/اعداد داخل گزارش‌های پیشین متعلق به همان بازبینی‌اند.
 
-**498 عملیات HTTP، 442 مسیر، 91 Controller، 796 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
+> تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
+
+بازبینی جاری `2026-12-04` با Baseline `69cdbf6fc1ff007bf6892e282233d771226019dd` روی شاخهٔ `feature/product-v6-backend-alignment`؛ SHA نهایی و نتایج Release از Manifest همان بسته خوانده شوند.
+
+**499 عملیات HTTP، 443 مسیر، 91 Controller، 764 schema، 153 جدول و 79 Migration**؛ snapshot محلی OpenAPI/ApiExplorer و مدل طراحی EF، نه تأیید schema یا نسخهٔ سرور. آخرین Migration `20261201164953_AddAiConversationEducationalClassBindings` است.
 
 ## Context AI، نمرهٔ آزمون و جست‌وجوی افراد
 
@@ -12,7 +16,7 @@ MaxScore نسخهٔ جدید آزمون ۱ تا ۱۰۰ و وزن سؤال از �
 
 Search افراد @ آغازین، ی/ک فارسی/عربی و whitespace ورودی را normalize و نام/نام خانوادگی را مستقل از DisplayName در SQL می‌جوید؛ شماره فقط exact resolve با Privacy قبلی است. شناسهٔ OrganizationPerson حساب Messenger نیست. [علت محلی](messaging/MESSAGING_DISCOVERY_ROOT_CAUSE_FA.md)، [ماتریس D18/M60 و flowهای HTTP/SignalR](messaging/MESSAGING_COMPREHENSIVE_ACCEPTANCE_FA.md)، [خطای Client](frontend-contract/FRONTEND_ERROR_HANDOFF_FA.md) و [مرز Admin](platform/ADMIN_PANEL_HANDOFF_FA.md).
 
-انتشار این مرحله به‌دلیل نبود private config معتبر دو محیط `BLOCKED_CONFIGURATION` است؛ هیچ ZIP آماده، Deploy یا SQL مقصد تأیید نشده است. SQL افزایشی و دو Regression محلی جای تنظیم معتبر و پذیرش IIS را نمی‌گیرند.
+کانفیگ خصوصی دو محیط بازیابی و قالب/مقادیر ضروری آن بدون چاپ Secret بررسی شده است؛ فایل‌های خصوصی وارد Git نمی‌شوند. وضعیت واقعی بسته و سه Regression در Manifest نهایی است. SQL Runtime مدیریتی، تاریخچهٔ نامشخص مقصد و دو Error قدیمی Smoke، با این بازیابی حل‌شده فرض نمی‌شوند؛ IIS/SQL مقصد اجرا نشده است.
 
 ## وضعیت جاری و تغییرات مؤثر بر مطالعه
 

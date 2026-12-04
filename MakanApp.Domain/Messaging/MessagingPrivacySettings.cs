@@ -4,7 +4,7 @@ public sealed class MessagingPrivacySettings
 {
     public const PrivacyAudience DefaultDirectMessagesAudience = PrivacyAudience.Everyone;
     public const PrivacyAudience DefaultPhoneNumberVisibilityAudience = PrivacyAudience.Nobody;
-    public const PrivacyAudience DefaultPhoneNumberDiscoveryAudience = PrivacyAudience.Nobody;
+    public const PrivacyAudience DefaultPhoneNumberDiscoveryAudience = PrivacyAudience.Everyone;
     public const PrivacyAudience DefaultGroupInvitesAudience = PrivacyAudience.Contacts;
     public const PrivacyAudience DefaultOnlineAudience = PrivacyAudience.Contacts;
     public const PrivacyAudience DefaultLastSeenAudience = PrivacyAudience.Contacts;

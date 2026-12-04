@@ -63,12 +63,13 @@ public sealed class MessagingService(
                 "مخاطب موردنظر برای شروع گفتگو در دسترس نیست.");
         }
 
+        // شروع Direct جدید همیشه بافت حساب دارد؛ رکورد و ACL سازمانی تاریخی تبدیل نمی‌شوند.
         var context = operationContexts is null ? await accessContextResolver.ResolveAsync(userId, sessionId, cancellationToken)
-            : await operationContexts.ScopeAsync(userId, sessionId, command.Scope, cancellationToken);
+            : await operationContexts.PersonalAsync(userId, sessionId, cancellationToken);
         var result = await store.StartOrGetDirectConversationAsync(
             userId,
             command.TargetUserId,
-            command.Scope,
+            ConversationScope.Personal,
             context,
             UtcNow(),
             cancellationToken);

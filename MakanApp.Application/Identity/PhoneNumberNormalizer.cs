@@ -15,7 +15,7 @@ public static class PhoneNumberNormalizer
         var builder = new StringBuilder(value.Length);
         foreach (var character in value.Trim())
         {
-            if (character is ' ' or '-' or '(' or ')' or '.')
+            if (character is ' ' or '\u00a0' or '\u202f' or '-' or '(' or ')' or '.')
             {
                 continue;
             }

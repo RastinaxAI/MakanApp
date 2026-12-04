@@ -75,7 +75,7 @@ public sealed partial class MessagingEndpointsTests
         var managerB = await factory.CreateMembershipAsync(actor.UserId, orgB, OrganizationRole.Manager);
         await factory.CreateMembershipAsync(peer.UserId, orgB, OrganizationRole.Teacher);
         await SelectOrganizationAsync(actorClient, managerB.MembershipId, OrganizationRole.Manager);
-        var chatB = await StartDirectAndReadAsync(actorClient, peer.UserId, ConversationScope.Organization);
+        var chatB = await factory.CreateLegacyOrganizationDirectFixtureAsync(orgB, actor.UserId, peer.UserId);
         var sent = await SendMessageAndReadAsync(actorClient, chatB.ConversationId, Guid.NewGuid(), "پیام مجاز سازمان ب");
         await SelectOrganizationAsync(actorClient, managerA.MembershipId, OrganizationRole.Manager);
         var history = (await actorClient.GetFromJsonAsync<ConversationMessagePageResult>($"/api/v1/conversations/{chatB.ConversationId}/messages", JsonOptions))!;

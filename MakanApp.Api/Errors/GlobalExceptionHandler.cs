@@ -47,6 +47,9 @@ public sealed class GlobalExceptionHandler(
     {
         ProblemDetails? problemDetails = exception switch
         {
+            // سقف بدنهٔ Kestrel خطای معتبر Client است؛ متن داخلی یا جزئیات transport به Client/Log منتقل نمی‌شود.
+            BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } =>
+                CreateKnownProblem(ApiErrorCodes.RequestTooLarge, "اندازهٔ درخواست بیش از حد مجاز است."),
             SupportException support => CreateKnownProblem(support.Code, support.Message),
             SchoolApplicationException schoolApplication => CreateKnownProblem(schoolApplication.Code, schoolApplication.Message),
             AiKnowledgeException knowledgeException => CreateKnownProblem(knowledgeException.Code, knowledgeException.Message),
@@ -556,7 +559,7 @@ public sealed class GlobalExceptionHandler(
             StorageErrorCodes.FileNotFound => StatusCodes.Status404NotFound,
             StorageErrorCodes.FileNotReady => StatusCodes.Status409Conflict,
             StorageErrorCodes.FileNotAllowed => StatusCodes.Status403Forbidden,
-            StorageErrorCodes.FileTooLarge => StatusCodes.Status413PayloadTooLarge,
+            StorageErrorCodes.FileTooLarge or ApiErrorCodes.RequestTooLarge => StatusCodes.Status413PayloadTooLarge,
             StorageErrorCodes.FileTypeNotAllowed => StatusCodes.Status415UnsupportedMediaType,
             StorageErrorCodes.FileContentInvalid => StatusCodes.Status415UnsupportedMediaType,
             StorageErrorCodes.FileStorageFailed => StatusCodes.Status503ServiceUnavailable,

@@ -245,13 +245,13 @@ public sealed partial class MessagingEndpointsTests
         await factory.CreateMembershipAsync(setup.Recipient.UserId, firstOrg, OrganizationRole.Teacher);
         await factory.CreateMembershipAsync(setup.Recipient.UserId, secondOrg, OrganizationRole.Teacher);
         await SelectOrganizationAsync(setup.SenderClient, firstManager.MembershipId, OrganizationRole.Manager);
-        var firstConversation = await StartDirectAndReadAsync(setup.SenderClient, setup.Recipient.UserId, ConversationScope.Organization);
+        var firstConversation = await factory.CreateLegacyOrganizationDirectFixtureAsync(firstOrg, setup.Sender.UserId, setup.Recipient.UserId);
         var file = await UploadMediaReviewFileAsync(setup.SenderClient, "application/pdf", "سازمان اول.pdf", WorkspaceType.Organization);
         using (var pending = await setup.SenderClient.PostAsJsonAsync($"/api/v1/conversations/{firstConversation.ConversationId}/messages", MediaCommand(file), JsonOptions))
             await AssertMediaPendingAsync(pending);
         await DecideMediaAsync(setup.ModeratorClient, (await MediaStatusAsync(setup.SenderClient, file.Id)).ReviewReference!.Value, ModerationActionType.MediaApproved);
         await SelectOrganizationAsync(setup.SenderClient, secondManager.MembershipId, OrganizationRole.Manager);
-        var secondConversation = await StartDirectAndReadAsync(setup.SenderClient, setup.Recipient.UserId, ConversationScope.Organization);
+        var secondConversation = await factory.CreateLegacyOrganizationDirectFixtureAsync(secondOrg, setup.Sender.UserId, setup.Recipient.UserId);
         using var denied = await setup.SenderClient.PostAsJsonAsync($"/api/v1/conversations/{secondConversation.ConversationId}/messages", MediaCommand(file), JsonOptions);
         Assert.False(denied.IsSuccessStatusCode);
         Assert.Equal(MessagingErrorCodes.MessageAttachmentNotAllowed, await ReadProblemCodeAsync(denied));

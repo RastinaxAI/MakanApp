@@ -25,7 +25,7 @@ public sealed partial class MessagingEndpointsTests
         Assert.NotNull(defaults);
         Assert.Equal(PrivacyAudience.Everyone, defaults.DirectMessagesAudience);
         Assert.Equal(PrivacyAudience.Nobody, defaults.PhoneNumberVisibilityAudience);
-        Assert.Equal(PrivacyAudience.Nobody, defaults.PhoneNumberDiscoveryAudience);
+        Assert.Equal(PrivacyAudience.Everyone, defaults.PhoneNumberDiscoveryAudience);
         Assert.Equal(PrivacyAudience.Contacts, defaults.GroupInvitesAudience);
         Assert.False(defaults.IsExplicit);
         Assert.Null(defaults.Version);
@@ -454,7 +454,7 @@ public sealed partial class MessagingEndpointsTests
     }
 
     [Fact]
-    public async Task PersonalPrivacyDoesNotWeakenOrganizationDirectAndBlockReasonStaysGeneric()
+    public async Task RequestedOrganizationScopeCannotBypassGlobalPrivacyAndBlockReasonStaysGeneric()
     {
         using var managerClient = factory.CreateClient();
         using var teacherClient = factory.CreateClient();
@@ -500,7 +500,8 @@ public sealed partial class MessagingEndpointsTests
             ConversationScope.Personal);
 
         Assert.Equal(HttpStatusCode.NotFound, personalDenied.StatusCode);
-        Assert.Equal(HttpStatusCode.Created, organizationAllowed.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, organizationAllowed.StatusCode);
+        Assert.Equal(MessagingErrorCodes.DirectRecipientNotAvailable, await ReadProblemCodeAsync(organizationAllowed));
         Assert.Equal(HttpStatusCode.NotFound, blocked.StatusCode);
         Assert.Equal(
             await ReadProblemCodeAsync(personalDenied),

@@ -55,7 +55,7 @@ public sealed partial class MessagingEndpointsTests
         var teacher = await factory.CreateMembershipAsync(member.UserId, organizationId, OrganizationRole.Teacher);
         await SelectOrganizationAsync(ownerClient, manager.MembershipId, OrganizationRole.Manager);
         await SelectOrganizationAsync(memberClient, teacher.MembershipId, OrganizationRole.Teacher);
-        var conversation = await StartDirectAndReadAsync(ownerClient, member.UserId, MakanApp.Domain.Messaging.ConversationScope.Organization);
+        var conversation = await factory.CreateLegacyOrganizationDirectFixtureAsync(organizationId, owner.UserId, member.UserId);
         await using var scope = factory.Services.CreateAsyncScope();
         var resolver = scope.ServiceProvider.GetRequiredService<IMessagingRealtimeAudienceResolver>();
         var now = factory.Clock.GetUtcNow().UtcDateTime;
