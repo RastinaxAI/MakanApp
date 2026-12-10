@@ -1,5 +1,7 @@
 # استقرار MakanApp روی IIS
 
+> تصمیم قطعی محیط‌ها در 2026-12-07: AI و Knowledge در **Test و Production روشن**، Service Authentication هر دو خاموش، Test با Mock OTP و Production با OTP واقعی است. [جدول و قرارداد کانفیگ جاری](ENVIRONMENT_CONFIGURATION_FA.md) بر snapshotهای تاریخی این سند مقدم است؛ پذیرش واقعی سرور از کانفیگ نتیجه نمی‌شود.
+
 > راهنمای جاری .NET 10: [IIS](DEPLOYMENT_IIS_NET10_FA.md)، [Migration و چهار principal](DATABASE_MIGRATION_NET10_FA.md) و [Rollback](ROLLBACK_NET10_FA.md). تنظیم خصوصی دو محیط حفظ است؛ Runtime مدیریتی و history مقصد و دو Error قدیمی Smoke هنوز gate مستقل‌اند. متن مرحله‌های تاریخی پایین، پذیرش امروز نیست.
 
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.

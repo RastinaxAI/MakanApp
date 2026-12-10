@@ -1,5 +1,7 @@
 # قرارداد کانفیگ Production
 
+> سیاست جاری 2026-12-07 در [کانفیگ محیط‌ها](../production/ENVIRONMENT_CONFIGURATION_FA.md) است؛ اعداد و پذیرش‌های تاریخی زیر، شاهد اجرای سرور امروز نیستند.
+
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
 
 ## مبنای جاری انتشار و تنظیمات
@@ -11,7 +13,7 @@
 | Commerce:EnforcementEnabled | false؛ کنترل مالی قابلیت عادی خاموش، ACL/ظرفیت آموزشی و Safety محفوظ |
 | AiUsage:Mode | Unmetered؛ OperationId و Unknown/Retry و ACL منابع پابرجا |
 | Payments:Provider | Unavailable؛ Zibal/Store/Paid Provisioning در Runtime Deferred |
-| AiService:Enabled / AiKnowledge:Enabled | تابع override محیط؛ base=false. شاهد Test محلی تاریخ‌دار است و وضعیت IIS مقصد را اثبات نمی‌کند |
+| AiService:Enabled / AiKnowledge:Enabled | در private Test و Production هر دو true طبق 2026-12-07؛ base/example امن، کانفیگ کامل استقرار نیست. override مؤثر و IIS مقصد جدا بررسی شوند |
 | AiService:UseServiceAuthentication / AiKnowledge:UseServiceAuthentication | false طبق سیاست جاری؛ User Bearer به upstream منتقل نمی‌شود |
 | Features:PersonalClass:AssignmentsEnabled / ExamsEnabled | false؛ Open Access این gateهای مستقل را باز نمی‌کند |
 | AccountDeletion:ExecutionEnabled / Storage:TerminalCleanup:Enabled | execution/cleanup پیش‌فرض خاموش؛ بدون سیاست مصوب روشن نشوند |
@@ -32,7 +34,7 @@
 
 ## تنظیمات پایدار Commerce و Replay
 
-Commerce:QuoteLifetimeMinutes پیش‌فرض15 و Commerce:RenewalAfterGraceStartsAtPayment پیش‌فرضtrue است؛ این تنظیم‌ها نام/قیمت/سقف فروش یا مجوز پرداخت دستی نیستند. قرارداد Legacy بدون ثبت معتبر Admin خودکار enforce نمی‌شود. AiService/AiKnowledge در base غیرفعال و در هر محیط تابع override هستند؛ AI Unmetered و Enforcement=false سیاست انتشارند. Preflight به‌تنهایی تماس AI نیست.
+Commerce:QuoteLifetimeMinutes پیش‌فرض15 و Commerce:RenewalAfterGraceStartsAtPayment پیش‌فرضtrue است؛ این تنظیم‌ها نام/قیمت/سقف فروش یا مجوز پرداخت دستی نیستند. قرارداد Legacy بدون ثبت معتبر Admin خودکار enforce نمی‌شود. AiService/AiKnowledge در base غیرفعال و در private Test/Production طبق تصمیم 2026-12-07 صریحاً فعال‌اند؛ AI Unmetered و Enforcement=false سیاست انتشارند. Preflight به‌تنهایی تماس AI نیست.
 
 Program.cs از AddDataProtection استاندارد برای cursor حساب استفاده می‌کند؛ ring اختصاصی MFA حذف مانده است. مسیر خصوصی کلیدها/ACL/persistence باید متناسب host بررسی شود و تنظیم حذف‌شدهٔ Security:DataProtection دوباره اختراع نشود. Identity:SecurityKey جای ring cursor نیست. از دست‌رفتن ring، context change یا cursor بیش از24ساعت409/resync می‌خواهد؛ readiness فقط config/SQL/Storage است. [قرارداد و عملیات](REALTIME_RUNBOOK_FA.md).
 

@@ -1,5 +1,7 @@
 # راهنمای انتشار MakanApp Backend — Test و Production
 
+> تصمیم قطعی محیط‌ها در 2026-12-07: AI و Knowledge در **Test و Production روشن**، Service Authentication هر دو خاموش، Test با Mock OTP و Production با OTP واقعی است. [جدول و قرارداد کانفیگ جاری](ENVIRONMENT_CONFIGURATION_FA.md) بر snapshotهای تاریخی این سند مقدم است؛ پذیرش واقعی سرور از کانفیگ نتیجه نمی‌شود.
+
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
 
 ## مبنای جاری انتشار و تنظیمات
@@ -11,7 +13,7 @@
 | Commerce:EnforcementEnabled | false؛ کنترل مالی قابلیت عادی خاموش، ACL/ظرفیت آموزشی و Safety محفوظ |
 | AiUsage:Mode | Unmetered؛ OperationId و Unknown/Retry و ACL منابع پابرجا |
 | Payments:Provider | Unavailable؛ Zibal/Store/Paid Provisioning در Runtime Deferred |
-| AiService:Enabled / AiKnowledge:Enabled | تابع override محیط؛ base=false. شاهد Test محلی تاریخ‌دار است و وضعیت IIS مقصد را اثبات نمی‌کند |
+| AiService:Enabled / AiKnowledge:Enabled | در private Test و Production هر دو true طبق 2026-12-07؛ base/example امن جای تنظیم کامل انتشار نیست |
 | AiService:UseServiceAuthentication / AiKnowledge:UseServiceAuthentication | false طبق سیاست جاری؛ User Bearer به upstream منتقل نمی‌شود |
 | Features:PersonalClass:AssignmentsEnabled / ExamsEnabled | false؛ Open Access این gateهای مستقل را باز نمی‌کند |
 | AccountDeletion:ExecutionEnabled / Storage:TerminalCleanup:Enabled | execution/cleanup پیش‌فرض خاموش؛ بدون سیاست مصوب روشن نشوند |
@@ -44,9 +46,9 @@ DB و Storage پیوست آزمون، تکلیف، Lesson و Photo با هم bac
 
 Release جاری، تمام قابلیت‌های قبلی به‌اضافهٔ Subscription/Entitlement/Quota و بنیاد PersonalClass را دارد. زنجیرهٔ فعلی ۵۴ Migration و آخرین مورد `20261029122246_BindReportExportsToCommercialReservations` است. مبنای قبل از این Foundation، `20261028202239_CompleteSchoolManagement` بود. نتیجهٔ نهایی تست، Commit و SHA بسته‌ها از `validation-summary.json` همان پوشهٔ Release خوانده شوند؛ اعداد بازبینی تاریخی پایین این بخش، وضعیت همان نسخهٔ قدیمی‌اند.
 
-بسته‌های این انتشار **بدون credential واقعی** هستند. فایل خصوصی اصلی مخزن تغییر نمی‌کند؛ پیش از استقرار، ConnectionStrings:MakanDatabase، Identity:SecurityKey و Sms:MeliPayamakOtp:ServiceToken معتبر مقصد از تنظیمات خصوصی موجود یا environment variables فراهم شوند. تنظیمات خصوصی سرور را با مقادیر خالی بسته جایگزین نکنید. کلید Identity موجود حفظ شود؛ کلید تازهٔ تصادفی برای سرور نسازید. User Secrets یا credential AI داخل ZIP نیست. قابلیت واقعی ملی‌پیامک حفظ شده، اما ارسال زنده در smoke محلی بررسی نمی‌شود.
+بسته‌های خصوصی انتشار 2026-12-07، کانفیگ کامل موجود و مجازِ همان محیط را دارند و Sensitive Artifact هستند. ConnectionStrings:MakanDatabase، Identity.SecurityKey و MeliPayamak با مقادیر خالی، secret تازه یا دادهٔ محیط مقابل جایگزین نمی‌شوند. فقط دو فلگ Enabled در Production روشن شده‌اند؛ Test از قبل منطبق بوده است. User Secrets مستقیماً به ZIP کپی نمی‌شوند؛ مقدار اختیاریِ ازقبل موجود در JSON خصوصی بدون فعال‌سازی Service JWT محفوظ می‌ماند. ارسال SMS واقعی و پذیرش IIS مقصد از Smoke ایزوله نتیجه نمی‌شوند.
 
-Test با Mock OTP و Production با OTP واقعی اجرا می‌شود؛ AI در هر دو خاموش، Swagger روشن، AllowedHosts=* و Cors.AllowAnyOrigin=true است. مقصدهای آینده C:\Sites\MakanApp-Test و C:\Sites\MakanApp هستند؛ این مأموریت Deploy، Push یا Migration روی این مقاصد انجام نمی‌دهد. بازکردن ZIP داخل مسیر فعلی بدون Backup/حفظ کانفیگ خصوصی مجازِ این راهنما نیست.
+Test با Mock OTP و Production با OTP واقعی اجرا می‌شود؛ AI و Knowledge در هر دو روشن، Service Authentication هر دو خاموش و Swagger روشن، AllowedHosts=* و Cors.AllowAnyOrigin=true است. مقصدهای آینده C:\Sites\MakanApp-Test و C:\Sites\MakanApp هستند؛ این مأموریت Deploy، Push یا Migration روی این مقاصد انجام نمی‌دهد. بازکردن ZIP داخل مسیر فعلی بدون Backup/حفظ کانفیگ خصوصی مجازِ این راهنما نیست.
 
 نام فایل‌های SQL تحویل `migrations-idempotent-safe.sql` و `migrations-subscription-incremental.sql` است. افزایشی فقط برای دیتابیسی با پیش‌نیاز تا CompleteSchoolManagement است؛ SQL کامل برای زنجیرهٔ کامل استفاده می‌شود. هر دو باید مطابق history واقعی و پس از Backup اجرا شوند؛ اجرای این مرحله فقط روی LocalDB موقت است.
 
@@ -66,7 +68,7 @@ Foundation تجاری به معنی فعال‌شدن فروش عمومی نیس
 - `MessagingStatusPolicy.Evaluate` برای پروفایل ناقص، خواندن گفتگوهای مجاز را در راهنمای قابلیت‌ها اعلام می‌کند؛ مجوز هر منبع همچنان جدا بررسی می‌شود.
 - CORS از `Cors:AllowAnyOrigin` تبعیت می‌کند. هر دو بسته فعلاً `AllowAnyOrigin=true`، `AllowedOrigins=[]` و `AllowedHosts=*` دارند.
 - سند تأییدشدهٔ [مدل محصول و کسب‌وکار V2](../product/MAKANAPP_PRODUCT_BUSINESS_MODEL_V2_FA.md) مرجع هدف محصول است؛ وجود این سند اثبات پیاده‌سازی همهٔ قابلیت‌های آن نیست.
-- AI در هر دو بسته صریحاً خاموش است؛ Swagger با مجوز مالک در هر دو روشن است.
+- مطابق تصمیم 2026-12-07، AI و Knowledge در هر دو بسته روشن و Service Authentication هر دو خاموش است؛ Swagger در هر دو روشن است.
 
 ## ۲. انتخاب بسته و تفاوت محیط‌ها
 
@@ -76,7 +78,7 @@ Foundation تجاری به معنی فعال‌شدن فروش عمومی نیس
 | دیتابیس مقصدِ تنظیمات خصوصی | `MakanApp_Test` | `MakanApp` |
 | `Otp:Enabled` | false | true |
 | `Otp:AllowMockAuthentication` | true | false |
-| `AiService:Enabled` | false | false |
+| `AiService:Enabled` / `AiKnowledge:Enabled` | true / true | true / true |
 | `Swagger:Enabled` | true | true |
 | `Cors:AllowAnyOrigin` | true | true |
 | `Cors:AllowedOrigins` | [] | [] |
@@ -92,7 +94,7 @@ Mock مالکیت شماره را اثبات نمی‌کند؛ فقط داده �
 
 - Connection String، `Identity:SecurityKey` و `Sms:MeliPayamakOtp:ServiceToken` چاپ یا مستند نمی‌شوند.
 - User Secrets محلی تغییر نمی‌کنند و به Publish یا ZIP کپی نمی‌شوند.
-- در JSONهای خروجی، `AiService:Authentication:CurrentKey` و `CurrentKeyId` وجود ندارند؛ Service JWT، HMAC secret و Authorization Header بسته‌بندی نمی‌شوند.
+- Service JWT و Authorization Header تولید یا بسته‌بندی نمی‌شوند. کلید اختیاریِ ازقبل موجود در فایل خصوصی می‌تواند بی‌استفاده حفظ شود؛ `UseServiceAuthentication=false` در هر دو محیط کنترل و secret خصوصی هرگز وارد گزارش/Git نشود.
 - ثابت‌ماندن کلید Identity و تنظیمات معتبر ملی‌پیامک مقصد را پیش از جابه‌جایی بررسی کنید؛ تنظیمات واقعی سرور با مقادیر ماشین توسعه بی‌خبر جایگزین نشوند.
 - schema و نوع کلیدهای Test و Production باید یکسان باشد؛ مقدارهایی مانند OTP و نام دیتابیس مخصوص محیط هستند.
 
@@ -265,7 +267,7 @@ dotnet publish MakanApp.Api/MakanApp.Api.csproj --configuration Release --no-res
 
 Publish پس از Commit دوباره Build می‌شود تا SourceRevisionId داخل metadata اسمبلی به Commit جدید اشاره کند؛ سورس اجرایی باید با نسخهٔ آزموده‌شده برابر باشد. hash اسمبلی‌های خروجی با Build انتشار متناظر و metadata هر چهار لایه بررسی شود؛ تغییر شناسهٔ Commit تغییر رفتار برنامه نیست.
 
-در خروجی همان محیط، Swagger روشن، AI خاموش و OTP طبق جدول تنظیم شوند؛ کلیدهای Authentication سرویس AI از JSON خروجی حذف شوند. Secretهای مجاز Identity/SMS/SQL همان محیط حفظ شوند. پوشهٔ جدید انتخاب شود تا فایل قدیمی یا محیط مقابل باقی نماند.
+در خروجی همان محیط، Swagger، AI و Knowledge روشن و OTP طبق جدول تنظیم شوند؛ Service Authentication هر دو سرویس false بماند و مقدار خصوصی موجود خودسرانه حذف یا فعال نشود. Secretهای مجاز Identity/SMS/SQL همان محیط حفظ شوند. پوشهٔ جدید انتخاب شود تا فایل قدیمی یا محیط مقابل باقی نماند.
 
 ZIP باید محتوای همان پوشه را در ریشه داشته باشد؛ `SHA256SUMS.txt` حداقل هر دو ZIP و SQL امن را پوشش دهد. Commit جدید بخشی از نام ZIP است. پیش و پس از انتقال با `Get-FileHash -Algorithm SHA256` تطبیق داده شود.
 

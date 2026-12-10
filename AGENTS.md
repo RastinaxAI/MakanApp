@@ -1175,3 +1175,13 @@ At the end of every implementation step:
 - Batch مخاطبین از People/Normalizer مرکزی و Consent دستگاه موجود استفاده می‌کند؛ فقط خواندن، HTTPS، DTO حداقلی، سقف ۱۰۰ مخاطب × ۵ شماره و Rate Limit حساب دارد. شماره/نام گوشی یا unmatchedها از این عملیات ذخیره یا log نمی‌شوند.
 - برای ماندگاری انتخابی، Contacts و دفترچهٔ خصوصی/Sync/Delta موجود reuse می‌شوند؛ Account Link خصوصی مجوز Direct، ContactsAudience یا رابطهٔ سازمانی نمی‌سازد. لغو Permission باید Sync/Discovery بعدی را متوقف کند.
 - قراردادهای مرجع: `docs/messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md`، `MOBILE_CONTACTS_INTEGRATION_FA.md` و `WEB_MESSAGING_INTEGRATION_FA.md`. نتایج تست و Deploy را از گزارش تاریخ‌دار همان Release بخوانید؛ اجرای محلی شاهد Runtime مقصد نیست.
+
+## Environment Configuration — تصمیم قطعی 2026-12-07
+
+- در فایل خصوصی و Publish هر دو محیط Test و Production، `AiService:Enabled=true` و `AiKnowledge:Enabled=true` باشد؛ خاموشی Production در Release پیشین دیگر سیاست جاری نیست. نمونه‌های عمومی فاقد secret، تنظیم کامل و آمادهٔ استقرار محسوب نمی‌شوند.
+- `AiService:UseServiceAuthentication=false` و `AiKnowledge:UseServiceAuthentication=false`؛ Service JWT، کلید تازه یا Authorization جایگزین فعال/تولید نشود. TLS validation و BaseUrl معتبر موجود حفظ شوند.
+- Test: `Otp:Enabled=false` و `Otp:AllowMockAuthentication=true`؛ Production: `true/false` با guard موجود. Swagger هر دو روشن، Commerce Enforcement خاموش و AiUsage=Unmetered باقی بماند. Payments/Push و قابلیت‌های Deferred، بدون تصمیم جدا فعال نشوند.
+- Connection String، احراز هویت SQL، Identity.SecurityKey، MeliPayamak و Storage مجزای محیط‌ها حفظ شوند؛ برای اصلاح کانفیگ حساب SQL تازه نسازید و secret را وارد Git/گزارش نکنید.
+- کانفیگ مؤثر را از JSON پایه، JSON همان محیط و Environment Variables بررسی کنید؛ متغیرهای ماشین توسعه، شاهد تنظیم IIS مقصد نیستند. فایل خصوصی همان محیط کامل و ignored در بستهٔ خصوصی حفظ شود.
+- Batch Discovery همچنان HTTPS-only است؛ proxy معتبر/KnownProxies و Forwarded Headers لازم‌اند. Service Auth خاموش AI، مجوز HTTP برای دفترچهٔ گوشی یا bypass مجوز منابع ایجاد نمی‌کند.
+- مرجع جاری: `docs/production/ENVIRONMENT_CONFIGURATION_FA.md`؛ فعال‌بودن config، Smoke ایزوله و اتصال واقعی upstream سه شاهد مستقل‌اند. بدون اجرای واقعی، Server Acceptance گزارش نشود.

@@ -17,7 +17,8 @@ public sealed class OperationalMetricsPublisherLifecycleTests
         await using var fixture = new PublisherFixture(store);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await fixture.Publisher.StartAsync(deadline.Token);
-        await store.QueryEntered.Task.WaitAsync(deadline.Token);
+        // توقف polling فقط پس از تکمیل snapshot اول معتبر است؛ شروع Query هنوز پایان refresh نیست.
+        await store.FirstScopeDisposed.Task.WaitAsync(deadline.Token);
         await fixture.Publisher.StopAsync(deadline.Token);
 
         Assert.True(fixture.Publisher.ExecuteTask!.IsCompletedSuccessfully);
@@ -196,6 +197,7 @@ public sealed class OperationalMetricsPublisherLifecycleTests
         public int NotificationReads => Volatile.Read(ref _notificationReads);
         public int DisposedScopes => Volatile.Read(ref _disposedScopes);
         public TaskCompletionSource QueryEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource FirstScopeDisposed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public async Task<PlatformJobOperations> GetJobOperationsAsync(CancellationToken cancellationToken)
         {
@@ -222,7 +224,11 @@ public sealed class OperationalMetricsPublisherLifecycleTests
             return Task.FromResult(Notifications());
         }
 
-        public void Dispose() => Interlocked.Increment(ref _disposedScopes);
+        public void Dispose()
+        {
+            Interlocked.Increment(ref _disposedScopes);
+            FirstScopeDisposed.TrySetResult();
+        }
         public Task<PlatformPlanPage> GetPlansAsync(PlatformPlanQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<PlatformPlanDetail?> GetPlanAsync(Guid planId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<PlatformPlanDetail> CreatePlanAsync(PlatformActorContext actor, CreatePlatformPlanCommand command, CancellationToken cancellationToken) => throw new NotSupportedException();

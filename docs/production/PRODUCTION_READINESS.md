@@ -1,5 +1,7 @@
 # آمادگی انتشار و مرز پذیرش عملیاتی
 
+> تصمیم قطعی محیط‌ها در 2026-12-07: AI و Knowledge در **Test و Production روشن**، Service Authentication هر دو خاموش، Test با Mock OTP و Production با OTP واقعی است. [جدول و قرارداد کانفیگ جاری](ENVIRONMENT_CONFIGURATION_FA.md) بر snapshotهای تاریخی این سند مقدم است؛ پذیرش واقعی سرور از کانفیگ نتیجه نمی‌شود.
+
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
 
 ## دامنهٔ نسخه
@@ -12,7 +14,7 @@ Open Access و AI Unmetered سیاست جاری‌اند. کد پرداخت/Veri
 |---|---|
 | قرارداد/مدل |۴۹۸ عملیات،۴۴۲ مسیر،۷۹۶ schema،۱۵۳ جدول،۷۸ Migration؛ Source@f8178a4، آخرین 20261122085930_AddMessagingMediaReviews؛ applied schema مقصد جدا |
 | Build/Test | نتیجهٔ اجرای این بازبینی در [گزارش اسناد](../DOCUMENTATION_UPDATE_REPORT.md)؛ اعداد تاریخی Audit را نتیجهٔ امروز نخوانید |
-| AI/Knowledge | Chat/History/SSE و Source/RAG موجود؛ Test محلی→upstream سابقاً پذیرفته؛ Enabled واقعی و مسیر شبکهٔ IIS مقصد جدا |
+| AI/Knowledge | Chat/History/SSE و Source/RAG موجود؛ سیاست 2026-12-07 هر دو محیط Enabled=true و Service Authentication=false است؛ Smoke ایزوله، اتصال upstream و مسیر IIS مقصد جدا گزارش می‌شوند |
 | Safety رسانه | Manual Review با Provider ترکیبی و تصمیم اثرانگشت‌دار موجود؛ Pending/Rejected تحویل ندارد؛ [قرارداد](../messaging/MEDIA_SAFETY_REVIEW_FRONTEND_HANDOFF_FA.md) |
 | پرداخت و Push | DEFERRED_CURRENT_RELEASE؛ Provider پرداخت Unavailable؛ OTP ملی‌پیامک حوزهٔ جدا |
 | حذف حساب | lifecycle/checkpoint/recovery موجود؛ execution پیش‌فرض خاموش و retention حقوقی/محصولی نیازمند تنظیم مصوب |

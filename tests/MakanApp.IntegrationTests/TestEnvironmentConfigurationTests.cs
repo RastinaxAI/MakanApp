@@ -1,4 +1,8 @@
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using MakanApp.Application.Ai;
+using MakanApp.Application.Knowledge;
+using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using MakanApp.Api.Configuration;
 using MakanApp.Application.Commerce;
 using MakanApp.Application.Identity;
@@ -231,6 +235,92 @@ public sealed class TestEnvironmentConfigurationTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => OtpAuthenticationOptions.Load(configuration, environment));
     }
 
+    [Theory]
+    [InlineData("Test", false)]
+    [InlineData("Production", true)]
+    public void ApprovedEnabledProfilesBindBothAiAdaptersWithoutJwtAndKeepOtpBoundary(string environment, bool realOtp)
+    {
+        PrepareEnabledReleaseProfile(environment);
+        using var variables = new EnvironmentScope(new Dictionary<string, string?>
+        {
+            ["ASPNETCORE_ENVIRONMENT"] = environment,
+            ["DOTNET_ENVIRONMENT"] = environment
+        });
+        var builder = Builder();
+        using var configuration = builder.Configuration;
+        configuration.AddInMemoryCollection(RuntimeValues());
+        // فقط fixture مصنوعی است؛ هیچ فایل یا credential خصوصی خوانده نمی‌شود.
+        configuration["AiService:BaseUrl"] = "https://ai.example.test";
+        configuration["AiKnowledge:BaseUrl"] = "https://ai.example.test";
+        configuration["AiService:Authentication:CurrentKey"] = string.Empty;
+        configuration["AiService:Authentication:CurrentKeyId"] = string.Empty;
+        configuration["Sms:MeliPayamakOtp:ServiceToken"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        ProductionConfigurationValidator.Validate(configuration, environment);
+        builder.Services.AddInfrastructure(configuration, environment);
+        using var provider = builder.Services.BuildServiceProvider();
+
+        var ai = provider.GetRequiredService<AiServiceOptions>();
+        var knowledge = provider.GetRequiredService<IOptions<AiKnowledgeOptions>>().Value;
+        Assert.True(ai.Enabled);
+        Assert.True(knowledge.Enabled);
+        Assert.False(ai.UseServiceAuthentication);
+        Assert.False(knowledge.UseServiceAuthentication);
+        Assert.True(AiKnowledgeOptions.IsValid(knowledge));
+        provider.GetRequiredService<IAiRuntimeAvailability>().EnsureEnabled();
+        using var scope = provider.CreateScope();
+        scope.ServiceProvider.GetRequiredService<IKnowledgeRuntimeAvailability>().EnsureEnabled();
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IAiServiceClient>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<IAiKnowledgeClient>());
+        Assert.True(provider.GetRequiredService<AiUsageOptions>().IsUnmetered);
+        Assert.False(provider.GetRequiredService<CommercialOptions>().EnforcementEnabled);
+        var otp = provider.GetRequiredService<IOptions<OtpAuthenticationOptions>>().Value;
+        Assert.Equal(realOtp, otp.Enabled);
+        Assert.Equal(!realOtp, otp.AllowMockAuthentication);
+        Assert.True(configuration.GetValue<bool>("Swagger:Enabled"));
+    }
+
+    [Theory]
+    [InlineData("Test")]
+    [InlineData("Production")]
+    public void EnvironmentOverrideRemainsVisibleAboveEnabledReleaseJson(string environment)
+    {
+        PrepareEnabledReleaseProfile(environment);
+        using var variables = new EnvironmentScope(new Dictionary<string, string?>
+        {
+            ["ASPNETCORE_ENVIRONMENT"] = environment,
+            ["DOTNET_ENVIRONMENT"] = environment,
+            ["AiService__Enabled"] = "false",
+            ["AiKnowledge__Enabled"] = "false"
+        });
+        var builder = Builder();
+        using var configuration = builder.Configuration;
+        foreach (var key in new[] { "AiService:Enabled", "AiKnowledge:Enabled" })
+        {
+            Assert.False(configuration.GetValue<bool>(key));
+            var providers = ((IConfigurationRoot)configuration).Providers.ToArray();
+            var winner = providers.Last(provider => provider.TryGet(key, out _));
+            Assert.IsType<EnvironmentVariablesConfigurationProvider>(winner);
+            var json = providers.OfType<JsonConfigurationProvider>().Last(provider => provider.TryGet(key, out _));
+            Assert.True(json.TryGet(key, out var fileValue) && bool.Parse(fileValue!));
+        }
+        Assert.False(configuration.GetValue<bool>("AiService:UseServiceAuthentication"));
+        Assert.False(configuration.GetValue<bool>("AiKnowledge:UseServiceAuthentication"));
+    }
+
+    private void PrepareEnabledReleaseProfile(string environment)
+    {
+        var source = Path.Combine(ApiDirectory(), environment == "Test" ? "appsettings.Test.json" : "appsettings.Production.json.example");
+        var profile = JsonNode.Parse(File.ReadAllText(source))!.AsObject();
+        // نمونهٔ امن به فایل محیط همان fixture تبدیل می‌شود؛ سایر سیاست‌ها دست‌نخورده‌اند.
+        profile["AiService"] ??= new JsonObject();
+        profile["AiKnowledge"] ??= new JsonObject();
+        profile["Swagger"] ??= new JsonObject();
+        profile["AiService"]!["Enabled"] = true;
+        profile["AiKnowledge"]!["Enabled"] = true;
+        profile["Swagger"]!["Enabled"] = true;
+        File.WriteAllText(Path.Combine(ApiDirectory(), $"appsettings.{environment}.json"), profile.ToJsonString());
+    }
+
     private static Dictionary<string, string?> RuntimeValues() => new()
     {
         // این مقادیر فقط برای binding هستند؛ اتصال یا درخواست شبکه باز نمی‌شود.
@@ -274,7 +364,11 @@ public sealed class TestEnvironmentConfigurationTests : IDisposable
                 ["DOTNET_ENVIRONMENT"] = "Test",
                 ["Otp__Enabled"] = null,
                 ["Otp__AllowMockAuthentication"] = null,
-                ["Identity__Session__AccessLifetimeSeconds"] = null
+                ["Identity__Session__AccessLifetimeSeconds"] = null,
+                ["AiService__Enabled"] = null,
+                ["AiKnowledge__Enabled"] = null,
+                ["AiService__UseServiceAuthentication"] = null,
+                ["AiKnowledge__UseServiceAuthentication"] = null
             };
             if (overrides is not null)
                 foreach (var (key, value) in overrides) values[key] = value;

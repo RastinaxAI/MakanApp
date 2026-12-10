@@ -110,3 +110,7 @@ Block: `POST /api/v1/messaging/blocks/{userId}`، لغو با DELETE همان م
 ## چک‌لیست تیم Web
 
 Account Inbox، اولین پیام بدون refresh، چند نشست، قطع/وصل و Replay، Retry بدون پیام تکراری، Read sync، Privacy و Block در هر جهت، تماس بین سازمان‌های جدا، تاریخچهٔ سازمانی نامجاز، دریافت فایل Approved و نبود دانلود Pending را تست کنید. پذیرش واقعی مرورگر/سرور جایگزین تست محلی نیست؛ این Task بدون Deploy سرور انجام می‌شود.
+
+## الزام HTTPS در Batch Discovery
+
+`POST /api/v1/people/resolve-batch` فقط HTTPS است؛ HTTP مستقیم با `403 AUTH_FORBIDDEN` رد می‌شود، حتی اگر استثنای HTTP کلی میزبان روشن باشد. Origin API عمومی باید HTTPS معتبر داشته باشد. پشت IIS/Reverse Proxy، Forwarded Headers فقط از KnownProxies مصوب پذیرفته شوند؛ هدر ادعایی مرورگر جای TLS/اعتماد Proxy نیست. در خطا به HTTP fallback نکنید، TLS validation را خاموش نکنید و کش مخاطبین را مجوز نمایش تازه فرض نکنید. [کانفیگ محیط‌ها](../production/ENVIRONMENT_CONFIGURATION_FA.md).

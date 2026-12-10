@@ -1,5 +1,7 @@
 # ماکان‌اپ — MakanApp Backend
 
+> تنظیم جاری انتشار 2026-12-07: AI/Knowledge در Test و Production روشن، Service Authentication هر دو خاموش، Swagger هر دو روشن، Test با Mock OTP و Production با OTP واقعی است. [قرارداد کامل محیط‌ها](docs/production/ENVIRONMENT_CONFIGURATION_FA.md)؛ secretهای خصوصی از Git مستقل می‌مانند.
+
 > Snapshot قرارداد 2026-12-04: ۴۹۹ عملیات و ۴۴۳ مسیر؛ ۷۶۴ Schema، ۱۵۳ جدول و ۷۹ Migration. هیچ عملیات قبلی حذف نشده است؛ کاهش Schema از ادغام نام‌های تکراری/nullable در Framework جدید می‌آید. Hash سورس نهایی و سه Regression در Manifest همان Release ثبت می‌شوند؛ تاریخ/اعداد داخل گزارش‌های پیشین متعلق به همان بازبینی‌اند.
 
 > تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد Direct سراسری](docs/messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [موبایل](docs/messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [وب](docs/messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.

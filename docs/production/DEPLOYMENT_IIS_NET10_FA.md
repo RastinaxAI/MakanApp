@@ -1,5 +1,7 @@
 # نصب دستی IIS — .NET 10 LTS
 
+> تصمیم قطعی محیط‌ها در 2026-12-07: AI و Knowledge در **Test و Production روشن**، Service Authentication هر دو خاموش، Test با Mock OTP و Production با OTP واقعی است. [جدول و قرارداد کانفیگ جاری](ENVIRONMENT_CONFIGURATION_FA.md) بر snapshotهای تاریخی این سند مقدم است؛ پذیرش واقعی سرور از کانفیگ نتیجه نمی‌شود.
+
 این راهنما عملیات اپراتور است؛ در این Task هیچ اتصال مدیریتی، Deploy، تغییر IIS، SQL مقصد یا Merge به main انجام نشده است. هر دو ZIP از Source نهایی درج‌شده در RELEASE_MANIFEST.json ساخته می‌شوند. Production فقط Candidate است و تا پذیرش Test و بسته‌شدن gateهای عملیاتی مجوز نصب نهایی ندارد.
 
 ## پیش‌نیاز و Backup
@@ -16,7 +18,7 @@
 2. راهنمای DATABASE_MIGRATION_FA.md را بخوانید؛ full SQL بدون شناخت baseline کورکورانه اجرا نشود. مخصوصاً Migration تاریخی RemovePlatformMfa اگر Pending باشد، داده حذف می‌کند و Backup/بازبینی مستقل می‌خواهد. SQL افزایشی برای مقصد نامشخص تولید نشده است.
 3. نسخهٔ قبلی را drain/stop و بستهٔ محیط درست را در پوشهٔ تازه Extract کنید؛ روی پوشهٔ در حال سرویس کپی ناقص انجام ندهید. فایل آپلود، Backup، key ring یا کانفیگ شخصی را حذف نکنید.
 4. web.config خروجی باید هر دو ASPNETCORE_ENVIRONMENT و DOTNET_ENVIRONMENT را برای Test برابر Test و برای Production برابر Production داشته باشد. متغیر ماشین/App Pool متعارض را بررسی کنید. Application DLL و نام محیط را با Manifest تطبیق دهید؛ محیط Production را برای دورزدن Mock guard تغییر ندهید.
-5. کانفیگ خصوصی همان محیط را حفظ کنید؛ فایل محیط دیگر، Development، PDB و source وارد بستهٔ سرور نشده‌اند. مقدارهای مؤثر حاصل environment override را بدون چاپ secret بررسی کنید. Test: Mock OTP، AI/Knowledge روشن و Service Authentication هر دو خاموش. Production: OTP واقعی، Mock خاموش، AI/Knowledge طبق خصوصی فعلی خاموش و Service Authentication خاموش. Swagger هر دو روشن است ولی API مجوزهای قبلی را دارد.
+5. کانفیگ خصوصی همان محیط را حفظ کنید؛ فایل محیط دیگر، Development، PDB و source وارد بستهٔ سرور نشده‌اند. مقدارهای مؤثر حاصل environment override را بدون چاپ secret بررسی کنید. Test: Mock OTP، AI/Knowledge روشن و Service Authentication هر دو خاموش. Production: OTP واقعی، Mock خاموش، AI/Knowledge طبق تصمیم 2026-12-07 روشن و Service Authentication هر دو خاموش. Swagger هر دو روشن است ولی API مجوزهای قبلی را دارد.
 6. Storageها کاملاً جدا بمانند: Test=`C:\MakanAppData\Test\Storage` و Production=`C:\MakanAppData\Production\Storage`. مسیر مشترک و پاک‌سازی محیط مقابل مجاز نیست. تغییراتی که Smoke محلی برای SQL/Storage موقت داشته، وارد فایل بسته نشده‌اند.
 7. برنامه را Start کنید؛ /health/live و /health/ready و /swagger/index.html و /openapi/v1.json را بررسی کنید. readiness فقط وابستگی‌های اصلی config/SQL/Storage است؛ اثبات AI، Push، SMS، Data Protection persistence یا پذیرش مالی نیست.
 8. روی Test فقط با حساب‌های مجاز: Login Mock، Profile، شمارهٔ exact، Consent دستگاه، Batch، ذخیره/ویرایش/حذف مخاطب، Direct بین نقش‌ها و سازمان‌ها، اولین پیام بدون refresh، چند نشست، قطع/وصل و Replay، Block، فایل Pending و Approved، و ACL آموزشی/Knowledge را بررسی کنید. UI و پکیج واقعی Expo در این Task تست نشده‌اند.

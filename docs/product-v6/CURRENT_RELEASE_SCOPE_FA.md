@@ -1,5 +1,7 @@
 # محدودهٔ قطعی Release جاری Backend
 
+> اصلاح قطعی 2026-12-07: AI و Knowledge در private Test و Production فعال و Service Authentication هر دو خاموش است. [سیاست محیط‌ها](../production/ENVIRONMENT_CONFIGURATION_FA.md) مرجع جاری است؛ Payments/Push و سایر Deferredهای زیر حفظ می‌شوند.
+
 > تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](../messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](../messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](../messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.
 
 بازبینی `2026-11-26` از `source@f8178a47de94eae0ec2431adebcb9256a9789786`.
@@ -93,8 +95,8 @@ Environment=`Test` با SQL/Storage ایزوله اجرا کرد. هیچ دیت�
   `Commercial` و اجرای تجاری قابل بازگشت است. فقط تنظیم جدید تغییر کرده، Secretها محفوظ‌اند.
 - در Test، هر دو `AiService:Enabled` و `AiKnowledge:Enabled` برابرtrue و BaseUrlها
   `CONFIGURED` هستند؛ Personal Chat، Ingest/Ready/Retrieve/RAG واقعی موفق شدند. Service
-  Authentication هر دو **false** و timeout35s باقی‌اند؛ JWT/کلید فعال نشد. Production خصوصی
-  همچنان غیرفعال و `OPERATIONAL_ACTIVATION_PENDING` است.
+  Authentication هر دو **false** و timeout35s باقی‌اند؛ JWT/کلید فعال نشد. طبق تصمیم
+  2026-12-07، Production خصوصی نیز هر دو Enabled=true دارد؛ پذیرش واقعی IIS مقصد همچنان جداست.
 - `PRODUCTION_SCHOOL_COMMERCIAL_CONFIGURATION=BLOCKED_CONFIGURATION` تا ثبت دادهٔ
   واقعی و مصوب Offering/PlanVersion/Price/Quota است. این فقط فروش آموزشگاه را می‌بندد؛
   به‌تنهایی دلیل رد کل نسخه نیست. این ممیزی قیمت یا سهمیهٔ ساختگی Seed نمی‌کند.
@@ -102,8 +104,8 @@ Environment=`Test` با SQL/Storage ایزوله اجرا کرد. هیچ دیت�
   `PRODUCTION_ACCOUNT_DELETION_EXECUTION=BLOCKED_CONFIGURATION` و
   `RETENTION_DURATIONS=PRODUCT_LEGAL_CONFIGURATION_REQUIRED` مستقل از سلامت کد هستند.
 
-هیچ مقدار خصوصی شناخته‌شده خالی یا وارد Git نمی‌شود. این مرحله فقط `AiUsage` را در هر دو
-فایل خصوصی اضافه می‌کند؛ سایر مقادیر خصوصی یکسان می‌مانند. Schema تنظیمات **مؤثر** پس از بارگذاری فایل پایه
+هیچ مقدار خصوصی شناخته‌شده خالی یا وارد Git نمی‌شود. در بازبینی تاریخی، فقط `AiUsage` به هر دو
+فایل خصوصی اضافه شد؛ اصلاح 2026-12-07 فقط دو فلگ Enabled در Production را روشن می‌کند و سایر مقادیر خصوصی را حفظ می‌کند. Schema تنظیمات **مؤثر** پس از بارگذاری فایل پایه
 و override هر محیط یکسان است؛ برابری raw دو فایل override لازم نیست. تفاوت مصوب:
 
 | تنظیم | Test | Production |
