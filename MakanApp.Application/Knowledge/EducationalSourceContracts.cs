@@ -5,7 +5,7 @@ using MakanApp.Domain.Knowledge;
 namespace MakanApp.Application.Knowledge;
 
 public sealed record CreateEducationalSourceCommand(Guid ClientOperationId, EducationalSourceScope Scope, Guid? ClassId,
-    string Title, string? Description, Guid FileAssetId, string Reason);
+    string Title, string? Description, Guid FileAssetId, string Reason, PrivateLearningKind? PrivateKind = null);
 public sealed record UpdateSourceDraftCommand(string Title, string? Description, string ExpectedVersion, string Reason);
 public sealed record CreateSourceVersionCommand(Guid FileAssetId, string Title, string? Description, string ExpectedVersion, string Reason);
 public sealed record SourceMutationCommand(string ExpectedVersion, string Reason);
@@ -26,6 +26,7 @@ public sealed record EducationalSourceResult(Guid SourceId, EducationalSourceSco
     bool FileReady, bool SourceReady, bool AiReady, SourceCapabilities Capabilities, SourceFileMetadata? File,
     Guid CreatedByUserId, DateTime CreatedAtUtc, DateTime? PublishedAtUtc, string Version, bool Replayed = false)
 {
+    public PrivateLearningKind? PrivateKind { get; init; }
     public string AiReadiness => AiReady ? "Ready" : "Unavailable";
     public string AiUnavailableReason => AiReady ? "None" : Scope == EducationalSourceScope.Library ? "ProductPolicyDisabled"
         : !SourceReady || PublicationStatus != SourcePublicationStatus.Published ||

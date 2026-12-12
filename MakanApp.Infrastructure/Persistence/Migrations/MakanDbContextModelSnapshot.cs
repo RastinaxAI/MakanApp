@@ -4730,6 +4730,18 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("OwnerUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("PrivateKind")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("PrivateLearnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PrivateMembershipId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PrivateOrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("PublishedVersion")
                         .HasColumnType("int");
 
@@ -4758,11 +4770,17 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OwnerUserId", "CreatedAtUtc");
 
+                    b.HasIndex("PrivateOrganizationId", "PrivateLearnerId");
+
+                    b.HasIndex("PrivateOrganizationId", "PrivateMembershipId");
+
                     b.HasIndex("OrganizationId", "ClassId", "CreatedAtUtc");
 
                     b.ToTable("EducationalSources", "knowledge", t =>
                         {
                             t.HasCheckConstraint("CK_EducationalSources_Owner", "([Scope]=1 AND [OwnerUserId] IS NOT NULL AND [OrganizationId] IS NULL AND [ClassId] IS NULL) OR ([Scope]=2 AND [OwnerUserId] IS NULL AND [OrganizationId] IS NOT NULL AND [ClassId] IS NOT NULL) OR ([Scope]=3 AND [OwnerUserId] IS NULL AND [OrganizationId] IS NOT NULL AND [ClassId] IS NULL) OR ([Scope]=4 AND [OwnerUserId] IS NULL AND [OrganizationId] IS NULL AND [ClassId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_EducationalSources_PrivateLearningOwner", "([PrivateKind] IS NULL AND [PrivateOrganizationId] IS NULL AND [PrivateMembershipId] IS NULL AND [PrivateLearnerId] IS NULL) OR ([PrivateKind] IS NOT NULL AND [Scope]=1 AND [PrivateOrganizationId] IS NOT NULL AND [PrivateMembershipId] IS NOT NULL AND (([PrivateKind]=1 AND [PrivateLearnerId] IS NULL) OR ([PrivateKind]=2 AND [PrivateLearnerId] IS NOT NULL)))");
 
                             t.HasCheckConstraint("CK_EducationalSources_State", "[Status] IN (1,2,3) AND [Visibility] IN (1,2) AND ([Scope]=4 OR [Visibility]=1) AND [CurrentVersion]>0 AND ([PublishedVersion] IS NULL OR ([PublishedVersion]>0 AND [PublishedVersion]<=[CurrentVersion])) AND (([Status]=3 AND [ArchivedAtUtc] IS NOT NULL) OR ([Status]<>3 AND [ArchivedAtUtc] IS NULL))");
                         });
@@ -9593,6 +9611,9 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UnattachedExpiresAtUtc")
                         .HasColumnType("datetime2(7)");
 
+                    b.Property<int?>("UploadedByRole")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("UploadedByUserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -9632,6 +9653,8 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_FileAssets_Status", "[Status] IN (1, 2, 3, 4)");
 
                             t.HasCheckConstraint("CK_FileAssets_UnattachedExpiry", "[UnattachedExpiresAtUtc] > [CreatedAtUtc]");
+
+                            t.HasCheckConstraint("CK_FileAssets_UploadedByRole", "[UploadedByRole] IS NULL OR ([OrganizationId] IS NOT NULL AND [UploadedByRole] IN (1,2,3,4))");
                         });
                 });
 
@@ -11259,6 +11282,18 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.HasOne("MakanApp.Domain.Academic.Class", null)
                         .WithMany()
                         .HasForeignKey("OrganizationId", "ClassId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Organization.OrganizationPerson", null)
+                        .WithMany()
+                        .HasForeignKey("PrivateOrganizationId", "PrivateLearnerId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Organization.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("PrivateOrganizationId", "PrivateMembershipId")
                         .HasPrincipalKey("OrganizationId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
                 });

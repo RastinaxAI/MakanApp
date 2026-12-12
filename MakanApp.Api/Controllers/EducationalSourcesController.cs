@@ -16,6 +16,10 @@ public sealed class EducationalSourcesController(EducationalSourceService servic
     public async Task<ActionResult<SourcePage>> List([FromQuery] SourceCatalogQuery query, CancellationToken ct) =>
         Ok(await service.ListAsync(Actor, Session, query, false, ct));
     [HttpPost]
+    [ProducesResponseType<EducationalSourceResult>(StatusCodes.Status201Created)]
+    [ProducesResponseType<EducationalSourceResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<EducationalSourceResult>> Create(CreateEducationalSourceCommand command, CancellationToken ct)
     {
         var result = await service.CreateAsync(Actor, Session, command, ct);

@@ -350,6 +350,11 @@ public static class DependencyInjection
         services.AddScoped<IAccessContextResolver, GuardianAccessContextResolver>();
         services.AddScoped<IAssistantContextStore, EfAssistantContextStore>();
         services.AddScoped<AssistantContextResolver>();
+        services.AddScoped<IScopedLearningSourceStore, EfScopedLearningSourceStore>();
+        services.AddScoped<ScopedLearningSourceService>();
+        services.AddOptions<ScopedAiTransportOptions>().Bind(configuration.GetSection("ScopedLearningSources:Transport"))
+            .Validate(ScopedAiTransportOptions.IsValid, "تنظیمات انتقال Scoped معتبر نیست.").ValidateOnStart();
+        services.AddSingleton<ScopedAiTransport>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(CreateAiServiceAuthenticationOptions(configuration));
         services.AddSingleton(CreateAiServiceOptions(configuration));

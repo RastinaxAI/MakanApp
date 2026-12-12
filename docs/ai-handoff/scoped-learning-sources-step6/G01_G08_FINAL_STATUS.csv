@@ -1,0 +1,9 @@
+gap,backend_status,joint_status,implemented,evidence,remaining_dependency
+G01,DISABLED_MTLS_CLIENT_IMPLEMENTED,BLOCKED_PEER_ACCEPTANCE,مقصد HTTPS ثابت و گواهی کلاینت و منع redirect,ScopedAiTransportTests,اعمال هویت peer در AI و آزمون دوطرفه با گواهی عملیاتی
+G02,IMPLEMENTED_LOCAL,ADAPTER_MAPPING_REQUIRED,حساب و نشست و نقش و عضویت و شخص دانش‌آموز و فرزند منتخب,ScopedLearningSourceOwnerTests,تطبیق کلید عضویت مدرس با شناسهٔ نقش در مدل AI
+G03,IMPLEMENTED_LOCAL,ADAPTER_REQUIRED,والد محدود به فرزند منتخب و منبع کلاس و مالکیت خصوصی آموزشی صریح,ScopedLearningSourceOwnerTests,گسترش مدل AI برای Manager و سیاست Legacy
+G04,IMPLEMENTED_LOCAL,ADAPTER_REQUIRED,بازخوانی ACL و revision مستقل روابط و انتشار,ScopedLearningSourcesTests,بازبینی هنگام استفاده در AI
+G05,IMPLEMENTED_LOCAL_METADATA,ADAPTER_REQUIRED,خواندن سریال‌پذیر و نمای immutable مقید به principal و مهلت,ScopedLearningSourceServiceTests,پروتکل مقایسه در مرز دو سرویس و snapshot متن
+G06,IMPLEMENTED_SINGLE_PUBLICATION,PARTIAL,Source و نسخهٔ جاری و FileAsset و digest واقعی و کنترل کل زنجیره,ScopedLearningSourceVersionTests,مدل انتشار چندگانه با لغو مستقل هم‌ارز ندارد
+G07,AI_INDEX_REQUIRED,BLOCKED_CONTENT_PROVENANCE,تفکیک manifest فایل از قطعهٔ بازیابی‌شده و بررسی ارجاع‌های مسیر کنونی,AiKnowledgeClientTests,اثبات index و hash متن و citation همان نسخه در AI
+G08,IMPLEMENTED_LOCAL_ERROR_BOUNDARIES,JOINT_TEST_REQUIRED,رد امن scope و نسخه و انقضا و عدم انتشار بدنهٔ خصوصی,ScopedLearningSourceServiceTests,پذیرش مشترک خطا و timeout و مرز SSE

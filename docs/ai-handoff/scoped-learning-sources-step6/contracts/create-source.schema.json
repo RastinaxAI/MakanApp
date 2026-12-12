@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/CreateEducationalSourceCommand",
+  "$defs": {
+    "MakanProblemDetails": {
+      "required": [
+        "status",
+        "code",
+        "traceId",
+        "correlationId"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "maximum": 599,
+          "minimum": 400,
+          "type": "integer"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "description": "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید."
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "errors": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "ProblemDetails": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "EducationalSourceResult": {
+      "required": [
+        "sourceId",
+        "scope",
+        "ownerUserId",
+        "organizationId",
+        "classId",
+        "status",
+        "visibility",
+        "currentVersion",
+        "publishedVersion",
+        "revision",
+        "title",
+        "description",
+        "sourceType",
+        "publicationStatus",
+        "safetyStatus",
+        "processingStatus",
+        "processingFailureCode",
+        "fileReady",
+        "sourceReady",
+        "aiReady",
+        "capabilities",
+        "file",
+        "createdByUserId",
+        "createdAtUtc",
+        "publishedAtUtc",
+        "version"
+      ],
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scope": {
+          "$ref": "#/$defs/EducationalSourceScope"
+        },
+        "ownerUserId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "organizationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "classId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "status": {
+          "$ref": "#/$defs/EducationalSourceStatus"
+        },
+        "visibility": {
+          "$ref": "#/$defs/SourceVisibility"
+        },
+        "currentVersion": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "publishedVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceType": {
+          "$ref": "#/$defs/EducationalSourceType"
+        },
+        "publicationStatus": {
+          "$ref": "#/$defs/SourcePublicationStatus"
+        },
+        "safetyStatus": {
+          "$ref": "#/$defs/SourceSafetyStatus"
+        },
+        "processingStatus": {
+          "$ref": "#/$defs/SourceProcessingStatus"
+        },
+        "processingFailureCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileReady": {
+          "type": "boolean"
+        },
+        "sourceReady": {
+          "type": "boolean"
+        },
+        "aiReady": {
+          "type": "boolean"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/SourceCapabilities"
+        },
+        "file": {
+          "oneOf": [
+            {
+              "enum": [
+                null
+              ]
+            },
+            {
+              "$ref": "#/$defs/SourceFileMetadata"
+            }
+          ]
+        },
+        "createdByUserId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publishedAtUtc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "version": {
+          "type": "string"
+        },
+        "replayed": {
+          "type": "boolean",
+          "default": false
+        },
+        "privateKind": {
+          "enum": [
+            "TeacherPrivate",
+            "StudentPersonal",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiReadiness": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiUnavailableReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SourceFileMetadata": {
+      "required": [
+        "fileAssetId",
+        "originalFileName",
+        "contentType",
+        "sizeBytes",
+        "status"
+      ],
+      "type": "object",
+      "properties": {
+        "fileAssetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "originalFileName": {
+          "type": "string"
+        },
+        "contentType": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "SourceCapabilities": {
+      "required": [
+        "canRead",
+        "canWrite",
+        "canPublish",
+        "canArchive",
+        "canDownload",
+        "canUseForAi"
+      ],
+      "type": "object",
+      "properties": {
+        "canRead": {
+          "type": "boolean"
+        },
+        "canWrite": {
+          "type": "boolean"
+        },
+        "canPublish": {
+          "type": "boolean"
+        },
+        "canArchive": {
+          "type": "boolean"
+        },
+        "canDownload": {
+          "type": "boolean"
+        },
+        "canUseForAi": {
+          "type": "boolean"
+        },
+        "canCreateVersion": {
+          "type": "boolean"
+        },
+        "canChangeVisibility": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SourceProcessingStatus": {
+      "enum": [
+        "NotRequested",
+        "Pending",
+        "Processing",
+        "Ready",
+        "Failed"
+      ],
+      "type": "string"
+    },
+    "SourceSafetyStatus": {
+      "enum": [
+        "PendingValidation",
+        "FileValidated",
+        "ReviewRequired",
+        "Rejected"
+      ],
+      "type": "string"
+    },
+    "SourcePublicationStatus": {
+      "enum": [
+        "Draft",
+        "Published"
+      ],
+      "type": "string"
+    },
+    "EducationalSourceType": {
+      "enum": [
+        "Document",
+        "Image"
+      ],
+      "type": "string"
+    },
+    "SourceVisibility": {
+      "enum": [
+        "Hidden",
+        "Public"
+      ],
+      "type": "string"
+    },
+    "EducationalSourceStatus": {
+      "enum": [
+        "Active",
+        "Inactive",
+        "Archived"
+      ],
+      "type": "string"
+    },
+    "EducationalSourceScope": {
+      "enum": [
+        "Personal",
+        "Class",
+        "Organization",
+        "Library"
+      ],
+      "type": "string"
+    },
+    "CreateEducationalSourceCommand": {
+      "required": [
+        "clientOperationId",
+        "scope",
+        "classId",
+        "title",
+        "description",
+        "fileAssetId",
+        "reason"
+      ],
+      "type": "object",
+      "properties": {
+        "clientOperationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scope": {
+          "$ref": "#/$defs/EducationalSourceScope"
+        },
+        "classId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileAssetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "privateKind": {
+          "enum": [
+            "TeacherPrivate",
+            "StudentPersonal",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

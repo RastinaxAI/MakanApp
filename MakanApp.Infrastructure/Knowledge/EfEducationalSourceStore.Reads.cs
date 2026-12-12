@@ -26,7 +26,14 @@ public sealed partial class EfEducationalSourceStore
         var scope = query.Scope;
         var queryable = db.EducationalSources.AsNoTracking().Where(s => s.Scope == scope);
         var drafts = scope == EducationalSourceScope.Personal;
-        if (scope == EducationalSourceScope.Personal) queryable = queryable.Where(s => s.OwnerUserId == actor.UserId);
+        if (scope == EducationalSourceScope.Personal)
+        {
+            var owner = await PrivateOwnerAsync(actor, ct);
+            queryable = queryable.Where(s => s.OwnerUserId == actor.UserId);
+            queryable = owner is null ? queryable.Where(s => s.PrivateKind == null)
+                : queryable.Where(s => s.PrivateKind == null || s.PrivateKind == owner.Kind && s.PrivateOrganizationId == owner.Organization &&
+                    s.PrivateMembershipId == owner.Membership && s.PrivateLearnerId == owner.Learner);
+        }
         else if (scope == EducationalSourceScope.Library)
         {
             if (libraryManagement && !await LibraryManager(actor.UserId, ct)) throw Error(SourceErrorCodes.NotAllowed);
@@ -74,7 +81,7 @@ public sealed partial class EfEducationalSourceStore
             { CanCreateVersion = writer && source.Status == EducationalSourceStatus.Active,
                 CanChangeVisibility = writer && source.Scope == EducationalSourceScope.Library && source.Status == EducationalSourceStatus.Active },
             source.Scope == EducationalSourceScope.Library && !writer ? null : new SourceFileMetadata(file.Id, file.OriginalFileName, file.ContentType, file.SizeBytes, file.Status.ToString()),
-            source.CreatedByUserId, source.CreatedAtUtc, revision.PublishedAtUtc, Convert.ToBase64String(source.RowVersion));
+            source.CreatedByUserId, source.CreatedAtUtc, revision.PublishedAtUtc, Convert.ToBase64String(source.RowVersion)) { PrivateKind = source.PrivateKind };
     }
     public async Task<FileDownloadResult> DownloadAsync(SourceActor actor, Guid id, int? revision, CancellationToken ct)
     {

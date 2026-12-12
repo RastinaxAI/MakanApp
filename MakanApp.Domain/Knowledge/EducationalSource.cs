@@ -1,6 +1,7 @@
 namespace MakanApp.Domain.Knowledge;
 
 public enum EducationalSourceScope { Personal = 1, Class = 2, Organization = 3, Library = 4 }
+public enum PrivateLearningKind { TeacherPrivate = 1, StudentPersonal = 2 }
 public enum EducationalSourceStatus { Active = 1, Inactive = 2, Archived = 3 }
 public enum SourcePublicationStatus { Draft = 1, Published = 2 }
 public enum SourceVisibility { Hidden = 1, Public = 2 }
@@ -13,6 +14,10 @@ public sealed class EducationalSource
     private EducationalSource() { }
     public Guid Id { get; private set; }
     public EducationalSourceScope Scope { get; private set; }
+    public PrivateLearningKind? PrivateKind { get; private set; }
+    public Guid? PrivateOrganizationId { get; private set; }
+    public Guid? PrivateMembershipId { get; private set; }
+    public Guid? PrivateLearnerId { get; private set; }
     public Guid? OwnerUserId { get; private set; }
     public Guid? OrganizationId { get; private set; }
     public Guid? ClassId { get; private set; }
@@ -40,6 +45,18 @@ public sealed class EducationalSource
             OrganizationId = organizationId, ClassId = classId, CreatedByUserId = actor, ClientOperationId = operation,
             CreationRequestHash = hash, Status = EducationalSourceStatus.Active, Visibility = SourceVisibility.Hidden,
             CurrentVersion = 1, CreatedAtUtc = now, UpdatedAtUtc = now };
+    }
+
+    public void BindPrivateLearningOwner(PrivateLearningKind kind, Guid organization, Guid membership, Guid? learner)
+    {
+        if (Scope != EducationalSourceScope.Personal || PrivateKind.HasValue || PublishedVersion.HasValue || CurrentVersion != 1 ||
+            organization == Guid.Empty || membership == Guid.Empty || !Enum.IsDefined(kind) ||
+            (kind == PrivateLearningKind.StudentPersonal) != learner.HasValue || learner == Guid.Empty)
+            throw new InvalidOperationException("اتصال هویت آموزشی فقط هنگام ایجاد منبع شخصی مجاز است.");
+        PrivateKind = kind;
+        PrivateOrganizationId = organization;
+        PrivateMembershipId = membership;
+        PrivateLearnerId = learner;
     }
 
     public void Touch(DateTime now)

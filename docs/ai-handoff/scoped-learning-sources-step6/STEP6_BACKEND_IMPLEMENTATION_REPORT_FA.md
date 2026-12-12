@@ -1,0 +1,21 @@
+# گزارش توسعه‌دهندهٔ Backend برای STEP 6
+
+**خلاصه.** پیش‌تر انتخاب رسمی دستیار و منابع نسخه‌دار وجود داشت. اکنون یک مورد استفادهٔ محلی، پین‌های نسخه را به زمینهٔ معتبر و مجوز جاری وصل می‌کند. والد می‌تواند نمای منبع کلاس فرزند منتخب را بگیرد؛ برای منابع شخصی آموزشی، منشأ معلم یا دانش‌آموز باید هنگام ساخت صریح ثبت شود.
+
+**معماری و ترتیب مطالعه.**
+
+1. [EducationalSourcesController](../../../MakanApp.Api/Controllers/EducationalSourcesController.cs) قرارداد همان POST و وضعیت‌های پاسخ را توصیف می‌کند. HTTP، SQL و مجوز دامنه در یک متد جمع نشده‌اند.
+2. [EducationalSourceService](../../../MakanApp.Application/Knowledge/EducationalSourceService.cs) دامنهٔ درخواست و نوع خصوصی اختیاری را اعتبارسنجی می‌کند. [ScopedLearningSourceService](../../../MakanApp.Application/Ai/ScopedLearningSources.cs) مرز زمان، تعداد، پین دقیق و بازاعتبارسنجی را در Application تعریف می‌کند.
+3. [EducationalSource](../../../MakanApp.Domain/Knowledge/EducationalSource.cs) اتصال خصوصی منبع را هنگام ایجاد نگه می‌دارد. [FileAsset](../../../MakanApp.Domain/Storage/FileAsset.cs) نقش زمان بارگذاری و حساب واقعی را حفظ می‌کند. نقش بارگذاری فایل شخصی با نقش زمان تعریف منبع فرق دارد.
+4. [EfEducationalSourceStore.PrivateOwners](../../../MakanApp.Infrastructure/Knowledge/EfEducationalSourceStore.PrivateOwners.cs) عضویت، نقش و کلید دانش‌آموز را از دادهٔ معتبر می‌خواند. [EfScopedLearningSourceStore](../../../MakanApp.Infrastructure/Ai/EfScopedLearningSourceStore.cs) در یک تراکنش کوتاه از SQL Server مجوز را resolve می‌کند؛ [بخش Publications](../../../MakanApp.Infrastructure/Ai/EfScopedLearningSourceStore.Publications.cs) زنجیرهٔ فایل را کنترل می‌کند. بازخوانی ذخیرهٔ handshake یا تماس مدل ندارد.
+5. [تنظیم EF منبع](../../../MakanApp.Infrastructure/Persistence/Configurations/Knowledge/EducationalSourceConfiguration.cs)، [تنظیم EF فایل](../../../MakanApp.Infrastructure/Persistence/Configurations/Storage/FileAssetConfiguration.cs) و [Migration](../../../MakanApp.Infrastructure/Persistence/Migrations/20261212144014_RecordScopedLearningSourceOwnership.cs) قیود و FKها را قابل بازتولید می‌کنند.
+6. [ScopedAiTransport](../../../MakanApp.Infrastructure/Ai/ScopedAiTransport.cs) پیاده‌سازی opt-in مقصد HTTPS ثابت و گواهی کلاینت است. `DependencyInjection` آن را مستقل از AiService/AiKnowledge ثبت می‌کند. تنظیمات خصوصی تغییر نکرده‌اند.
+7. [Unit](../../../tests/MakanApp.UnitTests/Ai/ScopedLearningSourceServiceTests.cs)، [تست انتقال](../../../tests/MakanApp.UnitTests/Ai/ScopedAiTransportTests.cs)، [تست لغو](../../../tests/MakanApp.IntegrationTests/ScopedLearningSourcesTests.cs)، [والد/مالک](../../../tests/MakanApp.IntegrationTests/ScopedLearningSourceOwnerTests.cs) و [زنجیره/Legacy](../../../tests/MakanApp.IntegrationTests/ScopedLearningSourceVersionTests.cs) مرزهای متفاوت را آزمایش می‌کنند.
+
+**جریان واقعی.** POST ایجاد منبع → Controller → EducationalSourceService → EfEducationalSourceStore → بررسی عضویت جاری در transaction → EducationalSource و نسخه → SQL Server → EducationalSourceResult. مسیر جداگانهٔ manifest داخلی از ScopedLearningSourceService → IScopedLearningSourceStore → AssistantContextResolver و EF → SQL → ScopedSourceRead → ScopedSourceSnapshot می‌گذرد. این جریان هنوز به Provider وصل نیست.
+
+**تصمیم‌ها.** افزودن privateKind اختیاری در همان POST، تکرار زیرسیستم منابع را حذف کرد. هش idempotency سابق برای درخواست فاقد این فیلد حفظ شد. ثبت نقش تاریخی و کلید مالک، هزینهٔ یک migration افزایشی دارد و مشکل حدس‌زدن سمت مالک از زمینهٔ امروز را برطرف می‌کند. Snapshot کوچک و سریال‌پذیر برای حداکثر ۳۲ منبع/۲۵۶ نسخه، نتیجهٔ ناقص را رد می‌کند؛ هزینهٔ آن بازخوانی و احتمال lock کوتاه است. قابلیت‌های OCR، نمای کامل index و احراز عملیاتی همتا به اجرای دو تیم وابسته‌اند.
+
+**نکات آموزشی.** rowversion یک منبع، پایان GuardianRelation یا Enrollment را نشان نمی‌دهد. null در ستون تاریخی بیانگر نبود مدرک است. حد زمانی پنج‌دقیقه‌ای مجوز لغوشده را تمدید نمی‌کند. digest فایل باینری و digest متن پردازش‌شده در دو مرحلهٔ متفاوت تولید می‌شوند. خاموشی پیش‌فرض یک transport قابلیت احراز واقعی طرف مقابل را اثبات نمی‌کند.
+
+[قرارداد API و خطاها](SCOPED_LEARNING_SOURCES_FINAL_CONTRACT_FA.md) · [دیتابیس و مالکیت](MANAGER_SOURCE_OWNERSHIP_POLICY_FA.md) · [نتیجهٔ اعتبارسنجی](FINAL_REGRESSION_REPORT_FA.md) · [نتیجه و مرحلهٔ بعد](FINAL_EXECUTIVE_REPORT_FA.md)

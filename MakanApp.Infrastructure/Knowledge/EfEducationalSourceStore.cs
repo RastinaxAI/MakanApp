@@ -29,7 +29,8 @@ public sealed partial class EfEducationalSourceStore(MakanDbContext db, EfCommer
     private Task<bool> LibraryManager(Guid user, CancellationToken ct) => platform.HasPermissionAsync(user, PlatformPermissionKeys.LibrarySourcesManage, ct);
     private async Task<bool> Writer(SourceActor actor, EducationalSource source, CancellationToken ct) => source.Scope switch
     {
-        EducationalSourceScope.Personal => source.OwnerUserId == actor.UserId,
+        EducationalSourceScope.Personal => source.OwnerUserId == actor.UserId && (!source.PrivateKind.HasValue ||
+            await PrivateOwnerAsync(actor, ct) is { } binding && binding.Matches(source)),
         EducationalSourceScope.Library => await LibraryManager(actor.UserId, ct),
         EducationalSourceScope.Organization => actor.Organization is { } organizationContext && organizationContext.OrganizationId == source.OrganizationId && await school.CanManageOrganizationAsync(organizationContext, ct),
         EducationalSourceScope.Class => actor.Organization is { } classContext && classContext.OrganizationId == source.OrganizationId && await school.CanManageClassAsync(classContext, source.ClassId!.Value, ct),
@@ -49,12 +50,18 @@ public sealed partial class EfEducationalSourceStore(MakanDbContext db, EfCommer
         Reason(command.Reason);
         if (command.Scope == EducationalSourceScope.Class != command.ClassId.HasValue || command.ClassId == Guid.Empty) throw Error(SourceErrorCodes.Invalid);
         var org = command.Scope is EducationalSourceScope.Class or EducationalSourceScope.Organization ? actor.Organization?.OrganizationId : null;
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var binding = command.PrivateKind.HasValue ? await PrivateOwnerAsync(actor, ct) : null;
+        if (command.PrivateKind.HasValue && (binding is null || binding.Kind != command.PrivateKind)) throw Error(SourceErrorCodes.NotAllowed);
         EducationalSource source;
         var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { command.Scope, OrganizationId = org, command.ClassId,
             Title = command.Title?.Trim(), Description = command.Description?.Trim(), command.FileAssetId, Reason = command.Reason.Trim() })));
+        // هش درخواست‌های قدیمی دقیقاً با الگوریتم قبلی محاسبه می‌شود.
+        if (binding is not null)
+            hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Request = hash, Owner = binding })));
         try { source = EducationalSource.Create(command.Scope, actor.UserId, org, command.ClassId, command.ClientOperationId, hash, Now); }
         catch (ArgumentException) { throw Error(SourceErrorCodes.Invalid); }
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (binding is not null) source.BindPrivateLearningOwner(binding.Kind, binding.Organization, binding.Membership, binding.Learner);
         await LockOwner(actor.UserId, source, ct);
         if (!await Writer(actor, source, ct)) throw Error(SourceErrorCodes.NotFound);
         var old = await db.EducationalSources.SingleOrDefaultAsync(s => s.CreatedByUserId == actor.UserId && s.ClientOperationId == command.ClientOperationId, ct);

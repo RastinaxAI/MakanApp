@@ -12,6 +12,7 @@ public sealed class FileAssetConfiguration : IEntityTypeConfiguration<FileAsset>
         builder.ToTable("FileAssets", "storage", table =>
         {
             table.HasCheckConstraint("CK_FileAssets_Status", "[Status] IN (1, 2, 3, 4)");
+            table.HasCheckConstraint("CK_FileAssets_UploadedByRole", "[UploadedByRole] IS NULL OR ([OrganizationId] IS NOT NULL AND [UploadedByRole] IN (1,2,3,4))");
             table.HasCheckConstraint("CK_FileAssets_SizeBytes", "[SizeBytes] >= 0");
             table.HasCheckConstraint(
                 "CK_FileAssets_ReadyState",

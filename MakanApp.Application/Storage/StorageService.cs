@@ -54,7 +54,8 @@ public sealed class StorageService(
             FileUploadPolicy.CreateStorageKey(id, nowUtc),
             validated.ContentType,
             nowUtc,
-            nowUtc.Add(options.UnattachedLifetime));
+            nowUtc.Add(options.UnattachedLifetime),
+            context.OrganizationId.HasValue ? context.ActiveRole : null);
         if (academic is not null) fileAsset.BindPersonalClass(academic.ClassId!.Value, academic.PersonalMembershipId!.Value);
 
         store.Add(fileAsset);

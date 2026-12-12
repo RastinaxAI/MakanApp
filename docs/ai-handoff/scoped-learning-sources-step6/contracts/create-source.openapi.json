@@ -1,0 +1,863 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "MakanApp.Api | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost/"
+    }
+  ],
+  "paths": {
+    "/api/v1/sources": {
+      "post": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "operationId": "post_api_v1_sources",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEducationalSourceCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEducationalSourceCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEducationalSourceCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MakanProblemDetails": {
+        "required": [
+          "status",
+          "code",
+          "traceId",
+          "correlationId"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "maximum": 599,
+            "minimum": 400,
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "description": "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید."
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EducationalSourceResult": {
+        "required": [
+          "sourceId",
+          "scope",
+          "ownerUserId",
+          "organizationId",
+          "classId",
+          "status",
+          "visibility",
+          "currentVersion",
+          "publishedVersion",
+          "revision",
+          "title",
+          "description",
+          "sourceType",
+          "publicationStatus",
+          "safetyStatus",
+          "processingStatus",
+          "processingFailureCode",
+          "fileReady",
+          "sourceReady",
+          "aiReady",
+          "capabilities",
+          "file",
+          "createdByUserId",
+          "createdAtUtc",
+          "publishedAtUtc",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EducationalSourceScope"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/EducationalSourceStatus"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/SourceVisibility"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceType": {
+            "$ref": "#/components/schemas/EducationalSourceType"
+          },
+          "publicationStatus": {
+            "$ref": "#/components/schemas/SourcePublicationStatus"
+          },
+          "safetyStatus": {
+            "$ref": "#/components/schemas/SourceSafetyStatus"
+          },
+          "processingStatus": {
+            "$ref": "#/components/schemas/SourceProcessingStatus"
+          },
+          "processingFailureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileReady": {
+            "type": "boolean"
+          },
+          "sourceReady": {
+            "type": "boolean"
+          },
+          "aiReady": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/SourceCapabilities"
+          },
+          "file": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SourceFileMetadata"
+              }
+            ]
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean",
+            "default": false
+          },
+          "privateKind": {
+            "enum": [
+              "TeacherPrivate",
+              "StudentPersonal",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "aiReadiness": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiUnavailableReason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SourceFileMetadata": {
+        "required": [
+          "fileAssetId",
+          "originalFileName",
+          "contentType",
+          "sizeBytes",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalFileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SourceCapabilities": {
+        "required": [
+          "canRead",
+          "canWrite",
+          "canPublish",
+          "canArchive",
+          "canDownload",
+          "canUseForAi"
+        ],
+        "type": "object",
+        "properties": {
+          "canRead": {
+            "type": "boolean"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "canPublish": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "canDownload": {
+            "type": "boolean"
+          },
+          "canUseForAi": {
+            "type": "boolean"
+          },
+          "canCreateVersion": {
+            "type": "boolean"
+          },
+          "canChangeVisibility": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceProcessingStatus": {
+        "enum": [
+          "NotRequested",
+          "Pending",
+          "Processing",
+          "Ready",
+          "Failed"
+        ],
+        "type": "string"
+      },
+      "SourceSafetyStatus": {
+        "enum": [
+          "PendingValidation",
+          "FileValidated",
+          "ReviewRequired",
+          "Rejected"
+        ],
+        "type": "string"
+      },
+      "SourcePublicationStatus": {
+        "enum": [
+          "Draft",
+          "Published"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceType": {
+        "enum": [
+          "Document",
+          "Image"
+        ],
+        "type": "string"
+      },
+      "SourceVisibility": {
+        "enum": [
+          "Hidden",
+          "Public"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceStatus": {
+        "enum": [
+          "Active",
+          "Inactive",
+          "Archived"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceScope": {
+        "enum": [
+          "Personal",
+          "Class",
+          "Organization",
+          "Library"
+        ],
+        "type": "string"
+      },
+      "CreateEducationalSourceCommand": {
+        "required": [
+          "clientOperationId",
+          "scope",
+          "classId",
+          "title",
+          "description",
+          "fileAssetId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "clientOperationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EducationalSourceScope"
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "privateKind": {
+            "enum": [
+              "TeacherPrivate",
+              "StudentPersonal",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "accessToken همان credential تصادفی و opaque نشست است؛ JWT نیست و نباید decode شود. Refresh با refreshToken بدنه انجام می‌شود. مجوز Platform، عضویت و capability مستقل از Bearer بررسی می‌شوند.",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "AcademicPeriods"
+    },
+    {
+      "name": "AccountDeletion"
+    },
+    {
+      "name": "PlatformDeletionRequests"
+    },
+    {
+      "name": "AddressBook"
+    },
+    {
+      "name": "AdminAuditLogs"
+    },
+    {
+      "name": "Ai"
+    },
+    {
+      "name": "Assignments"
+    },
+    {
+      "name": "AssistantContext"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Classes"
+    },
+    {
+      "name": "ClassLessons"
+    },
+    {
+      "name": "Commerce"
+    },
+    {
+      "name": "CommercialSubscriptions"
+    },
+    {
+      "name": "CommunicationAge"
+    },
+    {
+      "name": "Contacts"
+    },
+    {
+      "name": "ConversationAdvancedManagement"
+    },
+    {
+      "name": "ConversationChecklists"
+    },
+    {
+      "name": "ConversationInvitations"
+    },
+    {
+      "name": "ConversationInviteLinks"
+    },
+    {
+      "name": "ConversationModeration"
+    },
+    {
+      "name": "ConversationPhotos"
+    },
+    {
+      "name": "ConversationPolls"
+    },
+    {
+      "name": "Conversations"
+    },
+    {
+      "name": "Conversation Management"
+    },
+    {
+      "name": "ConversationTopics"
+    },
+    {
+      "name": "Courses"
+    },
+    {
+      "name": "Dashboards"
+    },
+    {
+      "name": "EducationalSources"
+    },
+    {
+      "name": "Evaluations"
+    },
+    {
+      "name": "ExamGradings"
+    },
+    {
+      "name": "Exams"
+    },
+    {
+      "name": "Files"
+    },
+    {
+      "name": "Guardian"
+    },
+    {
+      "name": "Invitations"
+    },
+    {
+      "name": "KnowledgeIntegration"
+    },
+    {
+      "name": "MessageReports"
+    },
+    {
+      "name": "Messages"
+    },
+    {
+      "name": "MessagingFolders"
+    },
+    {
+      "name": "MessagingPrivacy"
+    },
+    {
+      "name": "MessagingSafety"
+    },
+    {
+      "name": "NotificationDevices"
+    },
+    {
+      "name": "NotificationPreferences"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "OfficialClassConversations"
+    },
+    {
+      "name": "OfficialSpaces"
+    },
+    {
+      "name": "OrganizationMembers"
+    },
+    {
+      "name": "OrganizationMembershipManagement"
+    },
+    {
+      "name": "OrganizationPeople"
+    },
+    {
+      "name": "PaymentRecovery"
+    },
+    {
+      "name": "People"
+    },
+    {
+      "name": "PeoplePresence"
+    },
+    {
+      "name": "PersonalClassAcademicPermissions"
+    },
+    {
+      "name": "PersonalClassAcademics"
+    },
+    {
+      "name": "PersonalClasses"
+    },
+    {
+      "name": "PersonalClassHistory"
+    },
+    {
+      "name": "PersonalClassLifecycle"
+    },
+    {
+      "name": "PersonalClassRequests"
+    },
+    {
+      "name": "PhoneChange"
+    },
+    {
+      "name": "PlatformCommerce"
+    },
+    {
+      "name": "PlatformCommercialContracts"
+    },
+    {
+      "name": "PlatformEducation"
+    },
+    {
+      "name": "PlatformFinance"
+    },
+    {
+      "name": "PlatformIam"
+    },
+    {
+      "name": "PlatformLibrarySources"
+    },
+    {
+      "name": "PlatformMessagingMetadata"
+    },
+    {
+      "name": "PlatformModeration"
+    },
+    {
+      "name": "PlatformOrganizations"
+    },
+    {
+      "name": "PlatformPersonalClassAcademicPermissions"
+    },
+    {
+      "name": "PlatformPersonalClassHistory"
+    },
+    {
+      "name": "PlatformPersonalClassMemberships"
+    },
+    {
+      "name": "PlatformPersonalClassRequests"
+    },
+    {
+      "name": "PlatformProvisioning"
+    },
+    {
+      "name": "PlatformSystemOperations"
+    },
+    {
+      "name": "PlatformUsers"
+    },
+    {
+      "name": "Profile"
+    },
+    {
+      "name": "Realtime"
+    },
+    {
+      "name": "Reports"
+    },
+    {
+      "name": "SavedMessageLabels"
+    },
+    {
+      "name": "Schedule"
+    },
+    {
+      "name": "ScheduledMessages"
+    },
+    {
+      "name": "SchoolAcademicDiscovery"
+    },
+    {
+      "name": "SchoolApplications"
+    },
+    {
+      "name": "PlatformSchoolApplications"
+    },
+    {
+      "name": "SchoolGuardianInvitations"
+    },
+    {
+      "name": "SchoolGuardianRelations"
+    },
+    {
+      "name": "SchoolSentInvitations"
+    },
+    {
+      "name": "Sessions"
+    },
+    {
+      "name": "Submissions"
+    },
+    {
+      "name": "SupportTickets"
+    },
+    {
+      "name": "PlatformSupportTickets"
+    },
+    {
+      "name": "Workspaces"
+    },
+    {
+      "name": "ZibalCallback"
+    }
+  ]
+}

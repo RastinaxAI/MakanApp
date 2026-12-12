@@ -1,3 +1,5 @@
+using MakanApp.Domain.Organization;
+
 namespace MakanApp.Domain.Storage;
 
 public sealed class FileAsset
@@ -14,8 +16,12 @@ public sealed class FileAsset
         string storageKey,
         string contentType,
         DateTime createdAtUtc,
-        DateTime unattachedExpiresAtUtc)
+        DateTime unattachedExpiresAtUtc,
+        OrganizationRole? uploadedByRole)
     {
+        if (uploadedByRole.HasValue && (!organizationId.HasValue || !Enum.IsDefined(uploadedByRole.Value)))
+            throw new ArgumentException("نقش بارگذار به زمینهٔ سازمانی معتبر نیاز دارد.", nameof(uploadedByRole));
+        UploadedByRole = uploadedByRole;
         if (id == Guid.Empty || uploadedByUserId == Guid.Empty)
         {
             throw new ArgumentException("شناسه فایل و بارگذار الزامی است.");
@@ -47,6 +53,7 @@ public sealed class FileAsset
     public Guid? OrganizationId { get; private set; }
     public Guid? PersonalClassId { get; private set; }
     public Guid? PersonalClassMembershipId { get; private set; }
+    public OrganizationRole? UploadedByRole { get; private set; }
     public Guid UploadedByUserId { get; private set; }
     public string OriginalFileName { get; private set; } = string.Empty;
     public string StorageKey { get; private set; } = string.Empty;
@@ -70,7 +77,8 @@ public sealed class FileAsset
         string storageKey,
         string contentType,
         DateTime createdAtUtc,
-        DateTime unattachedExpiresAtUtc) =>
+        DateTime unattachedExpiresAtUtc,
+        OrganizationRole? uploadedByRole = null) =>
         new(
             id,
             organizationId,
@@ -79,7 +87,8 @@ public sealed class FileAsset
             storageKey,
             contentType,
             createdAtUtc,
-            unattachedExpiresAtUtc);
+            unattachedExpiresAtUtc,
+            uploadedByRole);
 
     public void BindPersonalClass(Guid classId, Guid membershipId)
     {

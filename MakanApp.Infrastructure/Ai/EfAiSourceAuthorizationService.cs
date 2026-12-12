@@ -18,6 +18,7 @@ public sealed class EfAiSourceAuthorizationService(IEducationalSourceStore sourc
             try
             {
                 source = await sources.GetAsync(context.Actor, id, null, ct);
+                if (source.PrivateKind.HasValue) throw AiSourceSelection.Error(AiSourceErrorCodes.NotAllowed);
                 AiSourcePolicy.EnsureContext(source.Scope, source.OwnerUserId, source.OrganizationId, source.ClassId, context);
                 var number = pinned is null ? source.PublishedVersion : pinned.SingleOrDefault(p => p.SourceId == id)?.Number;
                 if (number is null) throw AiSourceSelection.Error(AiSourceErrorCodes.NotReady);

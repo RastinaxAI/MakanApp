@@ -1,0 +1,78 @@
+{
+  "method": "POST",
+  "path": "/api/v1/sources",
+  "positive": {
+    "request": {
+      "clientOperationId": "03677c4e-5850-41fc-9eb9-d24ea9c78ed0",
+      "scope": "Personal",
+      "classId": null,
+      "title": "منبع ساختگی پذیرش",
+      "description": null,
+      "fileAssetId": "1fdb57f2-ef94-4079-b214-f4b5a8a53f7a",
+      "reason": "آزمون ایزوله",
+      "privateKind": "TeacherPrivate"
+    },
+    "status": 201,
+    "response": {
+      "sourceId": "5e8f13bf-d2d4-4854-bc09-6348481cc5a2",
+      "scope": "Personal",
+      "ownerUserId": "df56c8da-45b4-4691-8164-4432799cec26",
+      "organizationId": null,
+      "classId": null,
+      "status": "Active",
+      "visibility": "Hidden",
+      "currentVersion": 1,
+      "publishedVersion": null,
+      "revision": 1,
+      "title": "منبع ساختگی پذیرش",
+      "description": null,
+      "sourceType": "Document",
+      "publicationStatus": "Draft",
+      "safetyStatus": "FileValidated",
+      "processingStatus": "NotRequested",
+      "processingFailureCode": null,
+      "fileReady": true,
+      "sourceReady": true,
+      "aiReady": false,
+      "capabilities": {
+        "canRead": true,
+        "canWrite": true,
+        "canPublish": true,
+        "canArchive": true,
+        "canDownload": true,
+        "canUseForAi": false,
+        "canCreateVersion": true,
+        "canChangeVisibility": false
+      },
+      "file": {
+        "fileAssetId": "1fdb57f2-ef94-4079-b214-f4b5a8a53f7a",
+        "originalFileName": "synthetic.pdf",
+        "contentType": "application/pdf",
+        "sizeBytes": 32,
+        "status": "Ready"
+      },
+      "createdByUserId": "df56c8da-45b4-4691-8164-4432799cec26",
+      "createdAtUtc": "2026-12-12T14:50:56.3390273",
+      "publishedAtUtc": null,
+      "version": "AAAAAAAACA0=",
+      "replayed": false,
+      "privateKind": "TeacherPrivate",
+      "aiReadiness": "Unavailable",
+      "aiUnavailableReason": "SourceNotReady"
+    }
+  },
+  "denied": {
+    "request": {
+      "clientOperationId": "03677c4e-5850-41fc-9eb9-d24ea9c78ed0",
+      "scope": "Personal",
+      "classId": null,
+      "title": "منبع ساختگی پذیرش",
+      "description": null,
+      "fileAssetId": "1fdb57f2-ef94-4079-b214-f4b5a8a53f7a",
+      "reason": "آزمون ایزوله",
+      "privateKind": "StudentPersonal"
+    },
+    "status": 403,
+    "code": "SOURCE_NOT_ALLOWED"
+  }
+}
