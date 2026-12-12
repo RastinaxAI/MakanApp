@@ -99,6 +99,7 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
     public DbSet<CommunicationAgeVerification> CommunicationAgeVerifications => Set<CommunicationAgeVerification>();
     public DbSet<Person> Persons => Set<Person>();
     public DbSet<UserCredential> UserCredentials => Set<UserCredential>();
+    public DbSet<OtpDispatchReservation> OtpDispatchReservations => Set<OtpDispatchReservation>();
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

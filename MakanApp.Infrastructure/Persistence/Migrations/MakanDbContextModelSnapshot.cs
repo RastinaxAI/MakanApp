@@ -17,7 +17,7 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -4016,6 +4016,33 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_OtpChallenges_Phone_CreatedAtUtc");
 
                     b.ToTable("OtpChallenges", "identity");
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Identity.OtpDispatchReservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RecipientKey")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<DateTime>("ReservedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("RecipientKey", "ReservedAtUtc");
+
+                    b.ToTable("OtpDispatchReservations", "identity", t =>
+                        {
+                            t.HasCheckConstraint("CK_OtpDispatchReservations_Window", "[ExpiresAtUtc] > [ReservedAtUtc]");
+                        });
                 });
 
             modelBuilder.Entity("MakanApp.Domain.Identity.Person", b =>

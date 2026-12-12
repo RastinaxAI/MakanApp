@@ -64,6 +64,7 @@ public interface IOtpDeliveryProvider
 public interface IIdentitySecurity
 {
     byte[] GenerateSalt();
+    string OtpRecipientKey(string normalizedPhoneNumber);
     byte[] HashOtp(string code, byte[] salt);
     string GenerateSessionToken();
     byte[] HashSessionToken(string rawToken);
@@ -90,18 +91,13 @@ public interface IIdentityStore
     Task<IIdentityTransaction> BeginSerializableTransactionAsync(
         CancellationToken cancellationToken);
 
-    Task<OtpChallenge?> GetLatestOtpChallengeAsync(
-        string normalizedPhoneNumber,
-        CancellationToken cancellationToken);
+    Task ReserveOtpDispatchAsync(OtpDispatchReservation reservation, string phoneNumber, OtpOptions options, CancellationToken ct);
+    Task CompleteOtpDispatchAsync(OtpDispatchReservation reservation, OtpChallenge challenge, CancellationToken ct);
+    Task ReleaseRejectedOtpDispatchAsync(OtpDispatchReservation reservation, CancellationToken ct);
 
     Task<OtpChallenge?> GetOtpChallengeAsync(
         Guid challengeId,
         string normalizedPhoneNumber,
-        CancellationToken cancellationToken);
-
-    Task<int> CountOtpChallengesAsync(
-        string normalizedPhoneNumber,
-        DateTime createdAfterUtc,
         CancellationToken cancellationToken);
 
     Task<UserCredential?> GetMobileCredentialAsync(
@@ -147,7 +143,6 @@ public interface IIdentityStore
         Guid exceptUserId,
         CancellationToken cancellationToken);
 
-    void Add(OtpChallenge challenge);
     void Add(User user);
     void Add(Person person);
     void Add(UserCredential credential);

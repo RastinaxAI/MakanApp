@@ -26,33 +26,21 @@ public sealed partial class IdentityService(
         }
         await ValidateDevelopmentTestUserAsync(phoneNumber, cancellationToken);
         var requestedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-        var latestChallenge = await store.GetLatestOtpChallengeAsync(
-            phoneNumber,
-            cancellationToken);
-
-        if (latestChallenge is not null &&
-            latestChallenge.CreatedAtUtc + otpOptions.ResendDelay > requestedAtUtc)
+        var reservation = OtpDispatchReservation.Create(security.OtpRecipientKey(phoneNumber), requestedAtUtc, otpOptions.RateLimitWindow);
+        await store.ReserveOtpDispatchAsync(reservation, phoneNumber, otpOptions, cancellationToken);
+        OtpDeliveryResult delivery;
+        try
         {
-            throw new IdentityException(
-                IdentityErrorCodes.OtpRateLimited,
-                "برای درخواست مجدد کد کمی صبر کنید.");
+            delivery = await otpDeliveryProvider.RequestOtpAsync(phoneNumber, cancellationToken);
         }
-
-        var recentCount = await store.CountOtpChallengesAsync(
-            phoneNumber,
-            requestedAtUtc - otpOptions.RateLimitWindow,
-            cancellationToken);
-
-        if (recentCount >= otpOptions.MaxRequestsPerWindow)
+        catch (IdentityException error) when (error.Code is IdentityErrorCodes.SmsProviderRejected
+            or IdentityErrorCodes.SmsRateLimited or IdentityErrorCodes.SmsProviderAuthenticationFailed
+            or IdentityErrorCodes.SmsProviderConfigurationError or IdentityErrorCodes.SmsRecipientInvalid or IdentityErrorCodes.SmsRecipientBlocked)
         {
-            throw new IdentityException(
-                IdentityErrorCodes.OtpRateLimited,
-                "تعداد درخواست‌های کد بیش از حد مجاز است.");
+            // رد قطعی درگاه ارسال محسوب نمی‌شود. نتیجهٔ نامعلوم تا پایان پنجره مصرف می‌شود.
+            await store.ReleaseRejectedOtpDispatchAsync(reservation, cancellationToken);
+            throw;
         }
-
-        var delivery = await otpDeliveryProvider.RequestOtpAsync(
-            phoneNumber,
-            cancellationToken);
         var code = NormalizeOtpCode(delivery.VerificationCode);
         if (code is null)
         {
@@ -62,7 +50,6 @@ public sealed partial class IdentityService(
         }
 
         var deliveredAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-        latestChallenge?.Supersede(deliveredAtUtc);
         var salt = security.GenerateSalt();
         var expiresAtUtc = deliveredAtUtc + otpOptions.Lifetime;
         var challenge = OtpChallenge.Create(
@@ -73,8 +60,7 @@ public sealed partial class IdentityService(
             expiresAtUtc,
             otpOptions.MaxFailedAttempts);
 
-        store.Add(challenge);
-        await store.SaveChangesAsync(cancellationToken);
+        await store.CompleteOtpDispatchAsync(reservation, challenge, cancellationToken);
 
         return new RequestOtpResult(
             challenge.Id,

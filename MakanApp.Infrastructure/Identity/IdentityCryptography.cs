@@ -8,6 +8,9 @@ public sealed class IdentityCryptography(byte[] key) : IIdentitySecurity
 {
     public byte[] GenerateSalt() => RandomNumberGenerator.GetBytes(16);
 
+    public string OtpRecipientKey(string normalizedPhoneNumber) =>
+        Convert.ToHexString(ComputeHash("otp-dispatch", normalizedPhoneNumber, []));
+
     public byte[] HashOtp(string code, byte[] salt) =>
         ComputeHash("otp", code, salt);
 

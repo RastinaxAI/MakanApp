@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MakanApp.Infrastructure.Identity;
 
-public sealed class EfIdentityStore(MakanDbContext dbContext) : IIdentityStore
+public sealed partial class EfIdentityStore(MakanDbContext dbContext) : IIdentityStore
 {
     public async Task<IIdentityTransaction> BeginSerializableTransactionAsync(
         CancellationToken cancellationToken)
@@ -20,14 +20,6 @@ public sealed class EfIdentityStore(MakanDbContext dbContext) : IIdentityStore
         return new EfIdentityTransaction(transaction);
     }
 
-    public Task<OtpChallenge?> GetLatestOtpChallengeAsync(
-        string normalizedPhoneNumber,
-        CancellationToken cancellationToken) =>
-        dbContext.OtpChallenges
-            .Where(challenge => challenge.NormalizedPhoneNumber == normalizedPhoneNumber)
-            .OrderByDescending(challenge => challenge.CreatedAtUtc)
-            .FirstOrDefaultAsync(cancellationToken);
-
     public Task<OtpChallenge?> GetOtpChallengeAsync(
         Guid challengeId,
         string normalizedPhoneNumber,
@@ -35,15 +27,6 @@ public sealed class EfIdentityStore(MakanDbContext dbContext) : IIdentityStore
         dbContext.OtpChallenges.SingleOrDefaultAsync(
             challenge => challenge.Id == challengeId &&
                          challenge.NormalizedPhoneNumber == normalizedPhoneNumber,
-            cancellationToken);
-
-    public Task<int> CountOtpChallengesAsync(
-        string normalizedPhoneNumber,
-        DateTime createdAfterUtc,
-        CancellationToken cancellationToken) =>
-        dbContext.OtpChallenges.CountAsync(
-            challenge => challenge.NormalizedPhoneNumber == normalizedPhoneNumber &&
-                         challenge.CreatedAtUtc >= createdAfterUtc,
             cancellationToken);
 
     public Task<UserCredential?> GetMobileCredentialAsync(
@@ -137,7 +120,6 @@ public sealed class EfIdentityStore(MakanDbContext dbContext) : IIdentityStore
                     user.NormalizedUsername == normalizedUsername,
             cancellationToken);
 
-    public void Add(OtpChallenge challenge) => dbContext.OtpChallenges.Add(challenge);
     public void Add(User user) => dbContext.Users.Add(user);
     public void Add(Person person) => dbContext.Persons.Add(person);
     public void Add(UserCredential credential) => dbContext.UserCredentials.Add(credential);
