@@ -1,0 +1,140 @@
+{
+  "contractRevision": "scoped-learning-sources-review/1",
+  "purpose": "ورودی آفلاین برای constructorهای داخلی مستند تیم AI؛ هیچ credential یا seal ندارد. شناسهٔ انتشار صرفاً برچسب آزمایش و شناسهٔ معلم کاندیدِ نگاشت است.",
+  "syntheticUtc": "2026-12-11T08:00:00Z",
+  "syntheticAuthorizationRevision": "fixture-acl-1",
+  "expiresAtUtc": "2026-12-11T08:04:00Z",
+  "byteEncoding": "UTF-8 without BOM or trailing newline",
+  "fileLedger": [
+    {
+      "fileAssetId": "00000000-0000-0000-0000-000000000007",
+      "sourceId": "00000000-0000-0000-0000-000000000001",
+      "number": 1,
+      "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+      "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+    },
+    {
+      "fileAssetId": "00000000-0000-0000-0000-000000000008",
+      "sourceId": "00000000-0000-0000-0000-000000000001",
+      "number": 2,
+      "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+      "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+    }
+  ],
+  "claims": {
+    "actor_user_id": "00000000-0000-0000-0000-000000000004",
+    "actor_role": "Teacher",
+    "actor_teacher_id": "00000000-0000-0000-0000-000000000005",
+    "organization_id": "00000000-0000-0000-0000-000000000002",
+    "school_id": "00000000-0000-0000-0000-000000000002",
+    "selected_class_id": "00000000-0000-0000-0000-000000000003",
+    "allowed_class_ids": [
+      "00000000-0000-0000-0000-000000000003"
+    ],
+    "allowed_publication_ids": [
+      "fixture-publication-a"
+    ],
+    "allowed_source_types": [
+      "CLASS_SHARED"
+    ],
+    "data_as_of_utc": "2026-12-11T08:00:00Z",
+    "class_grants": [
+      {
+        "class_id": "00000000-0000-0000-0000-000000000003",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "school_id": "00000000-0000-0000-0000-000000000002",
+        "relationship": "TeacherAssignment",
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "snapshot": {
+    "revision": 2,
+    "assets": [
+      {
+        "source_asset_id": "00000000-0000-0000-0000-000000000001",
+        "owner_user_id": "00000000-0000-0000-0000-000000000004",
+        "owner_role": "Teacher",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "original_file_name": "fixture-v1.txt",
+        "mime_type": "text/plain",
+        "file_size": 78,
+        "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+        "created_at_utc": "2026-12-09T08:00:00Z",
+        "status": "ACTIVE"
+      }
+    ],
+    "versions": [
+      {
+        "source_version_id": "source-1-version-1",
+        "source_asset_id": "00000000-0000-0000-0000-000000000001",
+        "version_number": 1,
+        "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+        "created_at_utc": "2026-12-09T08:00:00Z",
+        "extraction_status": "EXTRACTED",
+        "indexing_status": "ACTIVE",
+        "supersedes_version_id": null
+      },
+      {
+        "source_version_id": "source-1-version-2",
+        "source_asset_id": "00000000-0000-0000-0000-000000000001",
+        "version_number": 2,
+        "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+        "created_at_utc": "2026-12-10T08:00:00Z",
+        "extraction_status": "EXTRACTED",
+        "indexing_status": "ACTIVE",
+        "supersedes_version_id": "source-1-version-1"
+      }
+    ],
+    "publications": [
+      {
+        "publication_id": "fixture-publication-a",
+        "source_asset_id": "00000000-0000-0000-0000-000000000001",
+        "source_version_id": "source-1-version-2",
+        "title": "آزمایش دما",
+        "visibility": "CLASS_SHARED",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "school_id": "00000000-0000-0000-0000-000000000002",
+        "class_id": "00000000-0000-0000-0000-000000000003",
+        "publication_status": "ACTIVE",
+        "ingestion_status": "ACTIVE",
+        "published_at_utc": "2026-12-10T08:00:00Z",
+        "data_as_of_utc": "2026-12-11T08:00:00Z"
+      }
+    ],
+    "chunks": [
+      {
+        "chunk_id": "chunk-a-01",
+        "publication_id": "fixture-publication-a",
+        "source_asset_id": "00000000-0000-0000-0000-000000000001",
+        "source_version_id": "source-1-version-2",
+        "version_number": 2,
+        "visibility": "CLASS_SHARED",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "school_id": "00000000-0000-0000-0000-000000000002",
+        "class_id": "00000000-0000-0000-0000-000000000003",
+        "section_title": "روش",
+        "page_start": 1,
+        "page_end": 1,
+        "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+        "citation": {
+          "title": "آزمایش دما",
+          "source_type": "CLASS_SHARED",
+          "source_asset_id": "00000000-0000-0000-0000-000000000001",
+          "publication_id": "fixture-publication-a",
+          "source_version_id": "source-1-version-2",
+          "version_number": 2,
+          "section_title": "روش",
+          "page_start": 1,
+          "page_end": 1,
+          "uploaded_by_role": "Teacher",
+          "data_as_of_utc": "2026-12-11T08:00:00Z"
+        },
+        "index_status": "ACTIVE",
+        "requires_visual_context": false,
+        "flags": [],
+        "text_extraction_method": "TEXT"
+      }
+    ]
+  }
+}

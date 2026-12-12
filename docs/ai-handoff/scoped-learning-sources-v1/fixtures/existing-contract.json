@@ -1,0 +1,102 @@
+{
+  "revision": "scoped-learning-sources-review/1",
+  "purpose": "نمونه‌های مستقل شبکهٔ فعلی؛ هر عملیات در اجرای واقعی شناسهٔ مخصوص خود دارد.",
+  "dtoExamples": {
+    "SelectAssistantContextCommand": {
+      "kind": "OrganizationClass",
+      "clientOperationId": "00000000-0000-0000-0000-000000000006",
+      "membershipId": "00000000-0000-0000-0000-000000000005",
+      "role": "Teacher",
+      "classId": "00000000-0000-0000-0000-000000000003"
+    },
+    "SendAiChatCommand": {
+      "conversationId": null,
+      "message": "دما را با چه چیزی ثبت می‌کنیم؟",
+      "operationId": "00000000-0000-0000-0000-000000000006",
+      "mode": "SourcesOnly",
+      "selectedSources": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2
+        }
+      ]
+    },
+    "KnowledgeQueryCommand": {
+      "clientOperationId": "00000000-0000-0000-0000-000000000006",
+      "query": "دما را با چه چیزی ثبت می‌کنیم؟",
+      "sources": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2
+        }
+      ],
+      "maxResults": 1,
+      "includeQuotePreview": false
+    },
+    "KnowledgeRetrieveResponse": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "status": "Ok",
+      "results": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2,
+          "rank": 1,
+          "chunkId": "chunk-a-01",
+          "text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "citation": {
+            "sourceId": "00000000-0000-0000-0000-000000000001",
+            "version": 2,
+            "chunkId": "chunk-a-01",
+            "title": "آزمایش دما",
+            "pageStart": 1,
+            "pageEnd": 1,
+            "sectionTitle": "روش",
+            "quotePreview": null
+          }
+        }
+      ]
+    },
+    "KnowledgeRagResponse": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "status": "Ok",
+      "answer": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+      "claims": [
+        {
+          "text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "citations": [
+            {
+              "sourceId": "00000000-0000-0000-0000-000000000001",
+              "version": 2,
+              "chunkId": "chunk-a-01",
+              "title": "آزمایش دما",
+              "pageStart": 1,
+              "pageEnd": 1,
+              "sectionTitle": "روش",
+              "quotePreview": null
+            }
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2,
+          "chunkId": "chunk-a-01",
+          "title": "آزمایش دما",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "sectionTitle": "روش",
+          "quotePreview": null
+        }
+      ]
+    },
+    "AiSourcePreflightCommand": {
+      "operation": "Chat",
+      "selectedSourceIds": [
+        "00000000-0000-0000-0000-000000000001"
+      ]
+    }
+  }
+}

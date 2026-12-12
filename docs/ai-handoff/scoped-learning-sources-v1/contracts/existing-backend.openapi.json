@@ -1,0 +1,2743 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "MakanApp.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/ai/sources/preflight": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "operationId": "post_api_v1_ai_sources_preflight",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSourcePreflightCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSourcePreflightCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSourcePreflightCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSourcePreflightResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSourcePreflightResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSourcePreflightResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/chat": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "description": " زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد.",
+        "operationId": "post_api_v1_ai_chat",
+        "parameters": [
+          {
+            "name": "X-AI-Operation-Id",
+            "in": "header",
+            "description": "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-AI-Payer",
+            "in": "header",
+            "description": "در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند.",
+            "schema": {
+              "enum": [
+                "Organization",
+                "Individual",
+                "FreeTrial"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiChatResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiChatResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiChatResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/chat/stream": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "description": " زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. SSE واقعی: start یک‌بار، delta با sequence متوالی از ۱، done موفق بدون متن تکراری، error شکست نهایی. EOF بدون terminal شکست است؛ قطع Client به upstream می‌رسد. RAG جریان رسمی ندارد و AI_SOURCE_STREAMING_NOT_SUPPORTED نیاز به chat غیرجریانی را اعلام می‌کند. پس از آغاز HTTP، error event معیار شکست است حتی با HTTP 200.",
+        "operationId": "post_api_v1_ai_chat_stream",
+        "parameters": [
+          {
+            "name": "X-AI-Operation-Id",
+            "in": "header",
+            "description": "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-AI-Payer",
+            "in": "header",
+            "description": "در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند.",
+            "schema": {
+              "enum": [
+                "Organization",
+                "Individual",
+                "FreeTrial"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "text/event-stream؛ موفقیت فقط با done معتبر است.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "event: start|delta|done|error و data: JSON؛ پس از هر event flush می‌شود."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/assistant-context": {
+      "get": {
+        "tags": [
+          "AssistantContext"
+        ],
+        "operationId": "get_api_v1_ai_assistant_context",
+        "parameters": [
+          {
+            "name": "X-AI-Operation-Id",
+            "in": "header",
+            "description": "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-AI-Payer",
+            "in": "header",
+            "description": "در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند.",
+            "schema": {
+              "enum": [
+                "Organization",
+                "Individual",
+                "FreeTrial"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      },
+      "put": {
+        "tags": [
+          "AssistantContext"
+        ],
+        "operationId": "put_api_v1_ai_assistant_context",
+        "parameters": [
+          {
+            "name": "X-AI-Operation-Id",
+            "in": "header",
+            "description": "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-AI-Payer",
+            "in": "header",
+            "description": "در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند.",
+            "schema": {
+              "enum": [
+                "Organization",
+                "Individual",
+                "FreeTrial"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectAssistantContextCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectAssistantContextCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectAssistantContextCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContextResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources": {
+      "get": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "operationId": "get_api_v1_sources",
+        "parameters": [
+          {
+            "name": "Scope",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EducationalSourceScope"
+            }
+          },
+          {
+            "name": "ClassId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EducationalSourceStatus"
+            }
+          },
+          {
+            "name": "SourceType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EducationalSourceType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcePage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcePage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{id}": {
+      "get": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "operationId": "get_api_v1_sources_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{id}/processing": {
+      "get": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "operationId": "get_api_v1_sources_by_id_processing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EducationalSourceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{sourceId}/versions/{version}/knowledge/ingest": {
+      "post": {
+        "tags": [
+          "KnowledgeIntegration"
+        ],
+        "description": "نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند.",
+        "operationId": "post_api_v1_sources_by_sourceId_versions_by_version_knowledge_ingest",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeMutationCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeMutationCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeMutationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "نشست نامعتبر.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "مجوز منبع یا زمینه وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "منبع ناموجود یا خارج از دسترسی جاری؛ concealment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "قرارداد Knowledge یا Query معتبر نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "پاسخ یا Citation معتبر و grounded نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature یا dependency آماده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "مهلت HTTP یا polling تمام شده است؛ retry خودکار وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{sourceId}/versions/{version}/knowledge/status": {
+      "get": {
+        "tags": [
+          "KnowledgeIntegration"
+        ],
+        "description": "نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند.",
+        "operationId": "get_api_v1_sources_by_sourceId_versions_by_version_knowledge_status",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProcessingStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "نشست نامعتبر.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "مجوز منبع یا زمینه وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "منبع ناموجود یا خارج از دسترسی جاری؛ concealment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "قرارداد Knowledge یا Query معتبر نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "پاسخ یا Citation معتبر و grounded نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature یا dependency آماده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "مهلت HTTP یا polling تمام شده است؛ retry خودکار وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/knowledge/retrieve": {
+      "post": {
+        "tags": [
+          "KnowledgeIntegration"
+        ],
+        "description": "نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند.",
+        "operationId": "post_api_v1_ai_knowledge_retrieve",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRetrieveResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRetrieveResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRetrieveResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "نشست نامعتبر.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "مجوز منبع یا زمینه وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "منبع ناموجود یا خارج از دسترسی جاری؛ concealment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "قرارداد Knowledge یا Query معتبر نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "پاسخ یا Citation معتبر و grounded نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature یا dependency آماده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "مهلت HTTP یا polling تمام شده است؛ retry خودکار وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/knowledge/rag/answer": {
+      "post": {
+        "tags": [
+          "KnowledgeIntegration"
+        ],
+        "description": "نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند.",
+        "operationId": "post_api_v1_ai_knowledge_rag_answer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeQueryCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRagResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRagResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRagResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "نشست نامعتبر.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "مجوز منبع یا زمینه وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "منبع ناموجود یا خارج از دسترسی جاری؛ concealment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "قرارداد Knowledge یا Query معتبر نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "پاسخ یا Citation معتبر و grounded نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature یا dependency آماده نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "مهلت HTTP یا polling تمام شده است؛ retry خودکار وجود ندارد.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "accessToken همان credential تصادفی و opaque نشست است؛ JWT نیست و نباید decode شود. Refresh با refreshToken بدنه انجام می‌شود. مجوز Platform، عضویت و capability مستقل از Bearer بررسی می‌شوند.",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque"
+      }
+    },
+    "schemas": {
+      "AiAssistantProfile": {
+        "type": "object",
+        "properties": {
+          "gradeLevel": {
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "proficiency": {
+            "enum": [
+              "Beginner",
+              "Intermediate",
+              "Advanced"
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "goals": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود."
+      },
+      "AiChatProvenance": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AiChatProvenanceKind"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AiChatProvenanceKind": {
+        "enum": [
+          "General",
+          "GeneralFallback",
+          "KnowledgeRag"
+        ],
+        "type": "string"
+      },
+      "AiChatResult": {
+        "required": [
+          "requestId",
+          "correlationId",
+          "conversationId",
+          "answer",
+          "insights",
+          "risks",
+          "recommendations",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "conversationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AiMessage"
+          },
+          "insights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiRecommendation"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiSourceReference"
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/AiChatProvenance"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCitation"
+            }
+          }
+        }
+      },
+      "AiInsight": {
+        "required": [
+          "type",
+          "severity",
+          "entityType",
+          "entityId",
+          "title",
+          "description",
+          "confidence"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AiSeverity"
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "confidence": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "AiMessage": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "default": "fa"
+          }
+        }
+      },
+      "AiRecommendation": {
+        "required": [
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AiSeverity": {
+        "enum": [
+          "Info",
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "type": "string"
+      },
+      "AiSourceOperation": {
+        "enum": [
+          "Chat",
+          "StudyPlan",
+          "HomeworkExplain",
+          "TeacherActivitySuggestions"
+        ],
+        "type": "string"
+      },
+      "AiSourcePreflightCommand": {
+        "required": [
+          "operation",
+          "selectedSourceIds"
+        ],
+        "type": "object",
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/AiSourceOperation"
+          },
+          "selectedSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "AiSourcePreflightResult": {
+        "required": [
+          "authorized",
+          "retrievalAvailable",
+          "selectedCount",
+          "errorCode",
+          "commercialStatus",
+          "versions"
+        ],
+        "type": "object",
+        "properties": {
+          "authorized": {
+            "type": "boolean"
+          },
+          "retrievalAvailable": {
+            "type": "boolean"
+          },
+          "selectedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "commercialStatus": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiSourceVersionIdentity"
+            }
+          }
+        }
+      },
+      "AiSourceReference": {
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "AiSourceVersionIdentity": {
+        "required": [
+          "sourceId",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AssistantContextResult": {
+        "required": [
+          "kind",
+          "organizationId",
+          "membershipId",
+          "role",
+          "subjectOrganizationPersonId",
+          "classId",
+          "selectedAtUtc",
+          "version",
+          "upstreamContextSupported",
+          "limitation"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssistantDataContextKind"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "subjectOrganizationPersonId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "selectedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string"
+          },
+          "upstreamContextSupported": {
+            "type": "boolean"
+          },
+          "limitation": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AssistantDataContextKind": {
+        "enum": [
+          "Personal",
+          "Organization",
+          "OrganizationClass"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceResult": {
+        "required": [
+          "sourceId",
+          "scope",
+          "ownerUserId",
+          "organizationId",
+          "classId",
+          "status",
+          "visibility",
+          "currentVersion",
+          "publishedVersion",
+          "revision",
+          "title",
+          "description",
+          "sourceType",
+          "publicationStatus",
+          "safetyStatus",
+          "processingStatus",
+          "processingFailureCode",
+          "fileReady",
+          "sourceReady",
+          "aiReady",
+          "capabilities",
+          "file",
+          "createdByUserId",
+          "createdAtUtc",
+          "publishedAtUtc",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EducationalSourceScope"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/EducationalSourceStatus"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/SourceVisibility"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceType": {
+            "$ref": "#/components/schemas/EducationalSourceType"
+          },
+          "publicationStatus": {
+            "$ref": "#/components/schemas/SourcePublicationStatus"
+          },
+          "safetyStatus": {
+            "$ref": "#/components/schemas/SourceSafetyStatus"
+          },
+          "processingStatus": {
+            "$ref": "#/components/schemas/SourceProcessingStatus"
+          },
+          "processingFailureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileReady": {
+            "type": "boolean"
+          },
+          "sourceReady": {
+            "type": "boolean"
+          },
+          "aiReady": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/SourceCapabilities"
+          },
+          "file": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SourceFileMetadata"
+              }
+            ]
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean",
+            "default": false
+          },
+          "aiReadiness": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiUnavailableReason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EducationalSourceScope": {
+        "enum": [
+          "Personal",
+          "Class",
+          "Organization",
+          "Library"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceStatus": {
+        "enum": [
+          "Active",
+          "Inactive",
+          "Archived"
+        ],
+        "type": "string"
+      },
+      "EducationalSourceType": {
+        "enum": [
+          "Document",
+          "Image"
+        ],
+        "type": "string"
+      },
+      "KnowledgeCitation": {
+        "required": [
+          "sourceId",
+          "version",
+          "chunkId",
+          "title",
+          "pageStart",
+          "pageEnd",
+          "sectionTitle",
+          "quotePreview"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chunkId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "pageStart": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pageEnd": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sectionTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "quotePreview": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KnowledgeMutationCommand": {
+        "required": [
+          "clientOperationId",
+          "expectedVersion",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "clientOperationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "payer": {
+            "enum": [
+              "Individual",
+              "Organization",
+              "FreeTrial",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KnowledgeProcessingStatus": {
+        "required": [
+          "sourceId",
+          "version",
+          "state",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "enum": [
+              "NotIngested",
+              "Queued",
+              "Extracting",
+              "OCR",
+              "Normalizing",
+              "Chunking",
+              "Embedding",
+              "Indexing",
+              "Ready",
+              "ExtractFailed",
+              "OcrFailed",
+              "ChunkFailed",
+              "EmbeddingFailed",
+              "IndexFailed",
+              "Superseded",
+              "Deleted",
+              "ReindexRequired"
+            ],
+            "type": "string"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readyAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "retryable": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "KnowledgeQueryCommand": {
+        "required": [
+          "clientOperationId",
+          "query",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "clientOperationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "query": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sources": {
+            "maxItems": 32,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSourceVersion"
+            }
+          },
+          "maxResults": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "default": 8
+          },
+          "includeQuotePreview": {
+            "type": "boolean",
+            "default": false
+          },
+          "language": {
+            "type": "string",
+            "default": "fa"
+          },
+          "payer": {
+            "enum": [
+              "Individual",
+              "Organization",
+              "FreeTrial",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KnowledgeRagClaim": {
+        "required": [
+          "text",
+          "citations"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCitation"
+            }
+          }
+        }
+      },
+      "KnowledgeRagResponse": {
+        "required": [
+          "requestId",
+          "correlationId",
+          "status",
+          "answer",
+          "claims",
+          "citations"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Ok",
+              "InsufficientEvidence"
+            ],
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeRagClaim"
+            }
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCitation"
+            }
+          }
+        }
+      },
+      "KnowledgeRetrieveResponse": {
+        "required": [
+          "requestId",
+          "correlationId",
+          "status",
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Ok",
+              "Empty"
+            ],
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeRetrieveResult"
+            }
+          }
+        }
+      },
+      "KnowledgeRetrieveResult": {
+        "required": [
+          "sourceId",
+          "version",
+          "rank",
+          "chunkId",
+          "text",
+          "citation"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chunkId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/KnowledgeCitation"
+          }
+        }
+      },
+      "KnowledgeSourceVersion": {
+        "required": [
+          "sourceId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MakanProblemDetails": {
+        "required": [
+          "status",
+          "code",
+          "traceId",
+          "correlationId"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "maximum": 599,
+            "minimum": 400,
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "description": "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید."
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "SelectAssistantContextCommand": {
+        "required": [
+          "kind",
+          "clientOperationId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssistantDataContextKind"
+          },
+          "clientOperationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "subjectOrganizationPersonId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "expectedVersion": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SendAiChatCommand": {
+        "required": [
+          "message",
+          "conversationId"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "selectedSourceIds": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "assistantProfile": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AiAssistantProfile"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "General",
+              "Auto",
+              "SourcesOnly",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "sourceIntent": {
+            "enum": [
+              "General",
+              "SourceFocused",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "selectedSources": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSourceVersion"
+            },
+            "nullable": true
+          }
+        },
+        "description": "History را Backend می‌خواند؛ ورودی history authority نیست. پیش‌فرض بدون Source برابر General و با Source برابر Auto/SourceFocused است. SourceIntent.General فقط در Auto اجازهٔ fallback با provenance می‌دهد. SourcesOnly بدون fallback است."
+      },
+      "SourceCapabilities": {
+        "required": [
+          "canRead",
+          "canWrite",
+          "canPublish",
+          "canArchive",
+          "canDownload",
+          "canUseForAi"
+        ],
+        "type": "object",
+        "properties": {
+          "canRead": {
+            "type": "boolean"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "canPublish": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "canDownload": {
+            "type": "boolean"
+          },
+          "canUseForAi": {
+            "type": "boolean"
+          },
+          "canCreateVersion": {
+            "type": "boolean"
+          },
+          "canChangeVisibility": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceFileMetadata": {
+        "required": [
+          "fileAssetId",
+          "originalFileName",
+          "contentType",
+          "sizeBytes",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalFileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SourcePage": {
+        "required": [
+          "page",
+          "pageSize",
+          "totalCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationalSourceResult"
+            }
+          }
+        }
+      },
+      "SourceProcessingStatus": {
+        "enum": [
+          "NotRequested",
+          "Pending",
+          "Processing",
+          "Ready",
+          "Failed"
+        ],
+        "type": "string"
+      },
+      "SourcePublicationStatus": {
+        "enum": [
+          "Draft",
+          "Published"
+        ],
+        "type": "string"
+      },
+      "SourceSafetyStatus": {
+        "enum": [
+          "PendingValidation",
+          "FileValidated",
+          "ReviewRequired",
+          "Rejected"
+        ],
+        "type": "string"
+      },
+      "SourceVisibility": {
+        "enum": [
+          "Hidden",
+          "Public"
+        ],
+        "type": "string"
+      }
+    }
+  },
+  "x-source-openapi-sha256": "90ad00f59697bec0a90d091dd5c16452dee213430a59dcd27afd4b9645778cd8",
+  "x-tested-backend-fingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696"
+}

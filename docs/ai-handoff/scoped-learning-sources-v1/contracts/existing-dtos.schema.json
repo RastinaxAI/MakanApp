@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DTOهای قرارداد جاری Backend",
+  "description": "برای بررسی هر نمونه، مدل مشخص آن را در $defs انتخاب کنید. این فایل اعتبار ACL را اثبات نمی‌کند.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/KnowledgeQueryCommand"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRetrieveResponse"
+    },
+    {
+      "$ref": "#/$defs/SelectAssistantContextCommand"
+    },
+    {
+      "$ref": "#/$defs/SendAiChatCommand"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRagResponse"
+    },
+    {
+      "$ref": "#/$defs/AiSourcePreflightCommand"
+    }
+  ],
+  "$defs": {
+    "AiAssistantProfile": {
+      "type": "object",
+      "properties": {
+        "gradeLevel": {
+          "maximum": 12,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "proficiency": {
+          "enum": [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "goals": {
+          "maxItems": 8,
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود."
+    },
+    "AiSourceOperation": {
+      "enum": [
+        "Chat",
+        "StudyPlan",
+        "HomeworkExplain",
+        "TeacherActivitySuggestions"
+      ],
+      "type": "string"
+    },
+    "AiSourcePreflightCommand": {
+      "required": [
+        "operation",
+        "selectedSourceIds"
+      ],
+      "type": "object",
+      "properties": {
+        "operation": {
+          "$ref": "#/$defs/AiSourceOperation"
+        },
+        "selectedSourceIds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "classId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "assignmentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      }
+    },
+    "AssistantDataContextKind": {
+      "enum": [
+        "Personal",
+        "Organization",
+        "OrganizationClass"
+      ],
+      "type": "string"
+    },
+    "KnowledgeCitation": {
+      "required": [
+        "sourceId",
+        "version",
+        "chunkId",
+        "title",
+        "pageStart",
+        "pageEnd",
+        "sectionTitle",
+        "quotePreview"
+      ],
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "chunkId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "pageStart": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "pageEnd": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "sectionTitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quotePreview": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "KnowledgeQueryCommand": {
+      "required": [
+        "clientOperationId",
+        "query",
+        "sources"
+      ],
+      "type": "object",
+      "properties": {
+        "clientOperationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "query": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "sources": {
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeSourceVersion"
+          }
+        },
+        "maxResults": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer",
+          "format": "int32",
+          "default": 8
+        },
+        "includeQuotePreview": {
+          "type": "boolean",
+          "default": false
+        },
+        "language": {
+          "type": "string",
+          "default": "fa"
+        },
+        "payer": {
+          "enum": [
+            "Individual",
+            "Organization",
+            "FreeTrial",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "KnowledgeRagClaim": {
+      "required": [
+        "text",
+        "citations"
+      ],
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeCitation"
+          }
+        }
+      }
+    },
+    "KnowledgeRagResponse": {
+      "required": [
+        "requestId",
+        "correlationId",
+        "status",
+        "answer",
+        "claims",
+        "citations"
+      ],
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "Ok",
+            "InsufficientEvidence"
+          ],
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeRagClaim"
+          }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeCitation"
+          }
+        }
+      }
+    },
+    "KnowledgeRetrieveResponse": {
+      "required": [
+        "requestId",
+        "correlationId",
+        "status",
+        "results"
+      ],
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "Ok",
+            "Empty"
+          ],
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeRetrieveResult"
+          }
+        }
+      }
+    },
+    "KnowledgeRetrieveResult": {
+      "required": [
+        "sourceId",
+        "version",
+        "rank",
+        "chunkId",
+        "text",
+        "citation"
+      ],
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rank": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "chunkId": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "citation": {
+          "$ref": "#/$defs/KnowledgeCitation"
+        }
+      }
+    },
+    "KnowledgeSourceVersion": {
+      "required": [
+        "sourceId",
+        "version"
+      ],
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "minimum": 1,
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "SelectAssistantContextCommand": {
+      "required": [
+        "kind",
+        "clientOperationId"
+      ],
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/AssistantDataContextKind"
+        },
+        "clientOperationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "membershipId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "role": {
+          "enum": [
+            "Student",
+            "Teacher",
+            "Parent",
+            "Manager",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subjectOrganizationPersonId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "classId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "expectedVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SendAiChatCommand": {
+      "required": [
+        "message",
+        "conversationId"
+      ],
+      "type": "object",
+      "properties": {
+        "message": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "conversationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "selectedSourceIds": {
+          "maxItems": 32,
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "operationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "assistantProfile": {
+          "oneOf": [
+            {
+              "enum": [
+                null
+              ]
+            },
+            {
+              "$ref": "#/$defs/AiAssistantProfile"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "General",
+            "Auto",
+            "SourcesOnly",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceIntent": {
+          "enum": [
+            "General",
+            "SourceFocused",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selectedSources": {
+          "maxItems": 32,
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KnowledgeSourceVersion"
+          }
+        }
+      },
+      "description": "History را Backend می‌خواند؛ ورودی history authority نیست. پیش‌فرض بدون Source برابر General و با Source برابر Auto/SourceFocused است. SourceIntent.General فقط در Auto اجازهٔ fallback با provenance می‌دهد. SourcesOnly بدون fallback است."
+    }
+  }
+}

@@ -1,0 +1,907 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DTOهای مسیر جاری Backend به AI و Knowledge",
+  "description": "استخراج از assembly Release و قواعد JSON هر client. ACL، قیدهای دامنه و اعتبارسنجی محتوای response در کد اجرا می‌شوند. قرارداد جدید Scoped نیست.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/AiChatRequest"
+    },
+    {
+      "$ref": "#/$defs/AiChatResponse"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeIngestMetadata"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeProcessingStatus"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRetrieveRequest"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRetrieveResponse"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRagRequest"
+    },
+    {
+      "$ref": "#/$defs/KnowledgeRagResponse"
+    }
+  ],
+  "$defs": {
+    "AiChatRequest": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conversationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actor": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "userId",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "organizationId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "schoolId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "classId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "studentId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "organizationId",
+            "schoolId",
+            "classId",
+            "studentId"
+          ],
+          "additionalProperties": false
+        },
+        "message": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string",
+              "default": "fa"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "context": {
+          "type": "object",
+          "properties": {
+            "subjects": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "grades": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AiChatRequest/properties/context/properties/subjects/items"
+              }
+            },
+            "homeworks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AiChatRequest/properties/context/properties/subjects/items"
+              }
+            },
+            "exams": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AiChatRequest/properties/context/properties/subjects/items"
+              }
+            },
+            "activity": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AiChatRequest/properties/context/properties/subjects/items"
+              }
+            },
+            "assistantProfile": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "gradeLevel": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "proficiency": {
+                  "default": null
+                },
+                "goals": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": null
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "subjects",
+            "grades",
+            "homeworks",
+            "exams",
+            "activity"
+          ],
+          "additionalProperties": false
+        },
+        "history": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "conversationId",
+        "actor",
+        "scope",
+        "message",
+        "context"
+      ],
+      "additionalProperties": false
+    },
+    "AiChatResponse": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conversationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string",
+              "default": "fa"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "insights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "severity": true,
+              "entityType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entityId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confidence": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "severity",
+              "entityType",
+              "entityId",
+              "title",
+              "description",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AiChatResponse/properties/insights/items"
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "modelAlias": {
+              "type": "string"
+            },
+            "processingTimeMs": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "modelAlias",
+            "processingTimeMs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "conversationId",
+        "answer",
+        "insights",
+        "risks",
+        "recommendations",
+        "sources",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeIngestMetadata": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "contentType": {
+          "type": "string"
+        },
+        "contentLengthBytes": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "ownerUserId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "default": null
+            },
+            "organizationId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "default": null
+            },
+            "classId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid",
+              "default": null
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "contentAccess": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "default": "InlineMultipart"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "sourceId",
+        "version",
+        "contentHash",
+        "contentType",
+        "contentLengthBytes",
+        "title",
+        "scope",
+        "contentAccess"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeProcessingStatus": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "state": {
+          "type": "string"
+        },
+        "updatedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "readyAtUtc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        },
+        "failureCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "retryable": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "sourceId",
+        "version",
+        "state",
+        "updatedAtUtc"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeRetrieveRequest": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "allowedSourceVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "sourceId",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "maxResults": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "default": 8
+        },
+        "includeQuotePreview": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "query",
+        "allowedSourceVersions"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeRetrieveResponse": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              },
+              "rank": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              },
+              "chunkId": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "citation": {
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)$"
+                  },
+                  "chunkId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "pageStart": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "null"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)$"
+                  },
+                  "pageEnd": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "null"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)$"
+                  },
+                  "sectionTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "quotePreview": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "version",
+                  "chunkId",
+                  "title",
+                  "pageStart",
+                  "pageEnd",
+                  "sectionTitle",
+                  "quotePreview"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "sourceId",
+              "version",
+              "rank",
+              "chunkId",
+              "text",
+              "citation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "status",
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeRagRequest": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "allowedSourceVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "sourceId",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "maxResults": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "includeQuotePreview": {
+          "type": "boolean"
+        },
+        "businessContext": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "query",
+        "language",
+        "allowedSourceVersions",
+        "maxResults",
+        "includeQuotePreview",
+        "businessContext"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeRagResponse": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ],
+                      "pattern": "^-?(?:0|[1-9]\\d*)$"
+                    },
+                    "chunkId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "pageStart": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "null"
+                      ],
+                      "pattern": "^-?(?:0|[1-9]\\d*)$"
+                    },
+                    "pageEnd": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "null"
+                      ],
+                      "pattern": "^-?(?:0|[1-9]\\d*)$"
+                    },
+                    "sectionTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quotePreview": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sourceId",
+                    "version",
+                    "chunkId",
+                    "title",
+                    "pageStart",
+                    "pageEnd",
+                    "sectionTitle",
+                    "quotePreview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text",
+              "citations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnowledgeRagResponse/properties/claims/items/properties/citations/items"
+          }
+        }
+      },
+      "required": [
+        "requestId",
+        "correlationId",
+        "status",
+        "answer",
+        "claims",
+        "citations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

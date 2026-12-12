@@ -1,0 +1,161 @@
+{
+  "purpose": "نمونه‌های مصنوعی برای serialization؛ فیلدهای snapshot و مجوز Scoped در این قرارداد وجود ندارند. برای ingest، بایت واقعی نمونه از ledger نسخهٔ دوم می‌آید.",
+  "dtoExamples": {
+    "AiChatRequest": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "conversationId": null,
+      "actor": {
+        "userId": "00000000-0000-0000-0000-000000000004",
+        "role": "Teacher"
+      },
+      "scope": {
+        "organizationId": "00000000-0000-0000-0000-000000000002",
+        "schoolId": "00000000-0000-0000-0000-000000000002",
+        "classId": "00000000-0000-0000-0000-000000000003",
+        "studentId": null
+      },
+      "message": {
+        "text": "یک مثال ساده بنویس.",
+        "language": "fa"
+      },
+      "context": {
+        "subjects": [],
+        "grades": [],
+        "homeworks": [],
+        "exams": [],
+        "activity": []
+      }
+    },
+    "AiChatResponse": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "conversationId": null,
+      "answer": {
+        "text": "یک مثال مصنوعی.",
+        "language": "fa"
+      },
+      "insights": [],
+      "risks": [],
+      "recommendations": [],
+      "sources": [],
+      "metadata": {
+        "modelAlias": "fixture-model",
+        "processingTimeMs": 1
+      }
+    },
+    "KnowledgeIngestMetadata": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "sourceId": "00000000-0000-0000-0000-000000000001",
+      "version": 2,
+      "contentHash": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "contentType": "text/plain",
+      "contentLengthBytes": 84,
+      "title": "آزمایش دما",
+      "scope": {
+        "type": "Class",
+        "organizationId": "00000000-0000-0000-0000-000000000002",
+        "classId": "00000000-0000-0000-0000-000000000003"
+      },
+      "contentAccess": {
+        "mode": "InlineMultipart"
+      }
+    },
+    "KnowledgeProcessingStatus": {
+      "sourceId": "00000000-0000-0000-0000-000000000001",
+      "version": 2,
+      "state": "Ready",
+      "updatedAtUtc": "2026-12-11T08:00:00Z",
+      "readyAtUtc": "2026-12-11T08:00:00Z",
+      "retryable": false
+    },
+    "KnowledgeRetrieveRequest": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "query": "دما را با چه چیزی ثبت می‌کنیم؟",
+      "allowedSourceVersions": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2
+        }
+      ],
+      "maxResults": 1,
+      "includeQuotePreview": false
+    },
+    "KnowledgeRetrieveResponse": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "status": "Ok",
+      "results": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2,
+          "rank": 1,
+          "chunkId": "chunk-a-01",
+          "text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "citation": {
+            "sourceId": "00000000-0000-0000-0000-000000000001",
+            "version": 2,
+            "chunkId": "chunk-a-01",
+            "title": "آزمایش دما",
+            "pageStart": 1,
+            "pageEnd": 1,
+            "sectionTitle": "روش",
+            "quotePreview": null
+          }
+        }
+      ]
+    },
+    "KnowledgeRagRequest": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "query": "دما را با چه چیزی ثبت می‌کنیم؟",
+      "allowedSourceVersions": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2
+        }
+      ],
+      "maxResults": 1,
+      "includeQuotePreview": false,
+      "language": "fa",
+      "businessContext": []
+    },
+    "KnowledgeRagResponse": {
+      "requestId": "fixture-request-01",
+      "correlationId": "fixture-correlation-01",
+      "status": "Ok",
+      "answer": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+      "claims": [
+        {
+          "text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "citations": [
+            {
+              "sourceId": "00000000-0000-0000-0000-000000000001",
+              "version": 2,
+              "chunkId": "chunk-a-01",
+              "title": "آزمایش دما",
+              "pageStart": 1,
+              "pageEnd": 1,
+              "sectionTitle": "روش",
+              "quotePreview": null
+            }
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "version": 2,
+          "chunkId": "chunk-a-01",
+          "title": "آزمایش دما",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "sectionTitle": "روش",
+          "quotePreview": null
+        }
+      ]
+    }
+  }
+}

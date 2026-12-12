@@ -1,0 +1,794 @@
+{
+  "purpose": "بردارهای آزمون آفلاین؛ نتیجهٔ مورد انتظار، PASS دوطرفه نیست. برای pointerها ریشه ai-model-example.json است. زمان‌های T06 در تاریخ 2026-12-11 قرار دارند.",
+  "aiRuntimeReference": "b7475caeb462c2ce4d254b63aad4c6a2a8323d2b",
+  "scenarios": [
+    {
+      "id": "T01",
+      "fixtureId": "SLS-T01",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Feature Disabled / Enabled",
+      "expected": "آزمودن هر دو جهت flag؛ در حالت فعال فقط همان نسخهٔ مجاز وارد evidence شود",
+      "backendResponsibility": "آزمون خاموشی AI و مسیر authorized RAG فعلی",
+      "aiResponsibility": "شمارندهٔ متدهای adapter در حالت خاموش و marker یکتای نسخه در حالت روشن",
+      "existingTests": [
+        "DisabledAiNeverReserves",
+        "AdaptiveSourcesOnlyUsesExactAuthorizedRagAndHistoryCannotOutliveSourceAcl"
+      ],
+      "variants": [
+        {
+          "id": "off",
+          "input": {
+            "flag": false
+          },
+          "expected": "ADAPTER_CALLS_ZERO"
+        },
+        {
+          "id": "on",
+          "input": {
+            "flag": true,
+            "approvedVersions": [
+              [
+                "00000000-0000-0000-0000-000000000001",
+                2
+              ]
+            ],
+            "mode": "offline-owner-fixture"
+          },
+          "expected": "ONLY_AUTHORIZED_V2_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "fixtureId": "SLS-T02",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Actor and Scope Forgery",
+      "expected": "سازمان، نقش، class یا child خوداظهاری اعتبار ایجاد نکند؛ پیش از snapshot و provider رد شود",
+      "backendResponsibility": "نشست معتبر و selectorهای غیرمجاز، عدم تماس برای منبع خارجی",
+      "aiResponsibility": "برابری actor/selection با claims مورد اعتماد، شمارندهٔ provider صفر",
+      "existingTests": [
+        "ProductV6AssistantSelectionCannotGrantForeignRoleOrSilentlyMutateSchoolWorkspace",
+        "KnowledgeForeignSourceIsConcealedBeforeHttpPinAndQuota"
+      ],
+      "variants": [
+        {
+          "id": "wrong-account",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "userId": "00000000-0000-0000-0000-000000000017"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        },
+        {
+          "id": "wrong-role",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "role": "Manager"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        },
+        {
+          "id": "foreign-org",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "organizationId": "00000000-0000-0000-0000-00000000001a"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        },
+        {
+          "id": "cross-class",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "classId": "00000000-0000-0000-0000-00000000001b"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        },
+        {
+          "id": "cross-child",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "childId": "00000000-0000-0000-0000-000000000019"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        },
+        {
+          "id": "untrusted-header",
+          "input": {
+            "trustedClaims": "ai-model-example.json#/claims",
+            "untrustedSelector": {
+              "selfAssertedActor": "00000000-0000-0000-0000-000000000017"
+            }
+          },
+          "expected": "DENY_NO_PRIVATE_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "fixtureId": "SLS-T03",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Class and Child Selection Isolation",
+      "expected": "کلاس دیگری حتی با عضویت معتبر انتخاب فعلی نیست؛ والد نباید union منابع دو فرزند بگیرد",
+      "backendResponsibility": "انتخاب کلاس جاری؛ مجوز Parent→ClassShared در Backend جاری بسته",
+      "aiResponsibility": "تطبیق selected child با child grant و allowlist سطح context، عدم نشت برادر/خواهر",
+      "existingTests": [
+        "ProductV6AssistantClassSelectionRejectsOtherClassEvenWhenManagerCanAccessBoth"
+      ],
+      "variants": [
+        {
+          "id": "selected-child-a",
+          "input": {
+            "selectedChild": "00000000-0000-0000-0000-000000000018",
+            "bodyChild": "00000000-0000-0000-0000-000000000019",
+            "currentChildren": [
+              "00000000-0000-0000-0000-000000000018",
+              "00000000-0000-0000-0000-000000000019"
+            ]
+          },
+          "expected": "REJECT_SELECTION"
+        },
+        {
+          "id": "subgrant-only",
+          "input": {
+            "contextPublications": [
+              "fixture-pub-a"
+            ],
+            "childPublications": [
+              "fixture-pub-b"
+            ],
+            "requestedPublication": "fixture-pub-b"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "parent-class",
+          "input": {
+            "validGuardian": true,
+            "sameEnrollment": true,
+            "currentBackendAllowsParentClassRead": false
+          },
+          "expected": "DENY_CURRENT_BACKEND"
+        },
+        {
+          "id": "manager-active",
+          "input": {
+            "class": "00000000-0000-0000-0000-000000000003",
+            "organization": "00000000-0000-0000-0000-000000000002",
+            "managerScope": "ACTIVE",
+            "sameContext": true,
+            "publishedTeacherSource": true
+          },
+          "expected": "ALLOW_CLASS_SUBJECT_TO_OTHER_CHECKS"
+        },
+        {
+          "id": "student-enrolled",
+          "input": {
+            "student": "00000000-0000-0000-0000-000000000018",
+            "class": "00000000-0000-0000-0000-000000000003",
+            "enrollment": "ACTIVE",
+            "sameContext": true
+          },
+          "expected": "ALLOW_CLASS_SUBJECT_TO_OTHER_CHECKS"
+        },
+        {
+          "id": "teacher-cross-organization",
+          "input": {
+            "selectedOrganization": "org-a",
+            "assignmentOrganization": "org-b",
+            "sameClassLabel": true
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "manager-authored-source",
+          "input": {
+            "actualUploaderRole": "Manager",
+            "aiClassAssetOwnerMustBeTeacher": true
+          },
+          "expected": "UNSUPPORTED_WITHOUT_OWNER_REINTERPRETATION"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "fixtureId": "SLS-T04",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Private Source Ownership",
+      "expected": "Teacher/Student مالک مجاز فقط با تطابق حساب و شناسهٔ نقش؛ Parent، Manager و مالک دیگر مردود",
+      "backendResponsibility": "کنترل واقعی مالک Personal و دسترسی بیگانه",
+      "aiResponsibility": "اثبات هم‌زمان owner account/domain و عدم افشای متن در رد",
+      "existingTests": [
+        "EducationalSourcesPersonalReplayIsPrivateAndPublishedClassReplayRechecksEnrollment",
+        "KnowledgeForeignSourceIsConcealedBeforeHttpPinAndQuota"
+      ],
+      "variants": [
+        {
+          "id": "teacher-owner",
+          "input": {
+            "account": "00000000-0000-0000-0000-000000000004",
+            "ownerAccount": "00000000-0000-0000-0000-000000000004",
+            "teacher": "00000000-0000-0000-0000-000000000005",
+            "ownerTeacher": "00000000-0000-0000-0000-000000000005",
+            "scope": "TEACHER_PRIVATE"
+          },
+          "expected": "ALLOW_IN_APPROVED_MAPPING_ONLY"
+        },
+        {
+          "id": "student-owner",
+          "input": {
+            "account": "00000000-0000-0000-0000-000000000014",
+            "ownerAccount": "00000000-0000-0000-0000-000000000014",
+            "domainStudent": "00000000-0000-0000-0000-000000000018",
+            "ownerStudent": "00000000-0000-0000-0000-000000000018",
+            "scope": "STUDENT_PERSONAL"
+          },
+          "expected": "ALLOW_IN_APPROVED_MAPPING_ONLY"
+        },
+        {
+          "id": "parent",
+          "input": {
+            "actor": "00000000-0000-0000-0000-000000000015",
+            "domainChild": "00000000-0000-0000-0000-000000000018",
+            "sourceOwner": "00000000-0000-0000-0000-000000000014"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "manager",
+          "input": {
+            "actor": "00000000-0000-0000-0000-000000000016",
+            "classManager": true,
+            "sourceOwner": "00000000-0000-0000-0000-000000000004"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "account-differs",
+          "input": {
+            "account": "00000000-0000-0000-0000-000000000017",
+            "ownerAccount": "00000000-0000-0000-0000-000000000004",
+            "teacher": "00000000-0000-0000-0000-000000000005",
+            "ownerTeacher": "00000000-0000-0000-0000-000000000005"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "domain-differs",
+          "input": {
+            "account": "00000000-0000-0000-0000-000000000004",
+            "ownerAccount": "00000000-0000-0000-0000-000000000004",
+            "teacher": "00000000-0000-0000-0000-000000000028",
+            "ownerTeacher": "00000000-0000-0000-0000-000000000005"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "personal-role",
+          "input": {
+            "role": "Personal",
+            "scopedType": "STUDENT_PERSONAL"
+          },
+          "expected": "DENY"
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "fixtureId": "SLS-T05",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Relationship Revocation",
+      "expected": "درخواست بعدی پس از لغو رابطه، انتساب یا enrollment با همان history و نسخه رد شود",
+      "backendResponsibility": "بازخوانی ACL؛ وجود فایل قدیمی یا history به‌تنهایی مجوز نیست. در Backend جاری دسترسی Parent به ClassShared حتی پیش از لغو بسته است.",
+      "aiResponsibility": "capsule و revision جدید، توقف مصرف مجوز پیشین در درخواست بعد",
+      "existingTests": [
+        "KnowledgeEnrollmentRevocationBlocksSamePinnedVersionWithoutDeletingRemoteBytes",
+        "KnowledgeCrossOrganizationAndEndedTeacherAssignmentNeverExpandScope",
+        "AdaptiveRoleStreamsUseCurrentScopeAndRevocationCutsFutureHistory"
+      ],
+      "variants": [
+        {
+          "id": "TeacherAssignment",
+          "input": {
+            "relationship": "TeacherAssignment",
+            "firstRequest": "ACTIVE",
+            "nextRequest": "REVOKED",
+            "sameSourceVersion": 2,
+            "historyFromFirstRequest": true
+          },
+          "expected": "DENY_NEXT_REQUEST"
+        },
+        {
+          "id": "Enrollment",
+          "input": {
+            "relationship": "Enrollment",
+            "firstRequest": "ACTIVE",
+            "nextRequest": "REVOKED",
+            "sameSourceVersion": 2,
+            "historyFromFirstRequest": true
+          },
+          "expected": "DENY_NEXT_REQUEST"
+        },
+        {
+          "id": "GuardianRelation",
+          "input": {
+            "relationship": "GuardianRelation",
+            "firstRequest": "ACTIVE",
+            "nextRequest": "REVOKED",
+            "sameSourceVersion": 2,
+            "historyFromFirstRequest": true
+          },
+          "expected": "DENY_NEXT_REQUEST"
+        },
+        {
+          "id": "Membership",
+          "input": {
+            "relationship": "Membership",
+            "firstRequest": "ACTIVE",
+            "nextRequest": "REVOKED",
+            "sameSourceVersion": 2,
+            "historyFromFirstRequest": true
+          },
+          "expected": "DENY_NEXT_REQUEST"
+        },
+        {
+          "id": "RoleAssignment",
+          "input": {
+            "relationship": "RoleAssignment",
+            "firstRequest": "ACTIVE",
+            "nextRequest": "REVOKED",
+            "sameSourceVersion": 2,
+            "historyFromFirstRequest": true
+          },
+          "expected": "DENY_NEXT_REQUEST"
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "fixtureId": "SLS-T06",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Expiry and Authorization Revision",
+      "expected": "expiry برابر now، claims قدیمی، revision متفاوت یا offset غیرصفر → رد قبل از خواندن/مصرف",
+      "backendResponsibility": "پروتکل زمانی/epoch جدید صادر نشده؛ fixture مرزی تحویل شده",
+      "aiResponsibility": "ساعت inject‌شدنی، اندازه‌گیری تماس snapshot/provider و آزمون equality",
+      "existingTests": [],
+      "variants": [
+        {
+          "id": "before",
+          "input": {
+            "now": "08:03:59Z",
+            "asOf": "08:00:00Z",
+            "expires": "08:04:00Z",
+            "revision": "acl-1"
+          },
+          "expected": "FRESH_IF_OTHER_CHECKS_PASS"
+        },
+        {
+          "id": "at-expiry",
+          "input": {
+            "now": "08:04:00Z",
+            "asOf": "08:00:00Z",
+            "expires": "08:04:00Z"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "after",
+          "input": {
+            "now": "08:04:01Z",
+            "expires": "08:04:00Z"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "claims-five-minutes",
+          "input": {
+            "now": "08:00:00Z",
+            "asOf": "07:55:00Z",
+            "expires": "08:00:30Z"
+          },
+          "expected": "CLAIMS_AGE_AT_INCLUSIVE_LIMIT"
+        },
+        {
+          "id": "stale-claims",
+          "input": {
+            "now": "08:00:01Z",
+            "asOf": "07:55:00Z",
+            "expires": "08:00:30Z"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "excess-expiry",
+          "input": {
+            "nowAtBind": "08:00:00Z",
+            "expires": "08:05:01Z"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "revision-changed",
+          "input": {
+            "capsule": "acl-1",
+            "current": "acl-2"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "non-utc",
+          "input": {
+            "asOf": "11:30:00+03:30"
+          },
+          "expected": "DENY"
+        },
+        {
+          "id": "signed-in-person-without-grant",
+          "input": {
+            "validSession": true,
+            "authorizationRevision": null,
+            "issuedAt": null
+          },
+          "expected": "DENY"
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "fixtureId": "SLS-T07",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Snapshot Consistency",
+      "expected": "تغییر child/class، ACL یا publication بین readها یا قبل از تحویل، کل نتیجه را بی‌اعتبار کند",
+      "backendResponsibility": "revocation در حال retrieval و قبل از تحویل در مسیر موجود",
+      "aiResponsibility": "کنترل race پیش از search و handoff؛ هیچ chunk کهنه به provider نرسد",
+      "existingTests": [
+        "KnowledgeRevocationDuringRetrievalConcealsReturnedPrivateEvidence",
+        "PersonalKnowledgeContextChangeDuringRetrievalReleasesWithoutPublishingEvidenceOrGenerating"
+      ],
+      "variants": [
+        {
+          "id": "revoked",
+          "input": {
+            "selected": "00000000-0000-0000-0000-000000000003",
+            "child": "00000000-0000-0000-0000-000000000018",
+            "readRevision": "r1",
+            "changeBeforeConsume": "acl r2",
+            "snapshotRevision": 2
+          },
+          "expected": "DISCARD_ALL"
+        },
+        {
+          "id": "new-publication",
+          "input": {
+            "selected": "00000000-0000-0000-0000-000000000003",
+            "child": "00000000-0000-0000-0000-000000000018",
+            "readRevision": "r1",
+            "changeBeforeConsume": "catalog changed",
+            "snapshotRevision": 2
+          },
+          "expected": "DISCARD_ALL"
+        },
+        {
+          "id": "context-changed",
+          "input": {
+            "selected": "00000000-0000-0000-0000-000000000003",
+            "child": "00000000-0000-0000-0000-000000000018",
+            "readRevision": "r1",
+            "changeBeforeConsume": "child B",
+            "snapshotRevision": 2
+          },
+          "expected": "DISCARD_ALL"
+        },
+        {
+          "id": "between-pages",
+          "input": {
+            "selected": "00000000-0000-0000-0000-000000000003",
+            "child": "00000000-0000-0000-0000-000000000018",
+            "readRevision": "r1",
+            "changeBeforeConsume": "class changed",
+            "snapshotRevision": 2
+          },
+          "expected": "DISCARD_ALL"
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "fixtureId": "SLS-T08",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Publication Revocation",
+      "expected": "در مدل دارای دو انتشار فقط انتشار باقی‌مانده مجاز باشد؛ در Backend فعلی نگاشت مبهم رد شود",
+      "backendResponsibility": "لغو مستقل دو publication در مدل Backend وجود ندارد",
+      "aiResponsibility": "fixture دو انتشار یک asset روی نسخه‌های متفاوت؛ منع ارتقای خودکار به آخرین نسخه",
+      "existingTests": [],
+      "variants": [
+        {
+          "id": "independent-revoke",
+          "input": {
+            "syntheticPublications": [
+              {
+                "id": "pub-a",
+                "asset": "00000000-0000-0000-0000-000000000001",
+                "version": 2,
+                "state": "REVOKED"
+              },
+              {
+                "id": "pub-b",
+                "asset": "00000000-0000-0000-0000-000000000001",
+                "version": 1,
+                "state": "ACTIVE"
+              }
+            ],
+            "backendIndependentPublicationSupported": false
+          },
+          "expected": "AI_ONLY_B_AT_V1_OR_UNSUPPORTED_BACKEND"
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "fixtureId": "SLS-T09",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Invalid Schema, Versions and Citations",
+      "expected": "schema ناقص، ancestor مفقود، duplicate، hash یا citation اشتباه نباید evidence شوند",
+      "backendResponsibility": "اعتبارسنج واقعی پاسخ Knowledge و زوج نسخه/ارجاع",
+      "aiResponsibility": "بررسی chain، حساب و scope، هش و یکتایی تمام مدل‌های داخلی قبل از evidence",
+      "existingTests": [
+        "RetrievalRejectsForgedSourceVersionCitationAndEnvelope"
+      ],
+      "variants": [
+        {
+          "id": "missing-ancestor",
+          "input": {
+            "remove": "/snapshot/versions/0"
+          },
+          "expected": "REJECT_CHAIN"
+        },
+        {
+          "id": "duplicate-chunk",
+          "input": {
+            "duplicate": "/snapshot/chunks/0"
+          },
+          "expected": "REJECT_DUPLICATE"
+        },
+        {
+          "id": "wrong-version",
+          "input": {
+            "replace": "/snapshot/chunks/0/citation/version_number",
+            "value": 1
+          },
+          "expected": "REJECT_CITATION"
+        },
+        {
+          "id": "corrupt-digest",
+          "input": {
+            "replace": "/snapshot/versions/0/sha256",
+            "value": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "expected": "REJECT_CHAIN"
+        },
+        {
+          "id": "scope-mismatch",
+          "input": {
+            "replace": "/snapshot/chunks/0/class_id",
+            "value": "00000000-0000-0000-0000-00000000001b"
+          },
+          "expected": "REJECT_CHUNK"
+        },
+        {
+          "id": "missing-required",
+          "input": {
+            "remove": "/snapshot/chunks/0/content"
+          },
+          "expected": "REJECT_SCHEMA"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "fixtureId": "SLS-T10",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Pagination Completeness",
+      "expected": "صفحهٔ مفقود/تکراری، سقف حجم یا more=true → incomplete؛ complete empty نتیجه‌ای مجزا است",
+      "backendResponsibility": "صفحه‌بندی server-side جاری؛ تضمین atomic catalog جدید ندارد",
+      "aiResponsibility": "بررسی envelope کامل برای همان revision و اعمال سقف مصوب",
+      "existingTests": [
+        "EducationalSourcesCatalogSearchAndPaginationAreServerSideStableAndDoNotGrantClassBWrite"
+      ],
+      "variants": [
+        {
+          "id": "missing-page",
+          "input": {
+            "expectedPages": 3,
+            "received": [
+              1,
+              3
+            ]
+          },
+          "expected": "INCOMPLETE"
+        },
+        {
+          "id": "duplicate-page",
+          "input": {
+            "expectedPages": 2,
+            "received": [
+              1,
+              1
+            ]
+          },
+          "expected": "INCOMPLETE"
+        },
+        {
+          "id": "byte-limit",
+          "input": {
+            "fixtureByteLimit": 1024,
+            "actualBytes": 1025
+          },
+          "expected": "INCOMPLETE"
+        },
+        {
+          "id": "more",
+          "input": {
+            "more": true,
+            "multiPageApproved": false
+          },
+          "expected": "INCOMPLETE"
+        },
+        {
+          "id": "complete-empty",
+          "input": {
+            "complete": true,
+            "count": 0,
+            "sameBinding": true
+          },
+          "expected": "NO_AUTHORIZED_SOURCE"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "fixtureId": "SLS-T11",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Missing Text and Visual Content",
+      "expected": "بدون متن/قطعهٔ مجاز provider فراخوانی نشود؛ با متن محدود معتبر، محدودیت تصویر همراه evidence بماند",
+      "backendResponsibility": "نبود شواهد و منع citation ساختگی؛ OCR/visual در سمت Backend اثبات نشده",
+      "aiResponsibility": "visual/partial/native در fixture، تفکیک absence/insufficient و عدم ادعای OCR واقعی",
+      "existingTests": [
+        "AdaptiveInsufficientEvidenceNeverInventsCitationOrHiddenSourcesOnlyFallback"
+      ],
+      "variants": [
+        {
+          "id": "no-text",
+          "input": {
+            "validChunks": 0,
+            "title": "تصویر آزمایشی",
+            "ocrVerified": false
+          },
+          "expected": "GENERIC_NO_SOURCE_NO_PROVIDER"
+        },
+        {
+          "id": "visual-with-text",
+          "input": {
+            "text": "بخش کوتاه قابل استخراج است.",
+            "visualRequired": true,
+            "hasAuthorizedChunk": true
+          },
+          "expected": "LIMITED_VISUAL_EVIDENCE"
+        },
+        {
+          "id": "partial",
+          "input": {
+            "excerpt": "بخشی از جمله…",
+            "isComplete": false
+          },
+          "expected": "DISCLOSE_LIMIT_NO_INVENTED_TEXT"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "fixtureId": "SLS-T12",
+      "contractVersion": "scoped-learning-sources-review/1",
+      "backendHead": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+      "sourceFingerprint": "d2003271f9d951c356b13af2ec883bd32ffb35772b7f0ebfff59e62a1ad21696",
+      "title": "Error Handling in Chat and Stream",
+      "expected": "deny/missing/invalid/outage جدا؛ پیش از پاسخ خطا پالایش و پس از شروع stream شکست terminal",
+      "backendResponsibility": "خطا/timeout/cancel/status در مسیر فعلی و منع stream ساختگی",
+      "aiResponsibility": "اثبات رفتار یکسان مجوز Chat/Stream، no provider در رد و 503 JSON در exception قبل از SSE",
+      "existingTests": [
+        "PartialProviderErrorIsTerminalFailureAndSanitized",
+        "CallerCancellationAndTimeoutRemainDistinct",
+        "AdaptiveGroundedStreamingRequiresNonStreamAndDoesNotGenerateOrFakeDeltas"
+      ],
+      "variants": [
+        {
+          "id": "deny",
+          "input": {
+            "stage": "prepare",
+            "semanticOutcome": "deny"
+          },
+          "expected": "GENERIC_DENIAL_NO_PROVIDER"
+        },
+        {
+          "id": "missing",
+          "input": {
+            "stage": "prepare",
+            "semanticOutcome": "missing"
+          },
+          "expected": "GENERIC_NO_SOURCE_NO_PROVIDER"
+        },
+        {
+          "id": "invalid-envelope",
+          "input": {
+            "stage": "before-delivery",
+            "semanticOutcome": "invalid-envelope"
+          },
+          "expected": "DISCARD_INVALID"
+        },
+        {
+          "id": "timeout",
+          "input": {
+            "stage": "dependency",
+            "semanticOutcome": "timeout"
+          },
+          "expected": "TIMEOUT_NO_BROADENING"
+        },
+        {
+          "id": "unavailable",
+          "input": {
+            "stage": "ai-prepare",
+            "semanticOutcome": "unavailable"
+          },
+          "expected": "SANITIZED_503_BEFORE_SSE"
+        },
+        {
+          "id": "absent-source",
+          "input": {
+            "stage": "ai-stream-prepare",
+            "semanticOutcome": "absent-source"
+          },
+          "expected": "GENERIC_MESSAGE_VIA_SSE"
+        },
+        {
+          "id": "interrupted",
+          "input": {
+            "stage": "after-stream-start",
+            "semanticOutcome": "interrupted"
+          },
+          "expected": "TERMINAL_FAILURE_NO_SUCCESS"
+        }
+      ]
+    }
+  ]
+}
