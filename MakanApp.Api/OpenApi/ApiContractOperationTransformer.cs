@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using MakanApp.Api.Errors;
 using MakanApp.Application.Academic;
 using MakanApp.Application.Assessment;
+using MakanApp.Application.Ai;
+using MakanApp.Application.Knowledge;
 using MakanApp.Application.Commerce;
 using MakanApp.Application.Identity;
 using MakanApp.Application.Platform;
@@ -39,17 +41,48 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
             operation.Extensions["x-platform-permissions"] = new JsonNodeExtension(values);
             operation.Description = (operation.Description ?? "") + "\nنشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: " + string.Join(", ", permissions) + ". نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود.";
         }
+        if (method == "POST" && route is "api/v1/auth/otp/challenges" or "api/v1/auth/otp/verify" or "api/v1/auth/refresh")
+            DescribeEntryErrors(operation, route);
         if (!anonymous)
         {
             Error(operation, "401", [IdentityErrorCodes.AuthRequired]);
             Error(operation, "403", [ApiErrorCodes.Forbidden]);
         }
+        if (method == "GET" && route is "api/v1/ai/conversations" or "api/v1/ai/conversations/{conversationId}/transcript")
+        {
+            Error(operation, "400", [ApiErrorCodes.InvalidRequest, AiServiceErrorCodes.InvalidRequest]);
+            Error(operation, "403", [AiServiceErrorCodes.ContextNotAllowed]);
+            if (route.EndsWith("/transcript", StringComparison.Ordinal))
+            {
+                Error(operation, "404", [AiConversationErrorCodes.NotFound, SourceErrorCodes.NotFound]);
+                Error(operation, "409", [SourceErrorCodes.NotReady]);
+            }
+        }
         if (route == "api/v1/people/search")
             operation.Description = "جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود.";
         if (route == "api/v1/people/resolve")
             operation.Description = "دقیقاً یکی از username یا شماره کامل؛ @ آغازین username پذیرفته می‌شود. Phone discovery و visibility مستقل‌اند؛ پاسخ عدم کشف، مجوز دور زدن Privacy نیست.";
+        if (route == "api/v1/academic/classes/{classId}/activate")
+        {
+            operation.Summary = "فعال‌سازی کلاس سازمانی پیش‌نویس";
+            operation.Description = "فعال‌کردن همان کلاس پیش‌نویس با نقش مدیر جاری و نسخهٔ فعلی. پاسخ موفق حاوی نسخهٔ جدید است. پس از قطع ارتباط کلاس را مجدد بخوانید.";
+            Error(operation, "400", [ApiErrorCodes.InvalidRequest, AcademicErrorCodes.ClassInvalid]);
+            Error(operation, "403", [AcademicErrorCodes.ManagerRoleRequired]);
+            Error(operation, "404", [AcademicErrorCodes.ClassNotFound]);
+            Error(operation, "409", [AcademicErrorCodes.ClassSettingsConflict]);
+            Error(operation, "412", [AcademicErrorCodes.ConcurrencyConflict]);
+        }
+        if (method == "GET" && route == "api/v1/academic/classes")
+        {
+            operation.Description = "کلاس‌های قابل خواندن در نقش فعلی. فهرست بدون پارامتر همان آرایهٔ کامل قبلی است. page یا pageSize صفحه‌بندی SQL به ترتیب عنوان و شناسه را فعال می‌کند.";
+            Error(operation, "400", [ApiErrorCodes.InvalidRequest, SchoolErrorCodes.Invalid]);
+            Error(operation, "403", [AcademicErrorCodes.AcademicReadNotAllowed]);
+            operation.Description += " classId فهرست را به یک کلاس مجاز محدود می‌کند؛ منبع خارج از دید آرایهٔ خالی دارد.";
+        }
+        if (method == "GET" && route == "api/v1/academic/schedule")
+            operation.Description = "بازهٔ UTC اجباری است. classId و teacherMembershipId اختیاری و اشتراکی‌اند. مدرس بر مبنای انتساب فعال همان کلاس و سازمان فیلتر می‌شود.";
         var target = route.Contains("personal-class", StringComparison.Ordinal) || route.StartsWith("api/v1/academic/", StringComparison.Ordinal);
-        if (target)
+        if (target && route != "api/v1/academic/classes/{classId}/activate")
         {
             var action = (context.Description.ActionDescriptor as ControllerActionDescriptor)?.ActionName ?? method;
             operation.Summary ??= "عملیات " + action + " در قرارداد " + (route.Contains("personal-class", StringComparison.Ordinal) ? "کلاس مستقل" : "آموزشی مشترک");
@@ -183,6 +216,33 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
             else media.Schema = ApiContractDocumentTransformer.ProblemReference();
         }
         return Task.CompletedTask;
+    }
+
+    private static void DescribeEntryErrors(OpenApiOperation operation, string route)
+    {
+        Error(operation, "400", [ApiErrorCodes.InvalidRequest]);
+        Error(operation, "415", [ApiErrorCodes.UnsupportedMediaType]);
+        switch (route)
+        {
+            case "api/v1/auth/otp/challenges":
+                Error(operation, "400", [IdentityErrorCodes.PhoneInvalid, IdentityErrorCodes.OtpInvalid]);
+                Error(operation, "403", [IdentityErrorCodes.AccountSuspended]);
+                Error(operation, "422", [IdentityErrorCodes.SmsProviderRejected]);
+                Error(operation, "429", [IdentityErrorCodes.OtpRateLimited, IdentityErrorCodes.SmsRateLimited]);
+                Error(operation, "503", [IdentityErrorCodes.SmsProviderUnavailable, IdentityErrorCodes.SmsProviderAuthenticationFailed]);
+                break;
+            case "api/v1/auth/otp/verify":
+                Error(operation, "400", [IdentityErrorCodes.PhoneInvalid, IdentityErrorCodes.OtpInvalid, IdentityErrorCodes.SessionDeviceInvalid]);
+                Error(operation, "403", [IdentityErrorCodes.AccountSuspended]);
+                Error(operation, "409", [IdentityErrorCodes.OtpAlreadyUsed]);
+                Error(operation, "410", [IdentityErrorCodes.OtpExpired]);
+                Error(operation, "429", [IdentityErrorCodes.OtpRateLimited, IdentityErrorCodes.OtpTooManyAttempts]);
+                break;
+            case "api/v1/auth/refresh":
+                Error(operation, "401", [IdentityErrorCodes.RefreshTokenInvalid, IdentityErrorCodes.RefreshTokenReused]);
+                Error(operation, "429", [ApiErrorCodes.RateLimited]);
+                break;
+        }
     }
 
     private static void Error(OpenApiOperation operation, string status, IReadOnlyCollection<string> codes)

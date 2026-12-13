@@ -15,13 +15,14 @@ public sealed class ScheduleController(IAcademicSessionService sessionService) :
     public async Task<ActionResult<IReadOnlyCollection<SessionResult>>> GetSchedule(
         [FromQuery] DateTime fromUtc,
         [FromQuery] DateTime toUtc,
+        [FromQuery] Guid? classId, [FromQuery] Guid? teacherMembershipId,
         CancellationToken cancellationToken) =>
         Ok(await sessionService.GetScheduleAsync(
             AuthenticatedSession.GetUserId(User),
             AuthenticatedSession.GetSessionId(User),
             fromUtc,
             toUtc,
-            cancellationToken));
+            cancellationToken, classId, teacherMembershipId));
 
     [HttpPost("classes/{classId:guid}/schedule-rules")]
     [ProducesResponseType<ScheduleRuleResult>(StatusCodes.Status201Created)]

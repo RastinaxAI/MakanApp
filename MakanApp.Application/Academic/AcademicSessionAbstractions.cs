@@ -43,7 +43,7 @@ public interface IAcademicSessionService
         Guid userSessionId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null);
 
     Task<ScheduleRuleResult> CreateScheduleRuleAsync(
         Guid userId,
@@ -151,28 +151,28 @@ public interface IAcademicSessionStore
         Guid organizationId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null);
 
     Task<IReadOnlyCollection<SessionWithClassRecord>> GetScheduleForTeacherAsync(
         Guid organizationId,
         Guid membershipId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null);
 
     Task<IReadOnlyCollection<SessionWithClassRecord>> GetScheduleForStudentAsync(
         Guid organizationId,
         Guid userId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null);
 
     Task<IReadOnlyCollection<SessionWithClassRecord>> GetScheduleForLearnerAsync(
         Guid organizationId,
         Guid learnerOrganizationPersonId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null);
 
     Task<Enrollment?> GetEnrollmentForAttendanceAsync(
         Guid organizationId,

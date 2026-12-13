@@ -74,13 +74,7 @@ public sealed partial class AiChatService(IAccessContextResolver accessContextRe
         var context = await accessContextResolver.ResolveAsync(userId, sessionId, ct);
         var learner = await Learner(context, userId, sessionId, ct);
         var result = await conversations.ReadHistoryAsync(userId, conversationId, null, AiConversationIdentity.Fingerprint(context, learner),
-            async (state, token) =>
-            {
-                await EnsureCurrent(context, learner, userId, sessionId, token);
-                await educationalContext.ReauthorizeHistoryAsync(context, learner, state.EducationalClassIds, token);
-                await EnsureCurrent(context, learner, userId, sessionId, token);
-                await sources.ReauthorizeHistoryAsync(userId, sessionId, state.SourcePins, null, token);
-            }, ct);
+            (state, token) => AuthorizeHistory(context, learner, state, token), ct);
         return new(result.State.ConversationId.ToString("N"), result.History);
     }
 

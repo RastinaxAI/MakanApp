@@ -12,9 +12,21 @@ public sealed class AiInvocationOperationTransformer(AiUsageOptions aiUsage) : I
         operation.Responses ??= new();
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
-        if (route.StartsWith("api/v1/ai/conversations/", StringComparison.Ordinal))
+        if (route == "api/v1/ai/conversations" || route.StartsWith("api/v1/ai/conversations/", StringComparison.Ordinal))
         {
-            operation.Description = "پنجرهٔ تاریخچهٔ کاملِ خود مالک در Assistant Context جاری؛ حداکثر ۲۰ turn و ۱۲۰۰۰ کاراکتر. مالک/بافت نامنطبق 404؛ revoke دسترسی آینده را قطع می‌کند. هیچ مسیر Admin یا تاریخچهٔ Messenger ندارد.";
+            operation.Description = route switch
+            {
+                "api/v1/ai/conversations" => "فهرست خصوصی زمینهٔ جاری، به ترتیب فعالیت و شناسهٔ نزولی. برای صفحهٔ بعد UpdatedAtUtc و ConversationId از next را با هم بفرستید.",
+                "api/v1/ai/conversations/{conversationId}/transcript" => "زوج‌های تکمیل‌شدهٔ همان مالک، جدیدتر به قدیمی‌تر. nextBeforeSequence صفحهٔ قدیمی‌تر را برمی‌گرداند. دسترسی منبع و کلاس در هر خواندن بررسی می‌شود.",
+                _ => "پنجرهٔ زمینهٔ مدل در گفت‌وگوی مجاز مالک؛ حداکثر ۲۰ نوبت و ۱۲۰۰۰ کاراکتر."
+            };
+            var limit = operation.Parameters?.OfType<OpenApiParameter>().SingleOrDefault(p => p.Name == "limit");
+            if (limit is not null)
+            {
+                limit.MutableSchema().Minimum = "1";
+                limit.MutableSchema().Maximum = "25";
+                limit.MutableSchema().Default = JsonValue.Create(10);
+            }
             return Task.CompletedTask;
         }
         if (!route.StartsWith("api/v1/ai/", StringComparison.Ordinal) || route == "api/v1/ai/sources/preflight" ||

@@ -31,6 +31,7 @@ public sealed record CreateClassCommand(
     bool ActivateImmediately,
     Guid ClientOperationId);
 
+public sealed record ActivateClassCommand(string ExpectedVersion);
 public sealed record UpdateClassSettingsCommand(string Title, int Capacity, string ExpectedVersion, string Reason);
 public sealed record EndTeacherAssignmentCommand(string ExpectedVersion);
 

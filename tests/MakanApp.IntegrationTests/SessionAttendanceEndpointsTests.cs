@@ -145,6 +145,18 @@ public sealed class SessionAttendanceEndpointsTests(MakanAppWebApplicationFactor
         var visible = Assert.Single(schedule);
         Assert.Equal(visibleSessionId, visible.Id);
         Assert.DoesNotContain(schedule, session => session.Id == hiddenSessionId);
+        var teacherOrg = await factory.CreateOrganizationAsync(NewOrganizationName());
+        var foreign = await factory.CreateAcademicClassAsync(teacherOrg);
+        using var teacherClient = factory.CreateClient();
+        var teacher = await CreateAuthenticatedUserAsync(teacherClient);
+        var membershipTeacher = await factory.CreateMembershipAsync(teacher.User.Id, organizationId, OrganizationRole.Teacher);
+        await factory.CreateTeacherAssignmentAsync(organizationId, enrolledClass.ClassId, membershipTeacher.MembershipId);
+        var url = ScheduleUrl(startUtc.AddHours(-1), startUtc.AddHours(4));
+        foreach (var filter in new[] { $"classId={enrolledClass.ClassId}", $"teacherMembershipId={membershipTeacher.MembershipId}",
+            $"classId={enrolledClass.ClassId}&teacherMembershipId={membershipTeacher.MembershipId}" })
+            Assert.Equal(visibleSessionId, Assert.Single((await client.GetFromJsonAsync<SessionResult[]>(url + "&" + filter, JsonOptions))!).Id);
+        foreach (var filter in new[] { $"classId={foreign.ClassId}", $"classId={unrelatedClass.ClassId}", $"teacherMembershipId={Guid.NewGuid()}" })
+            Assert.Empty((await client.GetFromJsonAsync<SessionResult[]>(url + "&" + filter, JsonOptions))!);
     }
 
     [Fact]

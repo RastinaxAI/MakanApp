@@ -50,8 +50,8 @@ public sealed partial class EfAcademicSessionStore
         Guid organizationId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken) =>
-        await CreateScheduleQuery(organizationId, fromUtc, toUtc)
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null) =>
+        await CreateScheduleQuery(organizationId, fromUtc, toUtc, classId, teacherMembershipId)
             .AsNoTracking()
             .ToArrayAsync(cancellationToken);
 
@@ -60,9 +60,9 @@ public sealed partial class EfAcademicSessionStore
         Guid membershipId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null) =>
         await (
-            from session in _dbContext.AcademicSessions
+            from session in FilteredSessions(classId, teacherMembershipId)
             join academicClass in _dbContext.Classes
                 on new { session.OrganizationId, Id = session.ClassId }
                 equals new { academicClass.OrganizationId, academicClass.Id }
@@ -85,9 +85,9 @@ public sealed partial class EfAcademicSessionStore
         Guid userId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null) =>
         await (
-            from session in _dbContext.AcademicSessions
+            from session in FilteredSessions(classId, teacherMembershipId)
             join academicClass in _dbContext.Classes
                 on new { session.OrganizationId, Id = session.ClassId }
                 equals new { academicClass.OrganizationId, academicClass.Id }
@@ -121,9 +121,9 @@ public sealed partial class EfAcademicSessionStore
         Guid learnerOrganizationPersonId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null) =>
         await (
-            from session in _dbContext.AcademicSessions
+            from session in FilteredSessions(classId, teacherMembershipId)
             join academicClass in _dbContext.Classes
                 on new { session.OrganizationId, Id = session.ClassId }
                 equals new { academicClass.OrganizationId, academicClass.Id }
@@ -141,11 +141,22 @@ public sealed partial class EfAcademicSessionStore
             .AsNoTracking()
             .ToArrayAsync(cancellationToken);
 
+    private IQueryable<Session> FilteredSessions(Guid? classId, Guid? teacherMembershipId)
+    {
+        var query = _dbContext.AcademicSessions.AsQueryable();
+        if (classId.HasValue) query = query.Where(s => s.ClassId == classId);
+        if (teacherMembershipId.HasValue)
+            query = query.Where(s => _dbContext.TeacherAssignments.Any(a =>
+                a.OrganizationId == s.OrganizationId && a.ClassId == s.ClassId && a.TeacherMembershipId == teacherMembershipId &&
+                a.Status == TeacherAssignmentStatus.Active && a.EndedAtUtc == null));
+        return query;
+    }
+
     private IQueryable<SessionWithClassRecord> CreateScheduleQuery(
         Guid organizationId,
         DateTime fromUtc,
-        DateTime toUtc) =>
-        from session in _dbContext.AcademicSessions
+        DateTime toUtc, Guid? classId, Guid? teacherMembershipId) =>
+        from session in FilteredSessions(classId, teacherMembershipId)
         join academicClass in _dbContext.Classes
             on new { session.OrganizationId, Id = session.ClassId }
             equals new { academicClass.OrganizationId, academicClass.Id }

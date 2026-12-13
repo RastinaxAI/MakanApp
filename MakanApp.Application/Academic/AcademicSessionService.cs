@@ -148,7 +148,7 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
         Guid userSessionId,
         DateTime fromUtc,
         DateTime toUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Guid? classId = null, Guid? teacherMembershipId = null)
     {
         ValidateScheduleRange(fromUtc, toUtc);
         var context = await GetOrganizationContextAsync(userId, userSessionId, cancellationToken);
@@ -159,26 +159,26 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
                 organizationId,
                 fromUtc,
                 toUtc,
-                cancellationToken),
+                cancellationToken, classId, teacherMembershipId),
             OrganizationRole.Teacher => await _store.GetScheduleForTeacherAsync(
                 organizationId,
                 context.MembershipId!.Value,
                 fromUtc,
                 toUtc,
-                cancellationToken),
+                cancellationToken, classId, teacherMembershipId),
             OrganizationRole.Student => await _store.GetScheduleForStudentAsync(
                 organizationId,
                 userId,
                 fromUtc,
                 toUtc,
-                cancellationToken),
+                cancellationToken, classId, teacherMembershipId),
             OrganizationRole.Parent when context.SubjectOrganizationPersonId.HasValue =>
                 await _store.GetScheduleForLearnerAsync(
                     organizationId,
                     context.SubjectOrganizationPersonId.Value,
                     fromUtc,
                     toUtc,
-                    cancellationToken),
+                    cancellationToken, classId, teacherMembershipId),
             _ => throw SessionNotFound()
         };
 

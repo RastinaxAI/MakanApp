@@ -56,10 +56,9 @@ public interface IAcademicService
         Guid teacherAssignmentId,
         CancellationToken cancellationToken, string? expectedVersion = null);
 
-    Task<IReadOnlyCollection<ClassResult>> GetClassesAsync(
-        Guid userId,
-        Guid sessionId,
-        CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<ClassResult>> GetClassesAsync(Guid userId, Guid sessionId, CancellationToken ct,
+        int? page = null, int? pageSize = null, Guid? classId = null);
+    Task<ClassResult> ActivateClassAsync(Guid userId, Guid sessionId, Guid classId, ActivateClassCommand command, CancellationToken ct);
 }
 
 public interface IAcademicTransaction : IAsyncDisposable
@@ -129,19 +128,8 @@ public interface IAcademicStore
         Guid teacherAssignmentId,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForManagerAsync(
-        Guid organizationId,
-        CancellationToken cancellationToken);
-
-    Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForTeacherAsync(
-        Guid organizationId,
-        Guid teacherMembershipId,
-        CancellationToken cancellationToken);
-
-    Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForStudentAsync(
-        Guid organizationId,
-        Guid userId,
-        CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<AcademicClassRecord>> GetVisibleClassesAsync(AccessContext context, Guid? classId,
+        SchoolPageQuery? page, CancellationToken ct);
 
     void Add(AcademicPeriod academicPeriod);
     void Add(Course course);

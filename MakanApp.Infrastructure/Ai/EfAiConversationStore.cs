@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Ai;
 
-public sealed class EfAiConversationStore(MakanDbContext db, TimeProvider clock) : IAiConversationStore
+public sealed partial class EfAiConversationStore(MakanDbContext db, TimeProvider clock) : IAiConversationStore
 {
     public async Task<AiConversationState> OpenAsync(Guid user, Guid? conversation, Guid operation, byte[] binding, byte[] intentHash,
         Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct)

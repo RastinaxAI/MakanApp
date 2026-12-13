@@ -365,37 +365,38 @@ public sealed class AcademicService(
         return ToResult(assignment);
     }
 
-    public async Task<IReadOnlyCollection<ClassResult>> GetClassesAsync(
-        Guid userId,
-        Guid sessionId,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyCollection<ClassResult>> GetClassesAsync(Guid userId, Guid sessionId,
+        CancellationToken ct, int? page = null, int? pageSize = null, Guid? classId = null)
     {
-        var context = await accessContextResolver.ResolveAsync(userId, sessionId, cancellationToken);
-        if (context.WorkspaceType != WorkspaceType.Organization ||
-            !context.OrganizationId.HasValue ||
-            !context.MembershipId.HasValue ||
-            !context.ActiveRole.HasValue)
-        {
+        var context = await accessContextResolver.ResolveAsync(userId, sessionId, ct);
+        if (context.WorkspaceType != WorkspaceType.Organization || context.OrganizationId is null ||
+            context.MembershipId is null || context.ActiveRole is not (OrganizationRole.Manager or OrganizationRole.Teacher or OrganizationRole.Student))
             throw AcademicReadNotAllowed();
-        }
-
-        var records = context.ActiveRole.Value switch
-        {
-            OrganizationRole.Manager => await store.GetClassesForManagerAsync(
-                context.OrganizationId.Value,
-                cancellationToken),
-            OrganizationRole.Teacher => await store.GetClassesForTeacherAsync(
-                context.OrganizationId.Value,
-                context.MembershipId.Value,
-                cancellationToken),
-            OrganizationRole.Student => await store.GetClassesForStudentAsync(
-                context.OrganizationId.Value,
-                userId,
-                cancellationToken),
-            _ => throw AcademicReadNotAllowed()
-        };
-
+        var paging = page.HasValue || pageSize.HasValue
+            ? SchoolQueryValidation.Normalize(new SchoolPageQuery(Page: page ?? 1, PageSize: pageSize ?? 25))
+            : null;
+        var records = await store.GetVisibleClassesAsync(context, classId, paging, ct);
         return records.Select(ToResult).ToArray();
+    }
+
+    public async Task<ClassResult> ActivateClassAsync(Guid userId, Guid sessionId, Guid classId, ActivateClassCommand command, CancellationToken ct)
+    {
+        var context = await GetManagerContextAsync(userId, sessionId, ct);
+        var organizationId = context.OrganizationId!.Value;
+        await using var transaction = await store.BeginSerializableTransactionAsync(ct);
+        var classroom = await store.GetClassForUpdateAsync(organizationId, classId, ct) ?? throw ClassNotFound();
+        await store.EnsureManagerForUpdateAsync(context, ct);
+        CheckVersion(classroom.RowVersion, command.ExpectedVersion);
+        if (classroom.Status != ClassStatus.Draft)
+            throw new AcademicException(AcademicErrorCodes.ClassSettingsConflict, "فقط کلاس پیش‌نویس قابل فعال‌سازی است.");
+        var period = await store.GetAcademicPeriodAsync(organizationId, classroom.AcademicPeriodId, ct);
+        var course = await store.GetCourseAsync(organizationId, classroom.CourseId, ct);
+        if (period?.IsActive != true || course?.IsActive != true)
+            throw new AcademicException(AcademicErrorCodes.ClassSettingsConflict, "ترم و درس کلاس باید فعال باشند.");
+        classroom.Activate(UtcNow());
+        await store.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return ToResult(classroom, period.Title, course.Title);
     }
 
     private async Task<AccessContext> GetManagerContextAsync(

@@ -161,112 +161,37 @@ public sealed class EfAcademicStore(MakanDbContext dbContext, MakanApp.Infrastru
                 $"SELECT * FROM [academic].[TeacherAssignments] WITH (UPDLOCK, HOLDLOCK) WHERE [OrganizationId] = {organizationId} AND [ClassId] = {classId} AND [Id] = {teacherAssignmentId}")
             .SingleOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForManagerAsync(
-        Guid organizationId,
-        CancellationToken cancellationToken) =>
-        await (
-            from academicClass in dbContext.Classes
-            join period in dbContext.AcademicPeriods
-                on new { academicClass.OrganizationId, Id = academicClass.AcademicPeriodId }
-                equals new { period.OrganizationId, period.Id }
-            join course in dbContext.Courses
-                on new { academicClass.OrganizationId, Id = academicClass.CourseId }
-                equals new { course.OrganizationId, course.Id }
-            where academicClass.OrganizationId == organizationId
-            orderby academicClass.Title, academicClass.Id
-            select new AcademicClassRecord(
-                academicClass.Id,
-                academicClass.OrganizationId,
-                academicClass.AcademicPeriodId,
-                period.Title,
-                academicClass.CourseId,
-                course.Title,
-                academicClass.Title,
-                academicClass.Capacity,
-                academicClass.Status, academicClass.RowVersion))
-            .AsNoTracking()
-            .ToArrayAsync(cancellationToken);
-
-    public async Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForTeacherAsync(
-        Guid organizationId,
-        Guid teacherMembershipId,
-        CancellationToken cancellationToken) =>
-        await (
-            from assignment in dbContext.TeacherAssignments
-            join academicClass in dbContext.Classes
-                on new { assignment.OrganizationId, Id = assignment.ClassId }
-                equals new { academicClass.OrganizationId, academicClass.Id }
-            join period in dbContext.AcademicPeriods
-                on new { academicClass.OrganizationId, Id = academicClass.AcademicPeriodId }
-                equals new { period.OrganizationId, period.Id }
-            join course in dbContext.Courses
-                on new { academicClass.OrganizationId, Id = academicClass.CourseId }
-                equals new { course.OrganizationId, course.Id }
-            where assignment.OrganizationId == organizationId &&
-                  assignment.TeacherMembershipId == teacherMembershipId &&
-                  assignment.Status == TeacherAssignmentStatus.Active &&
-                  assignment.EndedAtUtc == null &&
-                  academicClass.Status == ClassStatus.Active &&
-                  academicClass.EndedAtUtc == null
-            orderby academicClass.Title, academicClass.Id
-            select new AcademicClassRecord(
-                academicClass.Id,
-                academicClass.OrganizationId,
-                academicClass.AcademicPeriodId,
-                period.Title,
-                academicClass.CourseId,
-                course.Title,
-                academicClass.Title,
-                academicClass.Capacity,
-                academicClass.Status, academicClass.RowVersion))
-            .AsNoTracking()
-            .ToArrayAsync(cancellationToken);
-
-    public async Task<IReadOnlyCollection<AcademicClassRecord>> GetClassesForStudentAsync(
-        Guid organizationId,
-        Guid userId,
-        CancellationToken cancellationToken) =>
-        await (
-            from enrollment in dbContext.Enrollments
-            join organizationPerson in dbContext.OrganizationPersons
-                on new
-                {
-                    enrollment.OrganizationId,
-                    Id = enrollment.LearnerOrganizationPersonId
-                }
-                equals new { organizationPerson.OrganizationId, organizationPerson.Id }
-            from user in dbContext.Users
-            join academicClass in dbContext.Classes
-                on new { enrollment.OrganizationId, Id = enrollment.ClassId }
-                equals new { academicClass.OrganizationId, academicClass.Id }
-            join period in dbContext.AcademicPeriods
-                on new { academicClass.OrganizationId, Id = academicClass.AcademicPeriodId }
-                equals new { period.OrganizationId, period.Id }
-            join course in dbContext.Courses
-                on new { academicClass.OrganizationId, Id = academicClass.CourseId }
-                equals new { course.OrganizationId, course.Id }
-            where user.Id == userId &&
-                  user.PersonId == organizationPerson.PersonId &&
-                  enrollment.OrganizationId == organizationId &&
-                  enrollment.Status == EnrollmentStatus.Active &&
-                  enrollment.EndedAtUtc == null &&
-                  organizationPerson.Status == OrganizationPersonStatus.Active &&
-                  organizationPerson.EndedAtUtc == null &&
-                  academicClass.Status == ClassStatus.Active &&
-                  academicClass.EndedAtUtc == null
-            orderby academicClass.Title, academicClass.Id
-            select new AcademicClassRecord(
-                academicClass.Id,
-                academicClass.OrganizationId,
-                academicClass.AcademicPeriodId,
-                period.Title,
-                academicClass.CourseId,
-                course.Title,
-                academicClass.Title,
-                academicClass.Capacity,
-                academicClass.Status, academicClass.RowVersion))
-            .AsNoTracking()
-            .ToArrayAsync(cancellationToken);
+    public async Task<IReadOnlyCollection<AcademicClassRecord>> GetVisibleClassesAsync(AccessContext context,
+        Guid? classId, SchoolPageQuery? page, CancellationToken ct)
+    {
+        var classes = dbContext.Classes.AsNoTracking().Where(c => c.OrganizationId == context.OrganizationId);
+        if (classId.HasValue) classes = classes.Where(c => c.Id == classId);
+        if (context.ActiveRole != OrganizationRole.Manager)
+            classes = classes.Where(c => c.Status == ClassStatus.Active && c.EndedAtUtc == null);
+        classes = context.ActiveRole switch
+        {
+            OrganizationRole.Manager => classes,
+            OrganizationRole.Teacher => classes.Where(c => dbContext.TeacherAssignments.Any(a =>
+                a.OrganizationId == c.OrganizationId && a.ClassId == c.Id && a.TeacherMembershipId == context.MembershipId &&
+                a.Status == TeacherAssignmentStatus.Active && a.EndedAtUtc == null)),
+            OrganizationRole.Student => classes.Where(c => (
+                from e in dbContext.Enrollments
+                join p in dbContext.OrganizationPersons on new { e.OrganizationId, Id = e.LearnerOrganizationPersonId } equals new { p.OrganizationId, p.Id }
+                join u in dbContext.Users on p.PersonId equals u.PersonId
+                where e.OrganizationId == c.OrganizationId && e.ClassId == c.Id && e.Status == EnrollmentStatus.Active &&
+                    e.EndedAtUtc == null && p.Status == OrganizationPersonStatus.Active && p.EndedAtUtc == null && u.Id == context.UserId
+                select e.Id).Any()),
+            _ => throw new AcademicException(AcademicErrorCodes.AcademicReadNotAllowed, "نقش جاری اجازهٔ خواندن کلاس را ندارد.")
+        };
+        var query = from c in classes
+            join period in dbContext.AcademicPeriods on new { c.OrganizationId, Id = c.AcademicPeriodId } equals new { period.OrganizationId, period.Id }
+            join course in dbContext.Courses on new { c.OrganizationId, Id = c.CourseId } equals new { course.OrganizationId, course.Id }
+            orderby c.Title, c.Id
+            select new AcademicClassRecord(c.Id, c.OrganizationId, period.Id, period.Title, course.Id, course.Title,
+                c.Title, c.Capacity, c.Status, c.RowVersion);
+        return page is null ? await query.ToArrayAsync(ct)
+            : await query.Skip((page.Page - 1) * page.PageSize).Take(page.PageSize).ToArrayAsync(ct);
+    }
 
     public void Add(AcademicPeriod academicPeriod) => dbContext.AcademicPeriods.Add(academicPeriod);
     public void Add(Course course) => dbContext.Courses.Add(course);

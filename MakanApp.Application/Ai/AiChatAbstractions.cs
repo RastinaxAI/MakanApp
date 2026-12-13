@@ -13,6 +13,8 @@ public interface IAiChatService
         AiInvocationOptions? invocation = null);
     IAsyncEnumerable<AiChatStreamEvent> StreamChatAsync(Guid userId, Guid sessionId, string correlationId,
         SendAiChatCommand command, CancellationToken cancellationToken, AiInvocationOptions? invocation = null);
+    Task<AiHistoryList> ListAsync(Guid userId, Guid sessionId, int limit, DateTimeOffset? beforeUtc, Guid? beforeId, CancellationToken ct);
+    Task<AiTranscriptPage> TranscriptAsync(Guid userId, Guid sessionId, Guid id, int limit, long? before, CancellationToken ct);
     Task<AiConversationHistoryResult> HistoryAsync(Guid userId, Guid sessionId, Guid conversationId, CancellationToken ct);
 }
 

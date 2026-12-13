@@ -11,8 +11,19 @@ public sealed record AiConversationState(Guid ConversationId, IReadOnlyList<AiCo
 }
 public sealed record AiConversationHistoryResult(string ConversationId, IReadOnlyList<AiHistoryTurn> Turns);
 
+public sealed record AiHistoryPosition(DateTime UpdatedAtUtc, Guid ConversationId);
+public sealed record AiHistoryConversation(Guid ConversationId, DateTime UpdatedAtUtc);
+public sealed record AiHistoryList(string Workspace, Guid? OrganizationId, string? Role, Guid? ClassId,
+    IReadOnlyList<AiHistoryConversation> Items, AiHistoryPosition? Next);
+public sealed record AiTranscriptPair(long Sequence, string UserText, string AssistantText);
+public sealed record AiTranscriptPage(Guid ConversationId, IReadOnlyList<AiTranscriptPair> Items, long? NextBeforeSequence);
+
 public interface IAiConversationStore
 {
+    Task<IReadOnlyList<AiHistoryConversation>> ListAuthorizedAsync(Guid user, byte[] binding, AiHistoryPosition? before,
+        int limit, Func<AiConversationState, CancellationToken, Task<bool>> visible, CancellationToken ct);
+    Task<IReadOnlyList<AiTranscriptPair>> ReadTranscriptAsync(Guid user, Guid id, byte[] binding, long? before,
+        int limit, Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct);
     Task<AiConversationState> OpenAsync(Guid user, Guid? conversation, Guid operation, byte[] binding, byte[] intentHash,
         Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct);
     Task<(AiConversationState State, IReadOnlyList<AiHistoryTurn> History)> ReadHistoryAsync(Guid user, Guid conversation,

@@ -11,6 +11,10 @@ namespace MakanApp.Api.Controllers;
 [Route("api/v1/academic/classes")]
 public sealed class ClassesController(IAcademicService academicService, SchoolReadService schoolReads) : ControllerBase
 {
+    [HttpPost("{classId:guid}/activate")]
+    public async Task<ActionResult<ClassResult>> Activate(Guid classId, ActivateClassCommand command, CancellationToken ct) =>
+        Ok(await academicService.ActivateClassAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), classId, command, ct));
+
     [HttpPatch("{classId:guid}")]
     [ProducesResponseType<ClassResult>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ClassResult>> Update(Guid classId, UpdateClassSettingsCommand command, CancellationToken ct) =>
@@ -44,12 +48,12 @@ public sealed class ClassesController(IAcademicService academicService, SchoolRe
     [HttpGet]
     [ProducesResponseType<IReadOnlyCollection<ClassResult>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyCollection<ClassResult>>> GetClasses(
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, [FromQuery] int? page = null, [FromQuery] int? pageSize = null, [FromQuery] Guid? classId = null)
     {
         var result = await academicService.GetClassesAsync(
             AuthenticatedSession.GetUserId(User),
             AuthenticatedSession.GetSessionId(User),
-            cancellationToken);
+            cancellationToken, page, pageSize, classId);
         return Ok(result);
     }
 

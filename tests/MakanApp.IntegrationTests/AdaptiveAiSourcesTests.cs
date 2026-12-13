@@ -48,6 +48,10 @@ public sealed partial class MessagingEndpointsTests
             (await db.EducationalSources.SingleAsync(x => x.Id == source.SourceId)).Archive(factory.Clock.GetUtcNow().UtcDateTime);
             await db.SaveChangesAsync();
         }
+        var visible = await client.GetFromJsonAsync<AiHistoryList>("/api/v1/ai/conversations", JsonOptions);
+        Assert.DoesNotContain(visible!.Items, item => item.ConversationId == id);
+        using (var denied = await client.GetAsync($"/api/v1/ai/conversations/{id}/transcript"))
+            Assert.Contains(denied.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Conflict });
         using (var denied = await client.GetAsync($"/api/v1/ai/conversations/{id}/history")) Assert.Contains(denied.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Conflict });
         using (var denied = await client.PostAsJsonAsync("/api/v1/ai/chat", new SendAiChatCommand("continue", id), JsonOptions)) Assert.Contains(denied.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Conflict });
         Assert.Equal(0, factory.AiService.ProviderCallCount);

@@ -37,6 +37,21 @@ public sealed partial class MessagingEndpointsTests
         }
         await AdaptiveChat(client, new("followup not duplicated", id));
         var history = Assert.IsAssignableFrom<IReadOnlyList<AiHistoryTurn>>(factory.AiService.LastRequest!.History);
+        var pairs = new List<AiTranscriptPair>();
+        long? before = null;
+        do
+        {
+            var url = $"/api/v1/ai/conversations/{id}/transcript?limit=7";
+            if (before.HasValue) url += $"&beforeSequence={before.Value}";
+            var page = await client.GetFromJsonAsync<AiTranscriptPage>(url, JsonOptions);
+            Assert.NotNull(page);
+            pairs.AddRange(page.Items);
+            before = page.NextBeforeSequence;
+        } while (before.HasValue && pairs.Count <= 44);
+        Assert.Equal(44, pairs.Count);
+        Assert.Equal(44, pairs.Select(p => p.Sequence).Distinct().Count());
+        Assert.Contains(pairs, p => p.AssistantText.Length == 4001);
+        Assert.Equal("current", pairs[^1].UserText);
         Assert.Equal(20, history.Count); Assert.Equal("q15", history[0].Text); Assert.Equal("a24", history[^1].Text);
         Assert.All(history, turn => Assert.InRange(AiConversationTurn.CharacterCount(turn.Text), 1, 4000));
         Assert.InRange(history.Sum(turn => AiConversationTurn.CharacterCount(turn.Text)), 1, 12000);
@@ -87,6 +102,24 @@ public sealed partial class MessagingEndpointsTests
         var id = Guid.NewGuid(); using var response = await client.PostAsJsonAsync("/api/v1/ai/chat/stream", new SendAiChatCommand("scoped", id), JsonOptions);
         response.EnsureSuccessStatusCode(); Assert.Contains("event: done", await response.Content.ReadAsStringAsync());
         Assert.Equal(role.ToString(), factory.AiService.LastRequest!.Actor.Role); Assert.Equal(scenario.OrganizationId.ToString("D"), factory.AiService.LastRequest.Scope.OrganizationId);
+        using (var personal = KnowledgeClient(host, original))
+        {
+            var organizationContext = await client.GetFromJsonAsync<AssistantContextResult>("/api/v1/ai/assistant-context", JsonOptions);
+            using var switched = await personal.PutAsJsonAsync("/api/v1/ai/assistant-context",
+                new SelectAssistantContextCommand(AssistantDataContextKind.Personal, Guid.NewGuid(), ExpectedVersion: organizationContext!.Version), JsonOptions);
+            switched.EnsureSuccessStatusCode();
+            var personalList = await personal.GetFromJsonAsync<AiHistoryList>("/api/v1/ai/conversations", JsonOptions);
+            Assert.DoesNotContain(personalList!.Items, item => item.ConversationId == id);
+            using var concealed = await personal.GetAsync($"/api/v1/ai/conversations/{id}/transcript");
+            Assert.Equal(HttpStatusCode.NotFound, concealed.StatusCode);
+        }
+        var current = await client.GetFromJsonAsync<AssistantContextResult>("/api/v1/ai/assistant-context", JsonOptions);
+        using (var restored = await client.PutAsJsonAsync("/api/v1/ai/assistant-context",
+            new SelectAssistantContextCommand(role == OrganizationRole.Parent ? AssistantDataContextKind.Organization : AssistantDataContextKind.OrganizationClass,
+                Guid.NewGuid(), membership, role, child, role == OrganizationRole.Parent ? null : scenario.ClassId, current!.Version), JsonOptions))
+            restored.EnsureSuccessStatusCode();
+        var own = await client.GetFromJsonAsync<AiHistoryList>("/api/v1/ai/conversations", JsonOptions);
+        Assert.Contains(own!.Items, c => c.ConversationId == id);
         if (role == OrganizationRole.Student) await factory.EndEnrollmentAsync(scenario.EnrollmentId);
         else if (role == OrganizationRole.Teacher) await factory.EndTeacherAssignmentAsync(scenario.TeacherAssignmentId);
         else if (role == OrganizationRole.Parent) await factory.RevokeGuardianRelationAsync(guardian!.Value);
@@ -94,6 +127,12 @@ public sealed partial class MessagingEndpointsTests
         var count = factory.AiService.ProviderCallCount;
         using var denied = await client.GetAsync($"/api/v1/ai/conversations/{id}/history");
         Assert.Contains(denied.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.NotFound });
+        using var transcript = await client.GetAsync($"/api/v1/ai/conversations/{id}/transcript");
+        Assert.Contains(transcript.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.NotFound });
+        using var list = await client.GetAsync("/api/v1/ai/conversations");
+        if (list.IsSuccessStatusCode)
+            Assert.DoesNotContain((await list.Content.ReadFromJsonAsync<AiHistoryList>(JsonOptions))!.Items, c => c.ConversationId == id);
+        else Assert.Contains(list.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.NotFound });
         Assert.Equal(count, factory.AiService.ProviderCallCount);
     }
 }

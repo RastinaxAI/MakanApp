@@ -9,6 +9,20 @@ namespace MakanApp.Api.Controllers;
 
 public sealed partial class AiController
 {
+    [HttpGet("conversations")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult<AiHistoryList>> Conversations(CancellationToken ct, [FromQuery] int limit = 10,
+        [FromQuery] DateTimeOffset? beforeUtc = null, [FromQuery] Guid? beforeId = null) =>
+        Ok(await chatService.ListAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User),
+            limit, beforeUtc, beforeId, ct));
+
+    [HttpGet("conversations/{conversationId:guid}/transcript")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult<AiTranscriptPage>> Transcript(Guid conversationId, CancellationToken ct,
+        [FromQuery] int limit = 10, [FromQuery] long? beforeSequence = null) =>
+        Ok(await chatService.TranscriptAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User),
+            conversationId, limit, beforeSequence, ct));
+
     [HttpGet("conversations/{conversationId:guid}/history")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None, VaryByHeader = "Authorization")]
     [ProducesResponseType<AiConversationHistoryResult>(StatusCodes.Status200OK)]
