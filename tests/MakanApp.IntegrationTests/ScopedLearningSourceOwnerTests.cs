@@ -5,6 +5,7 @@ using MakanApp.Application.Knowledge;
 using MakanApp.Domain.Commerce;
 using MakanApp.Domain.Knowledge;
 using MakanApp.Domain.Organization;
+using MakanApp.Infrastructure.Ai;
 using MakanApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,6 +42,10 @@ public sealed partial class MessagingEndpointsTests
         Assert.Equal(member, snapshot.Read.Principal.MembershipId);
         Assert.Equal(file.Id, Assert.Single(Assert.Single(snapshot.Read.Publications).Versions).FileId);
         Assert.Equal(kind, published.PrivateKind);
+        var authority = ScopedWireContract.Map(snapshot);
+        Assert.Equal("private_ownership", Assert.Single(authority.Relations));
+        Assert.Equal(user, Assert.Single(authority.Publications).OwnerUserId);
+        Assert.Equal(snapshot.Read.Principal.StudentId, authority.Principal.OrganizationPersonId);
         await Assert.ThrowsAsync<AiServiceException>(() => reader.PrepareAsync(user, session, scoped, [new(legacy.SourceId, 1)], default));
         var (managerSession, _) = await SelectScopedClass(s.Manager, s.ManagerId, s.OrganizationId, OrganizationRole.Manager, s.ClassId);
         await Assert.ThrowsAsync<AiServiceException>(() => reader.PrepareAsync(s.ManagerId, managerSession, scoped, [new(published.SourceId, 1)], default));
@@ -77,6 +82,11 @@ public sealed partial class MessagingEndpointsTests
         var snapshot = await reader.PrepareAsync(actor.UserId, session, ScopedLearningSourceKind.ClassShared, [new(first.SourceId,1)], default);
         Assert.Equal(firstChild, snapshot.Read.Principal.SelectedChildId);
         Assert.Null(snapshot.Read.Principal.StudentId);
+        var authority = ScopedWireContract.Map(snapshot);
+        Assert.Equal(firstChild, authority.Principal.SelectedChildId);
+        Assert.Null(authority.Principal.TeacherId);
+        Assert.Equal(new[] { "parent_child", "parent_selected_class" }, authority.Relations);
+        Assert.Equal(first.SourceId, Assert.Single(authority.AllowedPublications).SourceId);
         await Assert.ThrowsAsync<AiServiceException>(() => reader.PrepareAsync(actor.UserId, session, ScopedLearningSourceKind.ClassShared,
             [new(first.SourceId,1), new(second.SourceId,1)], default));
         foreach (var kind in new[] { ScopedLearningSourceKind.TeacherPrivate, ScopedLearningSourceKind.StudentPersonal })

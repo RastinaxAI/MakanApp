@@ -1,0 +1,1042 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "scoped-v1"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "stream"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "prepare",
+            "consume",
+            "next"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "authorization_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "content_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "snapshot_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "version",
+        "correlation_id",
+        "request_id",
+        "mode",
+        "operation",
+        "sequence",
+        "authorization_revision",
+        "content_revision",
+        "snapshot_revision"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "prepare"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sequence": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "consume"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sequence": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "next"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 256
+              },
+              "mode": {
+                "const": "stream"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "published_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "file_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "index_revision": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._:-]{1,128}$",
+          "maxLength": 128
+        },
+        "extracted_text_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "chunk_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._:-]{1,128}$",
+          "maxLength": 128
+        },
+        "chunk_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "requires_visual_context": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_id",
+        "published_version",
+        "file_id",
+        "sha256",
+        "index_revision",
+        "extracted_text_sha256",
+        "chunk_id",
+        "chunk_sha256",
+        "page",
+        "requires_visual_context"
+      ]
+    },
+    "Principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actor_user_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "effective_role": {
+          "type": "string",
+          "enum": [
+            "Teacher",
+            "Parent",
+            "Student",
+            "Manager"
+          ]
+        },
+        "organization_person_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "teacher_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "student_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_child_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_class_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "school_id": {
+          "const": null
+        }
+      },
+      "required": [
+        "actor_user_id",
+        "organization_id",
+        "membership_id",
+        "effective_role",
+        "organization_person_id",
+        "teacher_id",
+        "student_id",
+        "selected_child_id",
+        "selected_class_id",
+        "school_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effective_role": {
+                "const": "Teacher"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "teacher_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "maxLength": 36,
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              "student_id": {
+                "const": null
+              },
+              "organization_person_id": {
+                "const": null
+              },
+              "selected_child_id": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_role": {
+                "const": "Parent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "teacher_id": {
+                "const": null
+              },
+              "student_id": {
+                "const": null
+              },
+              "organization_person_id": {
+                "const": null
+              },
+              "selected_child_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "maxLength": 36,
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_role": {
+                "const": "Student"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "teacher_id": {
+                "const": null
+              },
+              "student_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "maxLength": 36,
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              "organization_person_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "maxLength": 36,
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              "selected_child_id": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_role": {
+                "const": "Manager"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "teacher_id": {
+                "const": null
+              },
+              "student_id": {
+                "const": null
+              },
+              "organization_person_id": {
+                "const": null
+              },
+              "selected_child_id": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "File": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "file_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "uploaded_by_user_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "uploaded_by_role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "Teacher",
+                "Parent",
+                "Student",
+                "Manager"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "maxLength": 64
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "content_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127
+        },
+        "created_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,7})?Z$"
+        }
+      },
+      "required": [
+        "number",
+        "file_id",
+        "uploaded_by_user_id",
+        "uploaded_by_role",
+        "sha256",
+        "size_bytes",
+        "content_type",
+        "created_at_utc"
+      ]
+    },
+    "Publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "published_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "created_by_user_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "owner_user_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "maxLength": 36,
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "published_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,7})?Z$"
+        },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source_id",
+        "published_version",
+        "created_by_user_id",
+        "owner_user_id",
+        "title",
+        "published_at_utc",
+        "versions"
+      ]
+    },
+    "Pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        "published_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "required": [
+        "source_id",
+        "published_version"
+      ]
+    },
+    "Authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issued_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,7})?Z$"
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,7})?Z$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TeacherPrivate",
+            "StudentPersonal",
+            "ClassShared"
+          ]
+        },
+        "principal": {
+          "$ref": "#/$defs/Principal"
+        },
+        "relations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "private_ownership",
+              "teacher_assignment",
+              "manager_class",
+              "parent_child",
+              "parent_selected_class",
+              "student_enrollment"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "allowed_publications": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Pin"
+          },
+          "uniqueItems": true
+        },
+        "publications": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Publication"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "issued_at_utc",
+        "expires_at_utc",
+        "kind",
+        "principal",
+        "relations",
+        "allowed_publications",
+        "publications"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ClassShared"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "principal": {
+                "properties": {
+                  "selected_class_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    "maxLength": 36,
+                    "not": {
+                      "const": "00000000-0000-0000-0000-000000000000"
+                    }
+                  }
+                }
+              },
+              "publications": {
+                "items": {
+                  "properties": {
+                    "owner_user_id": {
+                      "const": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ClassShared"
+              },
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Teacher"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relations": {
+                "const": [
+                  "teacher_assignment"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ClassShared"
+              },
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Manager"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relations": {
+                "const": [
+                  "manager_class"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ClassShared"
+              },
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Parent"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relations": {
+                "const": [
+                  "parent_child",
+                  "parent_selected_class"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ClassShared"
+              },
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Student"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relations": {
+                "const": [
+                  "student_enrollment"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "TeacherPrivate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Teacher"
+                  }
+                }
+              },
+              "relations": {
+                "const": [
+                  "private_ownership"
+                ]
+              },
+              "publications": {
+                "items": {
+                  "properties": {
+                    "owner_user_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "maxLength": 36,
+                      "not": {
+                        "const": "00000000-0000-0000-0000-000000000000"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "StudentPersonal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "principal": {
+                "properties": {
+                  "effective_role": {
+                    "const": "Student"
+                  }
+                }
+              },
+              "relations": {
+                "const": [
+                  "private_ownership"
+                ]
+              },
+              "publications": {
+                "items": {
+                  "properties": {
+                    "owner_user_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                      "maxLength": 36,
+                      "not": {
+                        "const": "00000000-0000-0000-0000-000000000000"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "authority": {
+      "$ref": "#/$defs/Authority"
+    },
+    "question": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "binding",
+    "authority",
+    "question",
+    "evidence"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "properties": {
+              "operation": {
+                "const": "prepare"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "const": []
+          },
+          "question": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "properties": {
+              "operation": {
+                "const": "consume"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "properties": {
+              "operation": {
+                "const": "next"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "question": {
+            "const": null
+          },
+          "evidence": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

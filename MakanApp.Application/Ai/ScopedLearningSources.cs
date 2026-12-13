@@ -15,7 +15,7 @@ public sealed record ScopedSourceFileVersion(int Number, Guid FileId, Guid Uploa
     string Sha256, long SizeBytes, string ContentType, DateTime CreatedAtUtc);
 
 public sealed record ScopedPublication(Guid SourceId, int Version, string Title, DateTime PublishedAtUtc,
-    ImmutableArray<ScopedSourceFileVersion> Versions);
+    ImmutableArray<ScopedSourceFileVersion> Versions, Guid CreatedByUserId);
 
 public sealed record ScopedSourceRead(ScopedSourcePrincipal Principal, string AuthorizationRevision,
     string ContentRevision, DateTimeOffset SessionExpiresAtUtc, ImmutableArray<ScopedPublication> Publications);
@@ -43,7 +43,7 @@ public sealed class ScopedSourceSnapshot
 
     public ScopedSourceRead Read { get; }
     public ScopedLearningSourceKind Kind { get; }
-    internal ImmutableArray<KnowledgeSourceVersion> Selection { get; }
+    public ImmutableArray<KnowledgeSourceVersion> Selection { get; }
     public DateTimeOffset IssuedAtUtc { get; }
     public DateTimeOffset ExpiresAtUtc { get; }
     public string SnapshotRevision { get; }

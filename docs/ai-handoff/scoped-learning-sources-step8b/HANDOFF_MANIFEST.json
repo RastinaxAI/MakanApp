@@ -1,0 +1,384 @@
+{
+  "contract": "scoped-v1",
+  "status": "BACKEND_VALIDATED_PENDING_AI_REVIEW",
+  "dateTehran": "2026-12-13",
+  "baseline": "037caf4ba04f15d870b7dfec422998be3e507936",
+  "step10a": "37cec93b6611cd08d0038a63a1e338cb805ea005",
+  "branch": "feature/product-v6-backend-alignment",
+  "runtimeSourceFingerprint": "dc134a8ab3a1d13c8df680a82fa08fa84c2a9cfdb08e27c3108968088b2f3e47",
+  "scopeOfFingerprint": "SHA-256 of sorted JSON mapping relative paths to raw SHA-256 for code/config in MakanApp.*, tests, tools/ai, tools/organization and Directory.* (tracked + nonignored, extensions .cs .csproj .json .props .targets .config)",
+  "sourceSha256": {
+    "MakanApp.Application/Ai/ScopedLearningSources.cs": "ec2762b54ece861a91244809d02ef33cebcd1eac36174c2029d43132ccbd9090",
+    "MakanApp.Infrastructure/Ai/EfScopedLearningSourceStore.Publications.cs": "49c3fb9562781e9bf1162330809c65874cc6152d23dc6c426d99fd2faf211a94",
+    "MakanApp.Infrastructure/Ai/ScopedAiTransport.cs": "9974c7f37cd9d4f20441648ba489bcd00eb0bd52971e330c29979a56b238023c",
+    "MakanApp.Infrastructure/Ai/ScopedWireClient.cs": "7c9911df471669c607d95791795c20e87a3f8112715cf2777f24e3c4ad37de2f",
+    "MakanApp.Infrastructure/Ai/ScopedWireContract.cs": "ada1005caa8c9ff3c19a24a2000a9bbf7e87a74c3eddfeabc8aee4743d3fde7b",
+    "MakanApp.Infrastructure/DependencyInjection.cs": "899f6e2c844e77a732e47a6bc5084bb7ffd8de528311c0aaa6853d04c93eac1e",
+    "tests/MakanApp.IntegrationTests/ScopedLearningSourceOwnerTests.cs": "3344d81b8d192f8d496bacf615995d7d4c383be01a846769f554fd6e4707daf8",
+    "tests/MakanApp.IntegrationTests/ScopedLearningSourceVersionTests.cs": "3d1ae0466e5a379cc1dad6151d5c2d9737b5240599146055bfde9b2d0ec998df",
+    "tests/MakanApp.IntegrationTests/ScopedLearningSourcesTests.cs": "6fdb3a3f3adf10b7ef737658481667cdacb5dc8f4da5d8effa1b027b032fe19f",
+    "tests/MakanApp.UnitTests/Ai/ScopedWireCertificateTests.cs": "ca826dc1473f90725a3e321ba195af842ac33eb4793fe3e5886bc2663521ac8f",
+    "tests/MakanApp.UnitTests/Ai/ScopedWireContractTests.cs": "a3b432c1af3ea06a81ca4921e60ca5e7877e1fd479a06cb5413cfad1eb90a06b"
+  },
+  "requiredReferences": {
+    "step7": "82edbdae73b4effa58693382a5bccc8552995b09ab1a217b1978f2b541015c2f",
+    "step6": "4782a6306ab8e518ce40195711ac525e42595841510547c8b1a6a9d0dbb39223",
+    "aiAdapterGuide": "1fce5e0c78a659f3c10bf1d05e8815aa28f5a8e6d7ed3dec00aa673f58df8632",
+    "aiSourceDocument": "fcdd0877ae0b3dc87ec0abd20165aaae57a57de4b491bcfdc6d5e08d73de5b3f",
+    "aiRequirementsPdf": "955c56fe54da7de5a5343079ff94514cdce1fc29c38152bbbd39fccccd244a32",
+    "originalScenarios": "c8f2feb4b0f8773dbe45200ad4ac7859a6701f5b1185d1f145d394803f6d5fe3",
+    "detailedAiReportAvailable": false
+  },
+  "api": {
+    "direction": "backend-to-ai",
+    "method": "POST",
+    "path": "/internal/scoped-learning-sources/v1/exchange",
+    "boundary": "private-mTLS",
+    "enabled": false,
+    "publicApiConnected": false,
+    "deadlineSecondsPerExchange": 35,
+    "maxBytesEachDirection": 1048576,
+    "ttlMaxSeconds": 300
+  },
+  "verification": {
+    "baseline": 4082,
+    "retained": 4082,
+    "added": 43,
+    "focused": {
+      "engineTotals": [
+        16,
+        354,
+        499
+      ],
+      "collector": {
+        "UnitTests": 499,
+        "ArchitectureTests": 16,
+        "IntegrationTests": 354
+      },
+      "collectorResults": {
+        "Passed": 869
+      },
+      "nativeExit": 0,
+      "recorderExit": 0,
+      "durationMs": 358299,
+      "completedUtc": "2026-12-13T09:19:58.519198+00:00"
+    },
+    "fingerprint": "dc134a8ab3a1d13c8df680a82fa08fa84c2a9cfdb08e27c3108968088b2f3e47",
+    "rounds": [
+      {
+        "engineTotals": [
+          16,
+          1663,
+          2446
+        ],
+        "collector": {
+          "ArchitectureTests": 16,
+          "UnitTests": 1663,
+          "IntegrationTests": 2446
+        },
+        "collectorResults": {
+          "Passed": 4125
+        },
+        "nativeExit": 0,
+        "recorderExit": 0,
+        "durationMs": 2311963,
+        "completedUtc": "2026-12-13T09:58:34.843708+00:00"
+      },
+      {
+        "engineTotals": [
+          16,
+          1663,
+          2446
+        ],
+        "collector": {
+          "ArchitectureTests": 16,
+          "IntegrationTests": 2446,
+          "UnitTests": 1663
+        },
+        "collectorResults": {
+          "Passed": 4125
+        },
+        "nativeExit": 0,
+        "recorderExit": 0,
+        "durationMs": 2513545,
+        "completedUtc": "2026-12-13T10:40:34.187304+00:00"
+      }
+    ],
+    "newTests": {
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.InvalidEnvelopeStopsBeforeConsumption": 16,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.PeerErrorRequiresMatchingCodeAndStatus": 9,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.NoFallbackOrRetryAfterConsumption": 4,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.RevokeAtEachBoundaryStopsConsumptionOrDelivery": 4,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.HandoffSamplesRoundTripWithoutChangingFields": 5,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.DisabledTransportNeverReadsOrSends": 1,
+      "MakanApp.UnitTests.Ai.ScopedWireContractTests.ChatAndStreamPinEachExchangeToFreshAuthority": 2,
+      "MakanApp.UnitTests.Ai.ScopedWireCertificateTests.ValidChainAloneDoesNotIdentifyTheBackend": 1,
+      "MakanApp.UnitTests.Ai.ScopedWireCertificateTests.OnlyTheVersionedRouteEnablesTheWireClient": 1
+    },
+    "sameTestMultiset": true,
+    "unchanged": true,
+    "restore": true,
+    "warnings": 0,
+    "errors": 0,
+    "efPending": false,
+    "migrationsCreated": 0,
+    "migrationsTotal": 82,
+    "latestMigration": "20261213051809_AddTermsSessionActivityAndAssistantHistory",
+    "openApi": "3.1.0",
+    "schemas": "2020-12",
+    "jsonschema": "4.26.0",
+    "openapi-spec-validator": "0.9.0",
+    "fixtureValidation": {
+      "decisions": {
+        "ALLOW": 18,
+        "DENY": 32,
+        "DISABLED": 2,
+        "EXPIRED": 6,
+        "INTERRUPTED": 2,
+        "INVALID_CONTRACT": 8,
+        "INVALID_REPLY": 2,
+        "REVISION_MISMATCH": 8,
+        "REVOKED": 12,
+        "SOURCE_MISSING": 6,
+        "SOURCE_UNAVAILABLE": 22,
+        "TIMEOUT": 2,
+        "UNAVAILABLE": 2,
+        "UNSUPPORTED": 2
+      },
+      "live_acceptance": "NOT_RUN",
+      "oracle_matches": 124,
+      "paired": 62,
+      "schema_valid": 124
+    },
+    "localTransport": {
+      "kind": "synthetic TLS1.2 loopback",
+      "allowed": true,
+      "unlisted": false,
+      "missingClient": false,
+      "wrongHostname": false,
+      "liveRevocation": "NOT_RUN"
+    },
+    "dotnetReplay": {
+      "dtoDecoded": 124,
+      "authorizedSyntheticCases": 18,
+      "validatedRequestResponsePairs": 45
+    },
+    "globalDirectRoleCombinations": 25
+  },
+  "joint": {
+    "cases": 124,
+    "offlineInputsDelivered": 124,
+    "readyForAiAdapterTests": 122,
+    "unsupported": [
+      "T08-independent-revoke-chat",
+      "T08-independent-revoke-stream"
+    ],
+    "liveVerified": 0,
+    "liveAcceptance": "NOT_RUN",
+    "pendingJointReview": 124,
+    "priorAiResultsIndependentlyVerified": false
+  },
+  "checksums": "SHA256SUMS.txt covers every file except itself. The ZIP hash is external.",
+  "files": [
+    {
+      "path": "AI_BACKEND_FINAL_WIRE_CONTRACT_FA.md",
+      "sha256": "19b40196314ad46e95830f7d5d907460673bad722463cff990fcdfff11b8ccb0",
+      "bytes": 9166
+    },
+    {
+      "path": "AI_SCOPED_ERROR_SCHEMA.json",
+      "sha256": "0c670d75b97f274e01aa0d802851fa62b9c56e6da29a6d5ee97020e7b3d8c69a",
+      "bytes": 1591
+    },
+    {
+      "path": "AI_SCOPED_REQUEST_SCHEMA.json",
+      "sha256": "0bb455f68e4fb1a78615fd1589f0d4dc6b6a8353ae60b7aaf625fd3db08fdb80",
+      "bytes": 26085
+    },
+    {
+      "path": "AI_SCOPED_RESPONSE_SCHEMA.json",
+      "sha256": "ff1d55ae6f9a685b5157a8f7960f824582a8fabe4204ad537161412c9aef8895",
+      "bytes": 6913
+    },
+    {
+      "path": "AI_SCOPED_WIRE_OPENAPI.json",
+      "sha256": "e878776e85d2aad2387189e488f133da7aab22ab56c124262bdc9ff8dd9bf41a",
+      "bytes": 39573
+    },
+    {
+      "path": "AI_TEAM_REQUIRED_CHANGES_FA.md",
+      "sha256": "dd747d84d0d8e4bc3482dd50c866dabfc739e79670f807811339820b564b5c52",
+      "bytes": 5893
+    },
+    {
+      "path": "AUTHORIZATION_CONTENT_SNAPSHOT_REVISIONS_FA.md",
+      "sha256": "f26655c9baeb9b0c2cfd4ecaff979ffada735a5b90f055ccc39e6368948cd20f",
+      "bytes": 4865
+    },
+    {
+      "path": "CODEX_AI_TEAM_FINAL_INTEGRATION_PROMPT.md",
+      "sha256": "08541c96951b3cf3b8ccf0d28cfdc84de77c66f8da89c5c3206b2edabc2cf199",
+      "bytes": 5560
+    },
+    {
+      "path": "CONTENT_INDEX_PROVENANCE_CONTRACT_FA.md",
+      "sha256": "9ebcdcdd5a67ce2cd39e32a59cfd57429d7feb2c50faaf83dbdfa251aab65c53",
+      "bytes": 5647
+    },
+    {
+      "path": "EDUCATIONAL_GRANTS_CONTRACT_FA.md",
+      "sha256": "cee42f97418457e3ed3a26f99896fba5869e887212ec40e877e2fe4219a256ed",
+      "bytes": 3405
+    },
+    {
+      "path": "FINAL_EXECUTIVE_REPORT_FA.md",
+      "sha256": "b7e817d5197582032f97f9c8547c7d5c6bef99249c921f75d89ffa7c64a1e788",
+      "bytes": 3674
+    },
+    {
+      "path": "FINAL_REGRESSION_REPORT_FA.md",
+      "sha256": "38961e633c25e968330702976486b2266a40636a6227e94f00574f7839cc61ff",
+      "bytes": 4681
+    },
+    {
+      "path": "Fixtures/cases.jsonl",
+      "sha256": "dcfa2c1b2088051ed3d4b1a81e944592eb982142b67bb51307103bd39682a085",
+      "bytes": 1047016
+    },
+    {
+      "path": "Fixtures/examples/chat-consume-request.json",
+      "sha256": "88dd3217d2912201fe174ae772ed058b19b778dc0c40d8cf191c79e958ea899d",
+      "bytes": 3252
+    },
+    {
+      "path": "Fixtures/examples/chat-consume-response.json",
+      "sha256": "000c764d9f9d738700494a1772c9db97a9ba7c9f4bac04bbdfce782dc49b5eed",
+      "bytes": 1139
+    },
+    {
+      "path": "Fixtures/examples/chat-prepare-request.json",
+      "sha256": "96fbbd5bd0a8276c3988981748452cb7fffb099820d4ced93b99c1c361637df9",
+      "bytes": 2649
+    },
+    {
+      "path": "Fixtures/examples/chat-prepare-response.json",
+      "sha256": "3619b328860b0e64772f76588e95e1e25dee78194414a7b4bde4cef0fca76ac8",
+      "bytes": 1125
+    },
+    {
+      "path": "Fixtures/examples/expired-authority-error.json",
+      "sha256": "ed952c654bae182907969fe9a5da15b3af93f2b6fb395b6dd55aae3c8753d5e4",
+      "bytes": 176
+    },
+    {
+      "path": "Fixtures/examples/expired-authority.json",
+      "sha256": "58120011c11965cb4a01341726ed26799b2158e98db3ad35c0cbf9624189c9b3",
+      "bytes": 3252
+    },
+    {
+      "path": "Fixtures/examples/invalid-request-error.json",
+      "sha256": "ea81fa53c63e7e58c3c47b30591dc6c6e3e5e57546f230d785e6b7d4f96a1d30",
+      "bytes": 175
+    },
+    {
+      "path": "Fixtures/examples/invalid-request.json",
+      "sha256": "5decd4bf3b9fd40f26710c58b4eaf400add2fbbc70309c4dc580e74edd96d345",
+      "bytes": 3275
+    },
+    {
+      "path": "Fixtures/examples/revision-mismatch-error.json",
+      "sha256": "2e9978f1c3c29d7605dc03c282304d7b1b79c0365325953448a21230374725a8",
+      "bytes": 176
+    },
+    {
+      "path": "Fixtures/examples/revision-mismatch.json",
+      "sha256": "74fc35d86413e3e140c3296698de8932129288931a7d85b8fe74fb2cb2666917",
+      "bytes": 3252
+    },
+    {
+      "path": "Fixtures/examples/stream-consume-request.json",
+      "sha256": "2ae77013db0f2b01fa1900c8628fe7015dbfdbed4a7cc104f1e290e3cde5b749",
+      "bytes": 3254
+    },
+    {
+      "path": "Fixtures/examples/stream-consume-response.json",
+      "sha256": "0ecf95909ada4f038c72f0fee945d69aa807c65901916ede1ddfa591ffb8eed2",
+      "bytes": 1136
+    },
+    {
+      "path": "Fixtures/examples/stream-next-request.json",
+      "sha256": "f9fcc66966e9e620660f34032d7d7e467d3518d3c73334f2d6c7ade6d79792fe",
+      "bytes": 3199
+    },
+    {
+      "path": "Fixtures/examples/stream-next-response.json",
+      "sha256": "2caf3e7832113bdf5be4f255eefcacd2e6aef1567a35daa3b31f4d94a0158de0",
+      "bytes": 1127
+    },
+    {
+      "path": "Fixtures/examples/stream-prepare-request.json",
+      "sha256": "f7ae9f1edccfa08fc4aeba47096f6c67051a8c1de35eeeda595d9ff1bb6c63a6",
+      "bytes": 2651
+    },
+    {
+      "path": "Fixtures/examples/stream-prepare-response.json",
+      "sha256": "6873a03387b0af986859a2ea6f8b24a67fae743b916ccb8f3939078bb7bb3d92",
+      "bytes": 1127
+    },
+    {
+      "path": "Fixtures/examples/unauthorized-scope-error.json",
+      "sha256": "fc30f509721ad41a44758f0ec6a91778bca8a15a46584b38e6e8a83394c24505",
+      "bytes": 177
+    },
+    {
+      "path": "Fixtures/examples/unauthorized-scope.json",
+      "sha256": "0a5656d5389a5b3d10276443b9276ee967efa5d192cb5a78a5495bf976b1adf1",
+      "bytes": 3252
+    },
+    {
+      "path": "Fixtures/fixture.schema.json",
+      "sha256": "911853995e466fb8b9ca98214e9ab0acf88a766ab53332dc951b9a6d4f94545c",
+      "bytes": 59653
+    },
+    {
+      "path": "Fixtures/index.schema.json",
+      "sha256": "5fa703f33af461299e66f26b12581eae31d4cb744d072ec2f695509868ae22eb",
+      "bytes": 17008
+    },
+    {
+      "path": "Fixtures/validate.py",
+      "sha256": "04820cd017034fa39a5773e96b85d8a42e44db63f7841d99471d4293a54fbc94",
+      "bytes": 17559
+    },
+    {
+      "path": "JOINT_ACCEPTANCE_CASE_MATRIX.csv",
+      "sha256": "0b0b6b780c6a1d32297666a817ce807ae1ea02afdcaaa785b7240251af892d0a",
+      "bytes": 19417
+    },
+    {
+      "path": "JOINT_ACCEPTANCE_ORACLE.json",
+      "sha256": "8a2221caedb032ab207d086cb3105a9c2d312130b34eae47359ca1228b26311a",
+      "bytes": 59084
+    },
+    {
+      "path": "MANAGER_UPLOADER_LEGACY_POLICY_FA.md",
+      "sha256": "34a3b8b1c6d1d6b35ae0eaeef60ec73e57935295ecbde2de1ae61b685a8e38ca",
+      "bytes": 2664
+    },
+    {
+      "path": "MTLS_PEER_IDENTITY_CONTRACT_FA.md",
+      "sha256": "4ef6ab7dbbb685c669f64d301c86eb9144fe9c0386bade1cc1905a78ad8f7a16",
+      "bytes": 5261
+    },
+    {
+      "path": "PARENT_CLASS_SHARED_ORACLE_FA.md",
+      "sha256": "dc1afa6f458a9450056d72f70f3f2038b92e7098ef0db68e4ff44dc6624f8d3a",
+      "bytes": 2195
+    },
+    {
+      "path": "PRINCIPAL_SESSION_MAPPING_FA.md",
+      "sha256": "eccc8317f5700d6dff91d03c80dcd319438c736f7616266aaa173a4bbf5cf292",
+      "bytes": 3969
+    }
+  ]
+}

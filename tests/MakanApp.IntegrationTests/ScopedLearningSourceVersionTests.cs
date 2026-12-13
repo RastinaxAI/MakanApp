@@ -1,6 +1,7 @@
 using MakanApp.Application.Ai;
 using MakanApp.Domain.Knowledge;
 using MakanApp.Domain.Organization;
+using MakanApp.Infrastructure.Ai;
 using MakanApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,7 +47,13 @@ public sealed partial class MessagingEndpointsTests
         var prepare = () => reader.PrepareAsync(s.ManagerId, session, ScopedLearningSourceKind.ClassShared, [new(source.Id,source.PublishedVersion!.Value)], default);
         if (fixture == "legacy")
         {
-            var actual = Assert.Single(Assert.Single((await prepare()).Read.Publications).Versions);
+            var snapshot = await prepare();
+            var actual = Assert.Single(Assert.Single(snapshot.Read.Publications).Versions);
+            var wire = ScopedWireContract.Map(snapshot);
+            Assert.Equal("manager_class", Assert.Single(wire.Relations));
+            Assert.Equal(s.ManagerId, wire.Publications[0].CreatedByUserId);
+            Assert.Null(wire.Publications[0].Versions[0].UploadedByRole);
+            Assert.Null(wire.Principal.TeacherId);
             Assert.Equal(s.ManagerId, actual.UploadedByUserId);
             Assert.Null(actual.UploadedByRole);
         }

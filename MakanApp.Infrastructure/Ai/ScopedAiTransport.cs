@@ -32,7 +32,7 @@ public sealed class ScopedAiTransportOptions
 }
 
 // فقط آداپتر مورد اعتماد آینده فراخواننده است. مسیر، هدر و هویت همتا از درخواست کاربر گرفته نمی‌شوند.
-public sealed class ScopedAiTransport : IDisposable
+public sealed class ScopedAiTransport : IDisposable, IScopedWireEndpoint
 {
     private readonly Uri? _endpoint;
     private readonly Lazy<(HttpClient Client, X509Certificate2 Certificate)>? _connection;
@@ -46,6 +46,18 @@ public sealed class ScopedAiTransport : IDisposable
         var digest = config.ClientCertificateSha256!;
         _connection = new(() => Connect(_endpoint, digest));
     }
+
+    public bool Ready => _endpoint?.AbsolutePath == ScopedWireContract.Route;
+
+    public static bool MatchesClientIdentity(X509Certificate2 certificate, string digest) =>
+        string.Equals(certificate.GetCertHashString(HashAlgorithmName.SHA256), digest, StringComparison.OrdinalIgnoreCase) &&
+        HasUsage(certificate, "1.3.6.1.5.5.7.3.2");
+
+    private static bool HasUsage(X509Certificate2 certificate, string oid) =>
+        certificate.Extensions.OfType<X509EnhancedKeyUsageExtension>().Any(e => e.EnhancedKeyUsages.Cast<Oid>().Any(o => o.Value == oid));
+
+    public static bool MatchesServerIdentity(X509Certificate? certificate, SslPolicyErrors errors) =>
+        errors == SslPolicyErrors.None && certificate is X509Certificate2 server && HasUsage(server, "1.3.6.1.5.5.7.3.1");
 
     public async Task<HttpResponseMessage> PostAsync(ReadOnlyMemory<byte> json, CancellationToken ct)
     {
@@ -68,8 +80,7 @@ public sealed class ScopedAiTransport : IDisposable
         using var store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
         store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
         var cert = store.Certificates.SingleOrDefault(c =>
-            string.Equals(c.GetCertHashString(HashAlgorithmName.SHA256), digest, StringComparison.OrdinalIgnoreCase) && c.HasPrivateKey &&
-            c.Extensions.OfType<X509EnhancedKeyUsageExtension>().Any(e => e.EnhancedKeyUsages.Cast<Oid>().Any(o => o.Value == "1.3.6.1.5.5.7.3.2")))
+            c.HasPrivateKey && MatchesClientIdentity(c, digest))
             ?? throw new InvalidOperationException("گواهی معتبر هویت کلاینت Scoped در دسترس نیست.");
         using var chain = new X509Chain();
         chain.ChainPolicy.ApplicationPolicy.Add(new Oid("1.3.6.1.5.5.7.3.2"));
@@ -85,6 +96,7 @@ public sealed class ScopedAiTransport : IDisposable
             PooledConnectionLifetime = TimeSpan.FromMinutes(2),
             SslOptions = new SslClientAuthenticationOptions
             {
+                RemoteCertificateValidationCallback = (_, certificate, _, errors) => MatchesServerIdentity(certificate, errors),
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
                 CertificateRevocationCheckMode = X509RevocationMode.Online, ClientCertificates = [cert]
             },

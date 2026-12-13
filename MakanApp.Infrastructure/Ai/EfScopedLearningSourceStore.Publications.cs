@@ -29,7 +29,7 @@ public sealed partial class EfScopedLearningSourceStore
                           join f in db.FileAssets on v.FileAssetId equals f.Id
                           where v.Number <= s.PublishedVersion
                           orderby s.Id, v.Number
-                          select new { s.Id, s.PublishedVersion, SourceStamp = s.RowVersion, v.Number, v.Title, v.CreatedAtUtc, v.PublishedAtUtc,
+                          select new { s.Id, Creator = s.CreatedByUserId, s.PublishedVersion, SourceStamp = s.RowVersion, v.Number, v.Title, v.CreatedAtUtc, v.PublishedAtUtc,
                               v.PublicationStatus, v.SafetyStatus, v.CreatedByUserId, VersionStamp = v.RowVersion, f.UploadedByUserId, f.UploadedByRole,
                               FileId = f.Id, f.Status, f.Sha256Hash, f.SizeBytes, f.ContentType, f.OrganizationId, f.PersonalClassId,
                               FileStamp = f.RowVersion })
@@ -63,7 +63,7 @@ public sealed partial class EfScopedLearningSourceStore
                     row.SizeBytes, row.ContentType, DateTime.SpecifyKind(row.CreatedAtUtc, DateTimeKind.Utc)));
             }
             publications.Add(new(requested.SourceId, requested.Version, last.Title, DateTime.SpecifyKind(published, DateTimeKind.Utc),
-                versions.ToImmutable()));
+                versions.ToImmutable(), last.Creator));
             grants.Add(ScopedLearningSourceService.Revision(new { last.Id, last.PublishedVersion, last.SourceStamp, last.VersionStamp, last.FileStamp }));
         }
         return new(publications.ToImmutable(), grants.ToImmutable());

@@ -6,6 +6,7 @@ using MakanApp.Domain.Commerce;
 using MakanApp.Domain.Intelligence;
 using MakanApp.Domain.Knowledge;
 using MakanApp.Domain.Organization;
+using MakanApp.Infrastructure.Ai;
 using MakanApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,12 @@ public sealed partial class MessagingEndpointsTests
         Assert.Equal(s.ManagerId, file.UploadedByUserId);
         Assert.Equal(OrganizationRole.Manager, file.UploadedByRole);
         Assert.Equal(member, received.Read.Principal.MembershipId);
+        var authority = ScopedWireContract.Map(received);
+        Assert.Equal("teacher_assignment", Assert.Single(authority.Relations));
+        Assert.Equal(member, authority.Principal.TeacherId);
+        Assert.Equal(s.ManagerId, Assert.Single(authority.Publications).CreatedByUserId);
+        Assert.Equal("Manager", Assert.Single(authority.Publications[0].Versions).UploadedByRole);
+        Assert.Equal(new WirePublicationGrant(published.SourceId, published.Revision), Assert.Single(authority.AllowedPublications));
         await reader.RevalidateAsync(s.TeacherId, session, received, default);
         await using (var change = factory.Services.CreateAsyncScope())
         {

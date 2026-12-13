@@ -358,6 +358,8 @@ public static class DependencyInjection
         services.AddOptions<ScopedAiTransportOptions>().Bind(configuration.GetSection("ScopedLearningSources:Transport"))
             .Validate(ScopedAiTransportOptions.IsValid, "تنظیمات انتقال Scoped معتبر نیست.").ValidateOnStart();
         services.AddSingleton<ScopedAiTransport>();
+        services.AddScoped<ScopedWireClient>(p => new(p.GetRequiredService<ScopedLearningSourceService>(),
+            p.GetRequiredService<ScopedAiTransport>()));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(CreateAiServiceAuthenticationOptions(configuration));
         services.AddSingleton(CreateAiServiceOptions(configuration));
