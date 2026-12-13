@@ -36,7 +36,8 @@ public sealed record UserSessionResult(
     DateTime CreatedAtUtc,
     DateTime ExpiresAtUtc,
     DateTime AbsoluteExpiresAtUtc,
-    bool IsCurrent);
+    bool IsCurrent,
+    DateTime? LastActivityAtUtc = null);
 
 public sealed record CompleteProfileCommand(
     string FirstName,

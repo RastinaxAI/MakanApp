@@ -4234,6 +4234,86 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MakanApp.Domain.Identity.SessionActivity", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("LastActivityAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SessionId");
+
+                    b.ToTable("SessionActivities", "identity");
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Identity.TermsAcceptance", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReleaseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AcceptedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "ReleaseId");
+
+                    b.HasIndex("ReleaseId");
+
+                    b.ToTable("TermsAcceptances", "identity");
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Identity.TermsRelease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EffectiveAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PrivacyText")
+                        .IsRequired()
+                        .HasMaxLength(100000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrivacyVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TermsText")
+                        .IsRequired()
+                        .HasMaxLength(100000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TermsVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EffectiveAtUtc")
+                        .IsUnique()
+                        .HasFilter("[PublishedAtUtc] IS NOT NULL");
+
+                    b.HasIndex("TermsVersion", "PrivacyVersion")
+                        .IsUnique();
+
+                    b.ToTable("TermsReleases", "identity", t =>
+                        {
+                            t.HasCheckConstraint("CK_TermsReleases_Published", "[PublishedAtUtc] IS NULL OR [PublishedAtUtc] >= [CreatedAtUtc]");
+                        });
+                });
+
             modelBuilder.Entity("MakanApp.Domain.Identity.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4435,6 +4515,9 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("EducationalClassIds")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -4458,6 +4541,10 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
@@ -4529,6 +4616,32 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_AiConversationTurns_RoleSequence", "([Role]=1 AND [Sequence]>0 AND [Sequence]%2=1) OR ([Role]=2 AND [Sequence]>0 AND [Sequence]%2=0)");
 
                             t.HasCheckConstraint("CK_AiConversationTurns_TextBound", "[Text] IS NULL OR ([Role]=1 AND DATALENGTH([Text])<=16000) OR ([Role]=2 AND DATALENGTH([Text])<=131072)");
+                        });
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Intelligence.AiResponseFeedback", b =>
+                {
+                    b.Property<Guid>("ResponseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ResponseId");
+
+                    b.ToTable("AiResponseFeedback", "intelligence", t =>
+                        {
+                            t.HasCheckConstraint("CK_AiResponseFeedback_Rating", "[Rating] IN (1, 2)");
                         });
                 });
 
@@ -11135,6 +11248,30 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MakanApp.Domain.Identity.SessionActivity", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Identity.UserSession", null)
+                        .WithOne("Activity")
+                        .HasForeignKey("MakanApp.Domain.Identity.SessionActivity", "SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Identity.TermsAcceptance", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Identity.TermsRelease", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MakanApp.Domain.Identity.User", b =>
                 {
                     b.HasOne("MakanApp.Domain.Identity.Person", null)
@@ -11181,6 +11318,15 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ConversationId", "OwnerUserId")
                         .HasPrincipalKey("Id", "OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Intelligence.AiResponseFeedback", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Intelligence.AiConversationTurn", null)
+                        .WithOne()
+                        .HasForeignKey("MakanApp.Domain.Intelligence.AiResponseFeedback", "ResponseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -12795,6 +12941,11 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Price");
 
                     b.Navigation("QuotaDefinitions");
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Identity.UserSession", b =>
+                {
+                    b.Navigation("Activity");
                 });
 
             modelBuilder.Entity("MakanApp.Domain.Knowledge.AiSourceSelectionOperation", b =>

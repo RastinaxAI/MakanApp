@@ -32,6 +32,7 @@ public sealed class UserSession
     public DateTime AbsoluteExpiresAtUtc { get; private set; }
     public DateTime? RevokedAtUtc { get; private set; }
     public string? DeviceName { get; private set; }
+    public SessionActivity? Activity { get; private set; }
     public Guid? SelectedMembershipId { get; private set; }
     public string? SelectedRole { get; private set; }
     public Guid? SelectedSubjectOrganizationPersonId { get; private set; }

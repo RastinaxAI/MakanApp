@@ -47,6 +47,7 @@ public sealed partial class AiChatService(IAccessContextResolver accessContextRe
     private async IAsyncEnumerable<AiChatStreamEvent> Generate(Prepared prepared, string correlation,
         [EnumeratorCancellation] CancellationToken ct)
     {
+        await Reauthorize(prepared, ct);
         // RAG رسمی knowledge-v1 جریان ندارد؛ فقط مسیر General می‌تواند SSE واقعی تولید کند.
         var routing = await sources.AnswerAsync(prepared.Sources, prepared.Wire.Message.Text, prepared.Wire.RequestId, correlation, true, ct);
         await Reauthorize(prepared, ct);
@@ -78,7 +79,11 @@ public sealed partial class AiChatService(IAccessContextResolver accessContextRe
         return new(result.State.ConversationId.ToString("N"), result.History);
     }
 
-    private Task Reauthorize(Prepared prepared, CancellationToken ct) => prepared.Authorize(prepared.Conversation, ct);
+    private async Task Reauthorize(Prepared prepared, CancellationToken ct)
+    {
+        await prepared.Authorize(prepared.Conversation, ct);
+        await conversations.EnsureVisibleAsync(prepared.Context.UserId, prepared.Conversation.ConversationId, prepared.Binding, ct);
+    }
     private Task Complete(Prepared prepared, string answer, IReadOnlyList<AiConversationSourcePin> pins, CancellationToken ct) =>
         conversations.CompleteAsync(prepared.Context.UserId, prepared.Conversation.ConversationId, prepared.Options.OperationId!.Value, prepared.Binding,
             prepared.Wire.Message.Text, answer, pins, async (state, token) =>

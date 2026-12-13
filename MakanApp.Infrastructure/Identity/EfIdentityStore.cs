@@ -92,7 +92,7 @@ public sealed partial class EfIdentityStore(MakanDbContext dbContext) : IIdentit
     public async Task<IReadOnlyCollection<UserSession>> GetSessionsAsync(
         Guid userId,
         CancellationToken cancellationToken) =>
-        await dbContext.UserSessions
+        await dbContext.UserSessions.Include(session => session.Activity)
             .Where(session => session.UserId == userId)
             .OrderByDescending(session => session.CreatedAtUtc)
             .ToArrayAsync(cancellationToken);

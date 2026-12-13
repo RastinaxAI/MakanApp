@@ -13,6 +13,7 @@ public sealed class SessionAuthenticationHandler(
     ILoggerFactory logger,
     UrlEncoder encoder,
     IIdentityService identityService,
+    ISessionActivityRecorder activity,
     IProblemDetailsService problemDetailsService)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
@@ -34,6 +35,15 @@ public sealed class SessionAuthenticationHandler(
         if (session is null)
         {
             return AuthenticateResult.Fail("Session is invalid, expired, or revoked.");
+        }
+
+        try
+        {
+            await activity.RecordAsync(session, Context.RequestAborted);
+        }
+        catch (Exception error) when (error is not OperationCanceledException || !Context.RequestAborted.IsCancellationRequested)
+        {
+            Logger.LogWarning("SESSION_ACTIVITY_WRITE_FAILED TraceId={TraceId}", Context.TraceIdentifier);
         }
 
         var claims = new[]

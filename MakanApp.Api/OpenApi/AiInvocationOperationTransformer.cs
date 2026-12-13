@@ -16,6 +16,11 @@ public sealed class AiInvocationOperationTransformer(AiUsageOptions aiUsage) : I
         {
             operation.Description = route switch
             {
+                "api/v1/ai/conversations/search" => "جست‌وجوی عنوان و متن تکمیل‌شده با کنترل مجوز جاری، بدون پیش‌نمایش. صفحهٔ ۱ تا ۲۵ موردی و مکان‌نمای مرکب فهرست.",
+                "api/v1/ai/conversations/{conversationId}/title" => "عنوان خصوصی حداکثر ۱۶۰ نویسه. ترتیب فعالیت و متن پاسخ تغییر نمی‌کنند.",
+                "api/v1/ai/conversations/{conversationId}" => "حذف منطقی و تکرارپذیر گفت‌وگوی مالک از تاریخچه و زمینهٔ دستیار.",
+                "api/v1/ai/conversations/{conversationId}/responses/{responseId}/feedback" =>
+                    "بازخورد مالک روی پاسخ کامل و قابل مشاهده. شناسهٔ پاسخ از transcript است. نظر اختیاری حداکثر ۱۰۰۰ نویسه.",
                 "api/v1/ai/conversations" => "فهرست خصوصی زمینهٔ جاری، به ترتیب فعالیت و شناسهٔ نزولی. برای صفحهٔ بعد UpdatedAtUtc و ConversationId از next را با هم بفرستید.",
                 "api/v1/ai/conversations/{conversationId}/transcript" => "زوج‌های تکمیل‌شدهٔ همان مالک، جدیدتر به قدیمی‌تر. nextBeforeSequence صفحهٔ قدیمی‌تر را برمی‌گرداند. دسترسی منبع و کلاس در هر خواندن بررسی می‌شود.",
                 _ => "پنجرهٔ زمینهٔ مدل در گفت‌وگوی مجاز مالک؛ حداکثر ۲۰ نوبت و ۱۲۰۰۰ کاراکتر."

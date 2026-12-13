@@ -102,12 +102,14 @@ public sealed partial class MessagingEndpointsTests
         var id = Guid.NewGuid(); using var response = await client.PostAsJsonAsync("/api/v1/ai/chat/stream", new SendAiChatCommand("scoped", id), JsonOptions);
         response.EnsureSuccessStatusCode(); Assert.Contains("event: done", await response.Content.ReadAsStringAsync());
         Assert.Equal(role.ToString(), factory.AiService.LastRequest!.Actor.Role); Assert.Equal(scenario.OrganizationId.ToString("D"), factory.AiService.LastRequest.Scope.OrganizationId);
+        var step10Pair = await Step10Answer(client, id);
         using (var personal = KnowledgeClient(host, original))
         {
             var organizationContext = await client.GetFromJsonAsync<AssistantContextResult>("/api/v1/ai/assistant-context", JsonOptions);
             using var switched = await personal.PutAsJsonAsync("/api/v1/ai/assistant-context",
                 new SelectAssistantContextCommand(AssistantDataContextKind.Personal, Guid.NewGuid(), ExpectedVersion: organizationContext!.Version), JsonOptions);
             switched.EnsureSuccessStatusCode();
+            await Step10Denied(personal, id, step10Pair.ResponseId, "scoped");
             var personalList = await personal.GetFromJsonAsync<AiHistoryList>("/api/v1/ai/conversations", JsonOptions);
             Assert.DoesNotContain(personalList!.Items, item => item.ConversationId == id);
             using var concealed = await personal.GetAsync($"/api/v1/ai/conversations/{id}/transcript");
@@ -125,6 +127,7 @@ public sealed partial class MessagingEndpointsTests
         else if (role == OrganizationRole.Parent) await factory.RevokeGuardianRelationAsync(guardian!.Value);
         else await factory.EndMembershipAsync(membership);
         var count = factory.AiService.ProviderCallCount;
+        await Step10Denied(client, id, step10Pair.ResponseId, "scoped");
         using var denied = await client.GetAsync($"/api/v1/ai/conversations/{id}/history");
         Assert.Contains(denied.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.NotFound });
         using var transcript = await client.GetAsync($"/api/v1/ai/conversations/{id}/transcript");

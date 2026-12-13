@@ -125,7 +125,7 @@ public sealed partial class EfAiConversationStore(MakanDbContext db, TimeProvide
     }
     private static void EnsureOwned(AiConversation entity, Guid user, byte[] binding)
     {
-        if (entity.OwnerUserId != user || !entity.ContextFingerprint.SequenceEqual(binding)) throw Error(AiConversationErrorCodes.NotFound);
+        if (entity.DeletedAtUtc.HasValue || entity.OwnerUserId != user || !entity.ContextFingerprint.SequenceEqual(binding)) throw Error(AiConversationErrorCodes.NotFound);
     }
     private Task LockOwner(Guid user, CancellationToken ct) => db.Database.ExecuteSqlInterpolatedAsync(
         $"SELECT [Id] FROM [identity].[Users] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={user}", ct);

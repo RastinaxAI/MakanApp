@@ -39,9 +39,38 @@ internal sealed class MemoryAiConversations : IAiConversationStore
         if (educationalClassIds is not null) entity.BindEducationalClasses(educationalClassIds, DateTime.UtcNow);
         _turns.Add(_turns.Single(x => x.OwnerUserId == user && x.OperationId == operation && x.Role == AiConversationTurnRole.User).Complete(prompt, answer, DateTime.UtcNow));
     }
-    public async Task<IReadOnlyList<AiHistoryConversation>> ListAuthorizedAsync(Guid user, byte[] binding, AiHistoryPosition? before,
-        int limit, Func<AiConversationState, CancellationToken, Task<bool>> visible, CancellationToken ct)
+    private readonly Dictionary<Guid, AiResponseFeedback> _feedback = [];
+
+    public Task EnsureVisibleAsync(Guid user, Guid id, byte[] binding, CancellationToken ct)
     {
+        Ensure(_conversations[id], user, binding);
+        return Task.CompletedTask;
+    }
+
+    public async Task ApplyAsync(Guid user, Guid id, byte[] binding, AiHistoryChange change,
+        Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct)
+    {
+        var current = _conversations[id];
+        if (current.DeletedAtUtc.HasValue && change is DeleteHistory && current.OwnerUserId == user &&
+            current.ContextFingerprint.SequenceEqual(binding)) return;
+        Ensure(current, user, binding);
+        await authorize(State(current), ct);
+        if (change is RenameHistory rename) current.Rename(rename.Title);
+        if (change is DeleteHistory) current.Delete(DateTime.UtcNow);
+        if (change is ChangeHistoryFeedback edit)
+        {
+            var answer = _turns.Single(x => x.ConversationId == id && x.Id == edit.ResponseId);
+            if (edit.Feedback is { } value)
+                _feedback[answer.Id] = AiResponseFeedback.Create(answer, user, value.Rating, value.Comment, DateTime.UtcNow);
+            else _feedback.Remove(answer.Id);
+        }
+    }
+
+    public async Task<IReadOnlyList<AiHistoryConversation>> ListAuthorizedAsync(MakanApp.Application.Organization.AccessContext context,
+        byte[] binding, AiHistoryPosition? before, int limit, string? search,
+        Func<Guid[], CancellationToken, Task<HashSet<Guid>>> allowedClasses, CancellationToken ct)
+    {
+        var user = context.UserId;
         var result = new List<AiHistoryConversation>();
         foreach (var c in _conversations.Values.Where(c => c.OwnerUserId == user && c.ContextFingerprint.SequenceEqual(binding) &&
             _turns.Any(t => t.ConversationId == c.Id && t.Role == AiConversationTurnRole.Assistant && t.IsCompleted))
@@ -49,7 +78,11 @@ internal sealed class MemoryAiConversations : IAiConversationStore
         {
             if (before is not null && (c.UpdatedAtUtc > before.UpdatedAtUtc ||
                 c.UpdatedAtUtc == before.UpdatedAtUtc && c.Id.CompareTo(before.ConversationId) >= 0)) continue;
-            if (await visible(State(c), ct)) result.Add(new(c.Id, c.UpdatedAtUtc));
+            if (c.DeletedAtUtc.HasValue || c.SourcePins.Count != 0 ||
+                search != null && c.Title?.Contains(search) != true && !_turns.Any(t => t.ConversationId == c.Id &&
+                    t.IsCompleted && t.Text!.Contains(search))) continue;
+            var classes = await allowedClasses(c.EducationalClassIds.ToArray(), ct);
+            if (c.EducationalClassIds.All(classes.Contains)) result.Add(new(c.Id, c.UpdatedAtUtc, c.Title));
             if (result.Count == limit) break;
         }
         return result;
@@ -63,13 +96,22 @@ internal sealed class MemoryAiConversations : IAiConversationStore
         await authorize(State(entity), ct);
         return _turns.Where(t => t.ConversationId == id && t.Role == AiConversationTurnRole.User && t.IsCompleted &&
             (!before.HasValue || t.Sequence < before)).OrderByDescending(t => t.Sequence).Take(limit)
-            .Select(t => new AiTranscriptPair(t.Sequence, t.Text!, _turns.Single(a => a.ConversationId == id &&
-                a.OperationId == t.OperationId && a.Role == AiConversationTurnRole.Assistant).Text!)).ToArray();
+            .Select(t =>
+            {
+                var answer = _turns.Single(a => a.ConversationId == id && a.OperationId == t.OperationId &&
+                    a.Role == AiConversationTurnRole.Assistant);
+                return new AiTranscriptPair(t.Sequence, t.Text!, answer.Text!)
+                {
+                    ResponseId = answer.Id,
+                    Feedback = _feedback.TryGetValue(answer.Id, out var item)
+                        ? new AiFeedbackResult(item.Rating, item.Comment, item.UpdatedAtUtc) : null
+                };
+            }).ToArray();
     }
 
     private static AiConversationState State(AiConversation entity) => new(entity.Id, entity.SourcePins) { EducationalClassIds = entity.EducationalClassIds.ToArray() };
     private static void Ensure(AiConversation entity, Guid user, byte[] binding)
     {
-        if (entity.OwnerUserId != user || !entity.ContextFingerprint.SequenceEqual(binding)) throw new AiServiceException(AiConversationErrorCodes.NotFound, "پیدا نشد");
+        if (entity.DeletedAtUtc.HasValue || entity.OwnerUserId != user || !entity.ContextFingerprint.SequenceEqual(binding)) throw new AiServiceException(AiConversationErrorCodes.NotFound, "پیدا نشد");
     }
 }

@@ -1,4 +1,4 @@
-using MakanApp.Application.Knowledge;
+using MakanApp.Domain.Intelligence;
 using MakanApp.Application.Organization;
 
 namespace MakanApp.Application.Ai;
@@ -13,35 +13,47 @@ public sealed partial class AiChatService
         await EnsureCurrent(context, learner, context.UserId, context.SessionId, ct);
     }
 
-    public async Task<AiHistoryList> ListAsync(Guid userId, Guid sessionId, int limit, DateTimeOffset? beforeUtc, Guid? beforeId, CancellationToken ct)
+    public Task<AiHistoryList> SearchAsync(Guid user, Guid session, SearchAiHistoryCommand command, CancellationToken ct)
+    {
+        if (!AiConversation.ValidLabel(command.Query, 160)) throw Invalid();
+        return ListAsync(user, session, command.Limit, command.BeforeUtc, command.BeforeId, ct, command.Query.Trim());
+    }
+
+    public async Task ChangeAsync(Guid user, Guid session, Guid id, AiHistoryChange change, CancellationToken ct)
+    {
+        if (id == Guid.Empty || change is RenameHistory rename && !AiConversation.ValidLabel(rename.Title, 160) ||
+            change is ChangeHistoryFeedback feedback && (feedback.ResponseId == Guid.Empty ||
+            feedback.Feedback is { } value && (!Enum.IsDefined(value.Rating) ||
+                value.Comment != null && !AiConversation.ValidLabel(value.Comment, 1000)))) throw Invalid();
+        var context = await accessContextResolver.ResolveAsync(user, session, ct);
+        var learner = await Learner(context, user, session, ct);
+        await conversations.ApplyAsync(user, id, AiConversationIdentity.Fingerprint(context, learner), change,
+            (state, token) => AuthorizeHistory(context, learner, state, token), ct);
+    }
+
+    public async Task<AiHistoryList> ListAsync(Guid userId, Guid sessionId, int limit, DateTimeOffset? beforeUtc, Guid? beforeId,
+        CancellationToken ct, string? search = null)
     {
         if (limit is < 1 or > 25 || beforeUtc.HasValue != beforeId.HasValue || beforeId == Guid.Empty) throw Invalid();
         var context = await accessContextResolver.ResolveAsync(userId, sessionId, ct);
         var learner = await Learner(context, userId, sessionId, ct);
         var before = beforeUtc.HasValue ? new AiHistoryPosition(beforeUtc.Value.UtcDateTime, beforeId!.Value) : null;
-        var found = await conversations.ListAuthorizedAsync(userId, AiConversationIdentity.Fingerprint(context, learner),
-            before, limit + 1, Visible, ct);
+        var found = await conversations.ListAuthorizedAsync(context, AiConversationIdentity.Fingerprint(context, learner),
+            before, limit + 1, search, AllowedClasses, ct);
         await EnsureCurrent(context, learner, userId, sessionId, ct);
         var items = found.Take(limit).ToArray();
         return new(context.WorkspaceType.ToString(), context.OrganizationId, context.ActiveRole?.ToString(), context.AssistantClassId,
             items, found.Count > limit ? new(items[^1].UpdatedAtUtc, items[^1].ConversationId) : null);
 
-        async Task<bool> Visible(AiConversationState state, CancellationToken token)
+        async Task<HashSet<Guid>> AllowedClasses(Guid[] ids, CancellationToken token)
         {
-            try
+            var allowed = new HashSet<Guid>();
+            foreach (var group in ids.Distinct().Chunk(AiConversation.MaximumEducationalClasses))
             {
-                await educationalContext.ReauthorizeHistoryAsync(context, learner, state.EducationalClassIds, token);
-                await sources.ReauthorizeHistoryAsync(userId, sessionId, state.SourcePins, null, token);
-                return true;
+                var current = await scopeStore.GetAuthorizedChatClassesAsync(context, learner, group, group.Length, token);
+                allowed.UnionWith(current.Select(c => c.ClassId));
             }
-            catch (EducationalSourceException error) when (error.Code is SourceErrorCodes.NotFound or SourceErrorCodes.NotReady)
-            {
-                return false;
-            }
-            catch (AiServiceException error) when (error.Code == AiServiceErrorCodes.ContextNotAllowed)
-            {
-                return false;
-            }
+            return allowed;
         }
     }
 

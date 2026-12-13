@@ -11,6 +11,8 @@ public sealed class AiConversation
     public byte[] ContextFingerprint { get; private set; } = [];
     public IReadOnlyList<AiConversationSourcePin> SourcePins { get; private set; } = [];
     public IReadOnlyList<Guid> EducationalClassIds { get; private set; } = [];
+    public string? Title { get; private set; }
+    public DateTime? DeletedAtUtc { get; private set; }
     public long NextSequence { get; private set; } = 1;
     public DateTime CreatedAtUtc { get; private set; }
     public DateTime UpdatedAtUtc { get; private set; }
@@ -22,6 +24,23 @@ public sealed class AiConversation
             throw new ArgumentException("هویت گفت‌وگوی AI معتبر نیست.");
         return new() { Id = id, OwnerUserId = ownerUserId, ContextFingerprint = contextFingerprint.ToArray(),
             CreatedAtUtc = nowUtc, UpdatedAtUtc = nowUtc };
+    }
+
+    public static bool ValidLabel(string? value, int maximum) =>
+        !string.IsNullOrWhiteSpace(value) && value.Length <= maximum &&
+        !value.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029' or >= '\u202a' and <= '\u202e' or >= '\u2066' and <= '\u2069');
+
+    public void Rename(string title)
+    {
+        if (DeletedAtUtc.HasValue || !ValidLabel(title, 160))
+            throw new ArgumentException("عنوان مجاز نیست.");
+        Title = title.Trim();
+    }
+
+    public void Delete(DateTime now)
+    {
+        if (now.Kind != DateTimeKind.Utc) throw new ArgumentException("زمان باید UTC باشد.");
+        DeletedAtUtc ??= now;
     }
 
     public long ReservePair(DateTime nowUtc)

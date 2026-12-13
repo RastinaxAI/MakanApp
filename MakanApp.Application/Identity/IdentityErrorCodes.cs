@@ -2,6 +2,8 @@ namespace MakanApp.Application.Identity;
 
 public static class IdentityErrorCodes
 {
+    public const string TermsInvalid = "TERMS_INVALID";
+    public const string TermsConflict = "TERMS_VERSION_CONFLICT";
     public const string PhoneInvalid = "PHONE_INVALID";
     public const string OtpInvalid = "OTP_INVALID";
     public const string OtpExpired = "OTP_EXPIRED";

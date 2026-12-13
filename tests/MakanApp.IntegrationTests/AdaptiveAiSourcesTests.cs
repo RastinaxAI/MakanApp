@@ -41,6 +41,8 @@ public sealed partial class MessagingEndpointsTests
         { Assert.Equal(HttpStatusCode.Conflict, repeat.StatusCode); Assert.Equal(AiInvocationErrorCodes.Completed, await AdaptiveProblem(repeat)); }
         Assert.Equal(1, transport.RagCalls);
         var id = Guid.Parse(answer.ConversationId!);
+        var step10Pair = await Step10Answer(client, id);
+        Assert.Equal(id, Assert.Single((await Step10Search(client, "grounded question")).Items).ConversationId);
         using (var read = await client.GetAsync($"/api/v1/ai/conversations/{id}/history")) read.EnsureSuccessStatusCode();
         await using (var scope = host.Services.CreateAsyncScope())
         {
@@ -48,6 +50,7 @@ public sealed partial class MessagingEndpointsTests
             (await db.EducationalSources.SingleAsync(x => x.Id == source.SourceId)).Archive(factory.Clock.GetUtcNow().UtcDateTime);
             await db.SaveChangesAsync();
         }
+        await Step10Denied(client, id, step10Pair.ResponseId, "grounded question");
         var visible = await client.GetFromJsonAsync<AiHistoryList>("/api/v1/ai/conversations", JsonOptions);
         Assert.DoesNotContain(visible!.Items, item => item.ConversationId == id);
         using (var denied = await client.GetAsync($"/api/v1/ai/conversations/{id}/transcript"))

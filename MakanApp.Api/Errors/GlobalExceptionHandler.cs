@@ -230,6 +230,8 @@ public sealed class GlobalExceptionHandler(
             AiServiceErrorCodes.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
             IdentityErrorCodes.RefreshTokenInvalid => StatusCodes.Status401Unauthorized,
             IdentityErrorCodes.RefreshTokenReused => StatusCodes.Status401Unauthorized,
+            IdentityErrorCodes.TermsInvalid => StatusCodes.Status400BadRequest,
+            IdentityErrorCodes.TermsConflict => StatusCodes.Status409Conflict,
             IdentityErrorCodes.SessionNotFound => StatusCodes.Status404NotFound,
             IdentityErrorCodes.AccountSuspended => StatusCodes.Status403Forbidden,
             IdentityErrorCodes.UsernameAlreadyExists => StatusCodes.Status409Conflict,

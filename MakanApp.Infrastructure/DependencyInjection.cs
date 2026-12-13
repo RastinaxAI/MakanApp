@@ -71,8 +71,11 @@ public static class DependencyInjection
         services.AddSingleton(OperationalMetricsOptions.FromConfiguration(configuration));
         services.AddHostedService<OperationalMetricsPublisher>();
 
+        services.AddScoped<ITermsStore, EfTermsStore>();
+        services.AddScoped<TermsService>();
         services.AddScoped<IIdentityStore, EfIdentityStore>();
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<ISessionActivityRecorder, EfSessionActivityRecorder>();
         services.AddScoped<ProfilePhotoService>();
         services.AddSingleton<IIdentitySecurityEventRecorder, LoggingIdentitySecurityEventRecorder>();
         services.AddScoped<IOrganizationStore, EfOrganizationStore>();

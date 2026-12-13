@@ -58,6 +58,27 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
                 Error(operation, "409", [SourceErrorCodes.NotReady]);
             }
         }
+        if (route.StartsWith("api/v1/ai/conversations/", StringComparison.Ordinal) && method != "GET")
+        {
+            Error(operation, "400", [ApiErrorCodes.InvalidRequest, AiServiceErrorCodes.InvalidRequest]);
+            Error(operation, "403", [AiServiceErrorCodes.ContextNotAllowed]);
+            if (!route.EndsWith("/search", StringComparison.Ordinal))
+            {
+                Error(operation, "404", [AiConversationErrorCodes.NotFound, SourceErrorCodes.NotFound]);
+                Error(operation, "409", [SourceErrorCodes.NotReady]);
+            }
+        }
+        if (route.StartsWith("api/admin/v1/terms", StringComparison.Ordinal) || route.StartsWith("api/v1/terms/", StringComparison.Ordinal))
+        {
+            if (route.StartsWith("api/admin/", StringComparison.Ordinal))
+            {
+                operation.Description += " فقط PlatformOwner فعال مجاز است.";
+                Error(operation, "403", [PlatformErrorCodes.AccessDenied]);
+            }
+            if (method == "POST" || route == "api/admin/v1/terms")
+                Error(operation, "400", [ApiErrorCodes.InvalidRequest, IdentityErrorCodes.TermsInvalid]);
+            if (method == "POST") Error(operation, "409", [IdentityErrorCodes.TermsConflict]);
+        }
         if (route == "api/v1/people/search")
             operation.Description = "جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود.";
         if (route == "api/v1/people/resolve")

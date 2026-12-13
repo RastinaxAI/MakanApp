@@ -20,6 +20,7 @@ public sealed class AiConversationConfiguration : IEntityTypeConfiguration<AiCon
         builder.HasKey(x => x.Id);
         builder.HasAlternateKey(x => new { x.Id, x.OwnerUserId });
         builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.Title).HasMaxLength(160);
         builder.Property(x => x.ContextFingerprint).HasColumnType("binary(32)").IsRequired();
         builder.Property(x => x.RowVersion).IsRowVersion();
         builder.Property(x => x.CreatedAtUtc).HasColumnType("datetime2");

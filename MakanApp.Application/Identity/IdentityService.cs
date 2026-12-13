@@ -376,7 +376,8 @@ public sealed partial class IdentityService(
                 AsUtc(session.CreatedAtUtc),
                 AsUtc(session.ExpiresAtUtc),
                 AsUtc(session.AbsoluteExpiresAtUtc),
-                session.Id == currentSessionId))
+                session.Id == currentSessionId,
+                session.Activity is { } activity ? AsUtc(activity.LastActivityAtUtc) : null))
             .ToArray();
     }
 
