@@ -108,6 +108,13 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
             var action = (context.Description.ActionDescriptor as ControllerActionDescriptor)?.ActionName ?? method;
             operation.Summary ??= "عملیات " + action + " در قرارداد " + (route.Contains("personal-class", StringComparison.Ordinal) ? "کلاس مستقل" : "آموزشی مشترک");
             operation.Description ??= "نشست و مجوز جاری منبع لازم است. شناسهٔ ورودی، اثبات دسترسی نیست؛ HTTP 404 می‌تواند برای پنهان‌سازی منبع نامجاز برگردد.";
+            if (route == "api/v1/personal-classes/{id}/settings/details")
+            {
+                operation.Summary = method == "GET" ? "مشاهدهٔ مشخصات جاری کلاس مستقل" : "جایگزینی مشخصات جاری کلاس مستقل";
+                operation.Description = "فقط مدیر محلی معتبر کلاس. ظرفیت و پذیرش عضو مسیر جداگانه دارند. ویرایش فقط در ReadyForSetup و Active با expectedVersion جاری مجاز است. توضیح و قواعد حذف‌شده از ورودی پاک می‌شوند.";
+            }
+            if (route.EndsWith("personal-class-requests/{id}/history", StringComparison.Ordinal))
+                operation.Description = "هر رویداد فقط به نسخهٔ ثبت‌شدهٔ همان ارسال متصل است. hasSubmittedSnapshot=false یعنی محتوای ارسالی برای این رویداد در دسترس نیست. مالک فقط پروندهٔ خود را می‌بیند و بررسی پلتفرم نیازمند PersonalClassesReview است.";
             var types = route.StartsWith("api/v1/academic/", StringComparison.Ordinal)
                 ? new[] { typeof(AssessmentErrorCodes), typeof(AcademicErrorCodes), typeof(StorageErrorCodes), typeof(CommerceErrorCodes) }
                 : new[] { typeof(AcademicErrorCodes), typeof(CommerceErrorCodes), typeof(PlatformErrorCodes) };

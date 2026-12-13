@@ -19,6 +19,7 @@ public sealed class PersonalClassRequestConfiguration : IEntityTypeConfiguration
         b.Ignore(x => x.CanEdit); b.Ignore(x => x.CanCancel);
         b.Property(x => x.CreationPayloadHash).HasMaxLength(64).IsFixedLength();
         b.Property(x => x.Title).HasMaxLength(200); b.Property(x => x.Purpose).HasMaxLength(2000);
+        b.Property(x => x.Rules).HasMaxLength(PersonalClass.MaximumRulesLength);
         b.Property(x => x.Description).HasMaxLength(4000); b.Property(x => x.DecisionReason).HasMaxLength(500);
         b.HasIndex(x => new { x.RequesterUserId, x.ClientOperationId }).IsUnique();
         b.HasIndex(x => new { x.Status, x.CreatedAtUtc, x.Id });

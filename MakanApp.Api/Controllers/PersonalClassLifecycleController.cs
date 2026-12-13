@@ -20,6 +20,12 @@ public sealed class PersonalClassLifecycleController(PersonalClassLifecycleServi
     [HttpGet("{id:guid}/memberships")]
     public async Task<ActionResult<PersonalClassPage<PersonalClassMembershipDto>>> Members(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 30, CancellationToken ct = default) =>
         Ok(await service.MembersAsync(Actor, id, page, pageSize, ct));
+    [HttpGet("{id:guid}/settings/details")]
+    public async Task<ActionResult<PersonalClassSettingsDto>> GetSettings(Guid id, CancellationToken ct) =>
+        Ok(await service.GetSettingsAsync(Actor, id, ct));
+    [HttpPut("{id:guid}/settings/details")]
+    public async Task<ActionResult<PersonalClassSettingsDto>> UpdateSettings(Guid id, UpdatePersonalClassSettingsCommand command, CancellationToken ct) =>
+        Ok(await service.UpdateSettingsAsync(Actor, id, command, ct));
     [HttpPut("{id:guid}/settings")]
     public async Task<ActionResult<PersonalClassDto>> Configure(Guid id, ConfigurePersonalClassCommand command, CancellationToken ct) => Ok(await service.ConfigureAsync(Actor, id, command, ct));
     [HttpPost("{id:guid}/activate")]

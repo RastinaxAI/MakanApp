@@ -35,6 +35,8 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
             switch (name)
             {
                 case "title": Text(field, 1, 200); break;
+                case "rules" when type.Name is "UpdatePersonalClassSettingsCommand" or "PersonalClassRequestInput":
+                    Text(field, 0, MakanApp.Domain.Academic.PersonalClass.MaximumRulesLength); break;
                 case "purpose": Text(field, 1, 2000); break;
                 case "description": Text(field, type.Name.Contains("Assignment", StringComparison.Ordinal) ? 1 : 0, personal ? 4000 : 10000); break;
                 case "reason": Text(field, 1, 500); break;
@@ -74,6 +76,11 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
             { field.Format = "byte"; field.Description = "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد."; }
             if (name == "clientOperationId") field.Description = "UUID غیرخالیِ قصد عملیات؛ در retry همان شناسه و همان payload را نگه دارید؛ payload متفاوت conflict دارد.";
         }
+        if (type == typeof(MakanApp.Application.Academic.UpdatePersonalClassSettingsCommand))
+        {
+            schema.Required.Remove("description");
+            schema.Required.Remove("rules");
+        }
         Required(schema, type.Name switch
         {
             "GrantSchoolRoleCommand" => ["role", "clientOperationId", "expectedMembershipVersion", "reason"],
@@ -84,6 +91,7 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
             "CreateClassCommand" => ["academicPeriodId", "courseId", "title", "capacity", "activateImmediately", "clientOperationId"],
             "EndTeacherAssignmentCommand" => ["expectedVersion"],
             "EndEnrollmentCommand" => ["finalStatus"],
+            "UpdatePersonalClassSettingsCommand" => ["expectedVersion", "title", "purpose"],
             "PersonalClassRequestInput" => ["title", "purpose", "suggestedCapacity"],
             "CreatePersonalClassRequestCommand" => ["clientOperationId", "details"],
             "EditPersonalClassRequestCommand" => ["expectedVersion", "details"],

@@ -17,6 +17,10 @@ public sealed class PersonalClassConfiguration : IEntityTypeConfiguration<Person
             t.HasCheckConstraint("CK_PersonalClasses_Archive", "([State]=6 AND [ArchivedAtUtc] IS NOT NULL) OR ([State]<>6 AND [ArchivedAtUtc] IS NULL)");
             t.HasCheckConstraint("CK_PersonalClasses_Manager", "[State]<>3 OR [ManagerUserId] IS NOT NULL OR [MigrationState]<>0");
         }); b.HasKey(c => c.Id);
+        b.Ignore(c => c.CanEditSettings);
+        b.Property(c => c.Purpose).HasMaxLength(PersonalClassRequest.MaximumPurposeLength);
+        b.Property(c => c.Description).HasMaxLength(PersonalClassRequest.MaximumDescriptionLength);
+        b.Property(c => c.Rules).HasMaxLength(PersonalClass.MaximumRulesLength);
         b.Property(c => c.Title).HasMaxLength(200).IsRequired(); b.Property(c => c.RowVersion).IsRowVersion();
         b.HasIndex(c => new { c.HostUserId, c.ClientOperationId }).IsUnique();
         b.HasOne<User>().WithMany().HasForeignKey(c => c.HostUserId).OnDelete(DeleteBehavior.Restrict);

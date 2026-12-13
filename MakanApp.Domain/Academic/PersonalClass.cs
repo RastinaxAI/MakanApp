@@ -9,6 +9,11 @@ public sealed class PersonalClass
     public Guid Id { get; private set; }
     public Guid HostUserId { get; private set; }
     public string Title { get; private set; } = string.Empty;
+    public string? Purpose { get; private set; }
+    public string? Description { get; private set; }
+    public string? Rules { get; private set; }
+    public DateTime? SettingsUpdatedAtUtc { get; private set; }
+    public bool CanEditSettings => State is PersonalClassState.ReadyForSetup or PersonalClassState.Active;
     public Guid ClientOperationId { get; private set; }
     public Guid? FormationRequestId { get; private set; }
     public Guid? ManagerUserId { get; private set; }
@@ -42,11 +47,46 @@ public sealed class PersonalClass
         if (request.Status is not (PersonalClassRequestStatus.Submitted or PersonalClassRequestStatus.UnderReview))
             throw new InvalidOperationException("درخواست بررسی‌پذیر لازم است.");
         var entity = Create(request.RequesterUserId, request.Title, request.ClientOperationId, utcNow);
+        entity.Purpose = request.Purpose;
+        entity.Description = request.Description;
+        entity.Rules = request.Rules;
+        entity.SettingsUpdatedAtUtc = utcNow;
         entity.FormationRequestId = request.Id;
         entity.Capacity = request.SuggestedCapacity;
         entity.State = PersonalClassState.Provisioning;
         entity.MigrationState = PersonalClassMigrationState.Reviewed;
         return entity;
+    }
+
+    public const int MaximumRulesLength = 4000;
+
+    public IReadOnlyList<string> ChangeSettings(string title, string purpose, string? description, string? rules, DateTime nowUtc)
+    {
+        if (!CanEditSettings) throw new InvalidOperationException("تغییر مشخصات در این وضعیت مجاز نیست.");
+        if (nowUtc.Kind != DateTimeKind.Utc || nowUtc < CreatedAtUtc || nowUtc < SettingsUpdatedAtUtc)
+            throw new ArgumentException("زمان معتبر سرور لازم است.");
+
+        var nextTitle = title?.Trim();
+        var nextPurpose = purpose?.Trim();
+        var nextDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        var nextRules = string.IsNullOrWhiteSpace(rules) ? null : rules.Trim();
+        if (string.IsNullOrWhiteSpace(nextTitle) || nextTitle.Length > PersonalClassRequest.MaximumTitleLength ||
+            string.IsNullOrWhiteSpace(nextPurpose) || nextPurpose.Length > PersonalClassRequest.MaximumPurposeLength ||
+            nextDescription?.Length > PersonalClassRequest.MaximumDescriptionLength || nextRules?.Length > MaximumRulesLength)
+            throw new ArgumentException("مشخصات کلاس معتبر نیست.");
+
+        var changed = new List<string>(4);
+        if (Title != nextTitle) changed.Add(nameof(Title));
+        if (Purpose != nextPurpose) changed.Add(nameof(Purpose));
+        if (Description != nextDescription) changed.Add(nameof(Description));
+        if (Rules != nextRules) changed.Add(nameof(Rules));
+        if (changed.Count == 0) return changed;
+        Title = nextTitle;
+        Purpose = nextPurpose;
+        Description = nextDescription;
+        Rules = nextRules;
+        SettingsUpdatedAtUtc = nowUtc;
+        return changed;
     }
 
     public void SetManager(Guid managerUserId)
@@ -58,7 +98,7 @@ public sealed class PersonalClass
 
     public void Configure(int capacity, bool acceptingJoinRequests, int activeLearners)
     {
-        if (State == PersonalClassState.Archived || capacity <= 0 || capacity < activeLearners)
+        if (State is PersonalClassState.Archived or PersonalClassState.Suspended || capacity <= 0 || capacity < activeLearners)
             throw new InvalidOperationException("ظرفیت نمی‌تواند از تعداد فراگیر فعال کمتر باشد.");
         Capacity = capacity;
         AcceptingJoinRequests = acceptingJoinRequests;

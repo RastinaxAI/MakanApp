@@ -35,7 +35,7 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         }
         await ValidateSuggestions(input, ct);
         var request = PersonalClassRequest.Create(actor.UserId, command.ClientOperationId, hash, input.Title, input.Purpose,
-            input.Description, input.SuggestedCapacity, input.SuggestedManagerUserId, input.SuggestedTeacherUserId, now);
+            input.Description, input.SuggestedCapacity, input.SuggestedManagerUserId, input.SuggestedTeacherUserId, now, input.Rules);
         db.PersonalClassRequests.Add(request);
         await realtime.CapturePersonalClassesAsync(ct);
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
@@ -79,7 +79,7 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         Version(r.RowVersion, command.ExpectedVersion);
         if (!r.CanEdit) throw Conflict();
         var input = Normalize(command.Details); await ValidateSuggestions(input, ct);
-        r.Edit(input.Title, input.Purpose, input.Description, input.SuggestedCapacity, input.SuggestedManagerUserId, input.SuggestedTeacherUserId, now);
+        r.Edit(input.Title, input.Purpose, input.Description, input.SuggestedCapacity, input.SuggestedManagerUserId, input.SuggestedTeacherUserId, now, input.Rules);
         await realtime.CapturePersonalClassesAsync(ct);
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return Map(r, actor.UserId);
     }
@@ -90,11 +90,14 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         var r = await Lock(id, ct); await actors.EnsureAsync(actor.UserId, actor.SessionId, ct);
         if (r.RequesterUserId != actor.UserId) throw NotFound();
         var replay = submit ? r.Status is PersonalClassRequestStatus.Submitted or PersonalClassRequestStatus.UnderReview : r.Status == PersonalClassRequestStatus.Cancelled;
-        if (!replay)
+        if (replay)
+            await CheckReplayAsync(r, command.ExpectedVersion, submit ? "Submitted" : "Cancelled", ct);
+        else
         {
             Version(r.RowVersion, command.ExpectedVersion);
             try { if (submit) r.Submit(now); else r.Cancel(now); } catch (InvalidOperationException) { throw Conflict(); }
-            Audit(actor, r.Id, submit ? "Submitted" : "Cancelled", submit ? "ارسال صریح درخواست تشکیل" : "لغو توسط درخواست‌کننده", now);
+            if (submit) db.PersonalClassRequestRevisions.Add(PersonalClassRequestRevision.Capture(r));
+            Audit(actor, r, submit ? "Submitted" : "Cancelled", submit ? "ارسال صریح درخواست تشکیل" : "لغو توسط درخواست‌کننده", now);
             await realtime.CapturePersonalClassesAsync(ct); await db.SaveChangesAsync(ct);
         }
         await tx.CommitAsync(ct); return Map(r, actor.UserId);
@@ -113,9 +116,20 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         var finalManager = command.FinalManagerUserId ?? r.RequesterUserId;
         var replay = r.Status == command.Decision && (command.Decision == PersonalClassRequestStatus.UnderReview ||
             r.DecisionReason == command.Reason.Trim() && (command.Decision != PersonalClassRequestStatus.Approved || r.FinalManagerUserId == finalManager));
-        if (replay) { await tx.CommitAsync(ct); return Map(r, actor.UserId); }
+        if (replay)
+        {
+            await CheckReplayAsync(r, command.ExpectedVersion, command.Decision.ToString(), ct);
+            await tx.CommitAsync(ct);
+            return Map(r, actor.UserId);
+        }
         Version(r.RowVersion, command.ExpectedVersion);
         if (r.Status is not (PersonalClassRequestStatus.Submitted or PersonalClassRequestStatus.UnderReview)) throw Conflict();
+        if (r.LatestSubmittedRevisionNumber is int current)
+        {
+            var revision = await db.PersonalClassRequestRevisions.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.RequestId == id && x.RevisionNumber == current, ct);
+            if (revision is null || !revision.Matches(r)) throw Conflict();
+        }
         if (command.Decision == PersonalClassRequestStatus.UnderReview) r.BeginReview(now);
         else if (command.Decision == PersonalClassRequestStatus.Approved)
         {
@@ -138,7 +152,7 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
             r.Decide(command.Decision, actor.UserId, command.Reason, now, entity.Id, finalManager);
         }
         else r.Decide(command.Decision, actor.UserId, command.Reason, now);
-        Audit(actor, r.Id, command.Decision.ToString(), command.Reason, now);
+        Audit(actor, r, command.Decision.ToString(), command.Reason, now);
         await notifications.CapturePersonalClassesAsync(ct);
         await realtime.CapturePersonalClassesAsync(ct); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
         return Map(r, actor.UserId);
@@ -150,8 +164,24 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         var target = id.ToString();
         var query = db.AdminAuditLogs.AsNoTracking().Where(a => a.TargetType == "PersonalClassRequest" && a.TargetId == target && a.Result == AdminAuditResult.Succeeded);
         var count = await query.CountAsync(ct);
-        var items = await query.OrderByDescending(a => a.OccurredAtUtc).ThenBy(a => a.Id).Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(a => new PersonalClassDecisionDto(a.Id, a.Action, a.Reason, a.OccurredAtUtc, platform ? a.ActorUserId : null)).ToArrayAsync(ct);
+        var events = query.OrderByDescending(a => a.OccurredAtUtc).ThenBy(a => a.Id).Skip((page - 1) * pageSize).Take(pageSize);
+        // نبود پیوند در دادهٔ قبلی با محتوای فعلی پرونده جبران نمی‌شود.
+        var items = await (from audit in events
+                           join link in db.PersonalClassRequestRevisionEvents.Where(x => x.RequestId == id)
+                               on audit.Id equals link.AuditId into links
+                           from link in links.DefaultIfEmpty()
+                           join revision in db.PersonalClassRequestRevisions
+                               on new { link.RequestId, link.RevisionNumber } equals new { revision.RequestId, revision.RevisionNumber } into revisions
+                           from revision in revisions.DefaultIfEmpty()
+                           orderby audit.OccurredAtUtc descending, audit.Id
+                           select new PersonalClassDecisionDto(audit.Id, audit.Action, audit.Reason, audit.OccurredAtUtc,
+                               platform ? audit.ActorUserId : null)
+                           {
+                               Revision = revision == null ? null : new PersonalClassSubmittedRevisionDto(
+                                   revision.RequestId, revision.RevisionNumber, revision.SubmittedByUserId, revision.SubmittedAtUtc,
+                                   new PersonalClassRequestInput(revision.Title, revision.Purpose, revision.Description,
+                                       revision.SuggestedCapacity, revision.SuggestedManagerUserId, revision.SuggestedTeacherUserId) { Rules = revision.Rules })
+                           }).ToArrayAsync(ct);
         return new(items, page, pageSize, count);
     }
 
@@ -163,16 +193,42 @@ public sealed class EfPersonalClassFormationStore(MakanDbContext db, CommercialA
         var ids = new[] { input.SuggestedManagerUserId, input.SuggestedTeacherUserId }.Where(id => id.HasValue).Select(id => id!.Value).Distinct().ToArray();
         if (ids.Length > 0 && await db.Users.CountAsync(u => ids.Contains(u.Id) && u.AccountStatus == UserAccountStatus.Active, ct) != ids.Length) throw NotFound();
     }
-    private void Audit(PersonalClassActor a, Guid id, string action, string reason, DateTime now) => db.AdminAuditLogs.Add(AdminAuditLog.Create(
-        a.UserId, null, a.SessionId, "personal_class.request." + action, "PersonalClassRequest", id.ToString(), null, reason,
-        now, a.CorrelationId, AdminAuditResult.Succeeded, null, null));
+    private const string ActionPrefix = "personal_class.request.";
+
+    private async Task CheckReplayAsync(PersonalClassRequest request, string expected, string action, CancellationToken ct)
+    {
+        if (request.LatestSubmittedRevisionNumber is not int number) return;
+        var version = Convert.FromBase64String(expected);
+        if (request.RowVersion.AsSpan().SequenceEqual(version)) return;
+        // صرف برابر بودن وضعیت و متن تصمیم، تکرار همان نوبت را اثبات نمی‌کند.
+        var original = await (from link in db.PersonalClassRequestRevisionEvents
+                              join audit in db.AdminAuditLogs on link.AuditId equals audit.Id
+                              where link.RequestId == request.Id && link.RevisionNumber == number &&
+                                  audit.Action == ActionPrefix + action
+                              select link.InputVersion).SingleOrDefaultAsync(ct);
+        Version(original ?? request.RowVersion, expected);
+    }
+
+    private void Audit(PersonalClassActor a, PersonalClassRequest request, string action, string reason, DateTime now)
+    {
+        var entry = AdminAuditLog.Create(a.UserId, null, a.SessionId, ActionPrefix + action, "PersonalClassRequest",
+            request.Id.ToString(), null, reason, now, a.CorrelationId, AdminAuditResult.Succeeded, null, null);
+        db.AdminAuditLogs.Add(entry);
+        if (request.LatestSubmittedRevisionNumber.HasValue)
+            db.PersonalClassRequestRevisionEvents.Add(PersonalClassRequestRevisionEvent.Bind(entry.Id, request));
+    }
     private static PersonalClassRequestInput Normalize(PersonalClassRequestInput input) => input with
-    { Title = input.Title.Trim(), Purpose = input.Purpose.Trim(), Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim() };
+    {
+        Title = input.Title.Trim(), Purpose = input.Purpose.Trim(),
+        Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim(),
+        Rules = string.IsNullOrWhiteSpace(input.Rules) ? null : input.Rules.Trim()
+    };
     private static PersonalClassRequestDto Map(PersonalClassRequest r, Guid actor) => new(r.Id, r.RequesterUserId,
-        new(r.Title, r.Purpose, r.Description, r.SuggestedCapacity, r.SuggestedManagerUserId, r.SuggestedTeacherUserId), r.Status,
+        new(r.Title, r.Purpose, r.Description, r.SuggestedCapacity, r.SuggestedManagerUserId, r.SuggestedTeacherUserId) { Rules = r.Rules }, r.Status,
         Convert.ToBase64String(r.RowVersion), r.CreatedAtUtc, r.SubmittedAtUtc, r.DecidedAtUtc, r.DecisionReason, r.CreatedClassId, r.FinalManagerUserId,
         new(actor == r.RequesterUserId && r.CanEdit, actor == r.RequesterUserId && r.CanEdit, actor == r.RequesterUserId && r.CanCancel,
-            actor == r.RequesterUserId && r.Status == PersonalClassRequestStatus.NeedsChanges));
+            actor == r.RequesterUserId && r.Status == PersonalClassRequestStatus.NeedsChanges))
+        { LatestSubmittedRevisionNumber = r.LatestSubmittedRevisionNumber };
     internal static void Version(byte[] actual, string expected)
     {
         byte[] bytes;

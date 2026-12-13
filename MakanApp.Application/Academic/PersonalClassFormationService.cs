@@ -36,7 +36,7 @@ public sealed class PersonalClassFormationService(CommercialActorAccess actors, 
         return await store.ReviewAsync(actor, id, command, Now, ct);
     }
     public async Task<PersonalClassPage<PersonalClassDecisionDto>> HistoryAsync(PersonalClassActor actor, Guid id, bool platform, int page, int pageSize, CancellationToken ct)
-    { await Authorize(actor, platform, false, ct); ValidatePage(page, pageSize); return await store.HistoryAsync(actor.UserId, id, platform, page, pageSize, ct); }
+    { await Authorize(actor, platform, true, ct); ValidatePage(page, pageSize); return await store.HistoryAsync(actor.UserId, id, platform, page, pageSize, ct); }
     private async Task Authorize(PersonalClassActor actor, bool platform, bool review, CancellationToken ct)
     {
         await actors.EnsureAsync(actor.UserId, actor.SessionId, ct);
@@ -48,6 +48,7 @@ public sealed class PersonalClassFormationService(CommercialActorAccess actors, 
     {
         if (input is null || string.IsNullOrWhiteSpace(input.Title) || input.Title.Trim().Length > 200 ||
             string.IsNullOrWhiteSpace(input.Purpose) || input.Purpose.Trim().Length > 2000 || input.Description?.Trim().Length > 4000 ||
+            input.Rules?.Trim().Length > PersonalClass.MaximumRulesLength ||
             input.SuggestedCapacity <= 0 || input.SuggestedManagerUserId == Guid.Empty || input.SuggestedTeacherUserId == Guid.Empty) throw Invalid();
     }
     internal static void ValidatePage(int page, int size) { if (page < 1 || page > 1000000 || size is < 1 or > 100) throw Invalid(); }

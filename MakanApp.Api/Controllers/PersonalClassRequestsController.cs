@@ -11,6 +11,7 @@ public sealed class PersonalClassRequestsController(PersonalClassFormationServic
 {
     private PersonalClassActor Actor => new(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), HttpContext.TraceIdentifier);
     [HttpPost]
+    [ProducesResponseType<PersonalClassRequestDto>(StatusCodes.Status201Created)]
     public async Task<ActionResult<PersonalClassRequestDto>> Create(CreatePersonalClassRequestCommand command, CancellationToken ct) =>
         StatusCode(201, await service.CreateAsync(Actor, command, ct));
     [HttpGet]

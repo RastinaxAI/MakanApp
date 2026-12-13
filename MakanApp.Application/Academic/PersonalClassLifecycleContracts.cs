@@ -3,6 +3,13 @@ using MakanApp.Application.Messaging;
 
 namespace MakanApp.Application.Academic;
 
+public sealed record PersonalClassSettingsDto(Guid ClassId, string Title, string? Purpose, string? Description,
+    string? Rules, PersonalClassState State, bool CanEdit, DateTime? UpdatedAtUtc, string Version);
+
+[System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
+public sealed record UpdatePersonalClassSettingsCommand(string ExpectedVersion, string Title, string Purpose,
+    string? Description = null, string? Rules = null);
+
 public sealed record ConfigurePersonalClassCommand(string ExpectedVersion, int Capacity, bool AcceptingJoinRequests, string Reason);
 public sealed record RepairPersonalClassSpacesCommand(string ExpectedVersion, string Reason, string? ApprovedPlanSha256 = null);
 public sealed record ChangePersonalClassRolesCommand(string ExpectedVersion, PersonalClassLocalRoles Roles,
@@ -20,6 +27,9 @@ public sealed record PersonalClassTransferDto(Guid Id, Guid PersonalClassId, Gui
 
 public interface IPersonalClassLifecycleStore
 {
+    Task<PersonalClassSettingsDto> GetSettingsAsync(PersonalClassActor actor, Guid id, CancellationToken ct);
+    Task<PersonalClassSettingsDto> UpdateSettingsAsync(PersonalClassActor actor, Guid id, UpdatePersonalClassSettingsCommand command,
+        DateTime now, CancellationToken ct);
     Task<PersonalClassDto> ConfigureAsync(PersonalClassActor actor, Guid id, ConfigurePersonalClassCommand command, DateTime now, CancellationToken ct);
     Task<PersonalClassDto> StateAsync(PersonalClassActor actor, Guid id, PersonalClassReasonCommand command, PersonalClassState state, DateTime now, CancellationToken ct);
     Task<PersonalClassMembershipDto> RolesAsync(PersonalClassActor actor, Guid id, Guid memberId, ChangePersonalClassRolesCommand command, DateTime now, CancellationToken ct);

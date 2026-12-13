@@ -18,7 +18,7 @@ public sealed class PlatformPersonalClassRequestsController(PersonalClassFormati
     public async Task<ActionResult<PersonalClassRequestDto>> Get(Guid id, CancellationToken ct) => Ok(await service.GetAsync(Actor, id, true, ct));
     [HttpPost("{id:guid}/review"), Authorize(Policy = PlatformPermissionKeys.PersonalClassesReview)]
     public async Task<ActionResult<PersonalClassRequestDto>> Review(Guid id, ReviewPersonalClassRequestCommand command, CancellationToken ct) => Ok(await service.ReviewAsync(Actor, id, command, ct));
-    [HttpGet("{id:guid}/history"), Authorize(Policy = PlatformPermissionKeys.PersonalClassesRead)]
+    [HttpGet("{id:guid}/history"), Authorize(Policy = PlatformPermissionKeys.PersonalClassesReview)]
     public async Task<ActionResult<PersonalClassPage<PersonalClassDecisionDto>>> History(Guid id, [FromQuery] int page = 1,
         [FromQuery] int pageSize = 30, CancellationToken ct = default) => Ok(await service.HistoryAsync(Actor, id, true, page, pageSize, ct));
 }

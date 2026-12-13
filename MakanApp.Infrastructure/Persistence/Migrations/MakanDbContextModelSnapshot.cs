@@ -458,6 +458,10 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<Guid?>("FormationRequestId")
                         .HasColumnType("uniqueidentifier");
 
@@ -470,11 +474,22 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<int>("MigrationState")
                         .HasColumnType("int");
 
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("Rules")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime?>("SettingsUpdatedAtUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("State")
                         .HasColumnType("int");
@@ -863,6 +878,9 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("FinalManagerUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("LatestSubmittedRevisionNumber")
+                        .HasColumnType("int");
+
                     b.Property<string>("Purpose")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -876,6 +894,10 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("Rules")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -927,6 +949,86 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_PersonalClassRequests_Status", "[Status] BETWEEN 1 AND 7");
                         });
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Academic.PersonalClassRequestRevision", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RevisionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Rules")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("SubmittedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SubmittedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SuggestedCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SuggestedManagerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SuggestedTeacherUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("RequestId", "RevisionNumber");
+
+                    b.HasIndex("SubmittedByUserId");
+
+                    b.HasIndex("SuggestedManagerUserId");
+
+                    b.HasIndex("SuggestedTeacherUserId");
+
+                    b.ToTable("PersonalClassRequestRevisions", "academic", t =>
+                        {
+                            t.HasCheckConstraint("CK_PersonalClassRequestRevisions_Capacity", "[SuggestedCapacity] > 0");
+
+                            t.HasCheckConstraint("CK_PersonalClassRequestRevisions_Number", "[RevisionNumber] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Academic.PersonalClassRequestRevisionEvent", b =>
+                {
+                    b.Property<Guid>("AuditId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("InputVersion")
+                        .IsRequired()
+                        .HasColumnType("binary(8)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RevisionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("AuditId");
+
+                    b.HasIndex("RequestId", "RevisionNumber", "InputVersion")
+                        .IsUnique();
+
+                    b.ToTable("PersonalClassRequestRevisionEvents", "academic");
                 });
 
             modelBuilder.Entity("MakanApp.Domain.Academic.ScheduleRule", b =>
@@ -10317,6 +10419,46 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("SuggestedTeacherUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Academic.PersonalClassRequestRevision", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Academic.PersonalClassRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SubmittedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SuggestedManagerUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SuggestedTeacherUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Academic.PersonalClassRequestRevisionEvent", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Platform.AdminAuditLog", null)
+                        .WithMany()
+                        .HasForeignKey("AuditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Academic.PersonalClassRequestRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId", "RevisionNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MakanApp.Domain.Academic.ScheduleRule", b =>

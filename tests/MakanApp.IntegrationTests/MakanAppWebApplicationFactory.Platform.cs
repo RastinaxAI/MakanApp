@@ -13,7 +13,10 @@ public sealed partial class MakanAppWebApplicationFactory
     {
         await using var scope = Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-        await dbContext.AdminAuditLogs.ExecuteDeleteAsync();
+        // در LocalDB مشترک تست، رخدادهای متصل به نسخهٔ ارسالی بخشی از سابقهٔ تغییرناپذیر پرونده‌اند.
+        await dbContext.AdminAuditLogs
+            .Where(a => !dbContext.PersonalClassRequestRevisionEvents.Any(link => link.AuditId == a.Id))
+            .ExecuteDeleteAsync();
         await dbContext.PlatformRoleAssignments.ExecuteDeleteAsync();
     }
 

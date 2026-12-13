@@ -76,6 +76,8 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
     public DbSet<ExamQuestionGrade> ExamQuestionGrades => Set<ExamQuestionGrade>();
     public DbSet<ExamGradeRelease> ExamGradeReleases => Set<ExamGradeRelease>();
     public DbSet<Plan> Plans => Set<Plan>();
+    public DbSet<PersonalClassRequestRevision> PersonalClassRequestRevisions => Set<PersonalClassRequestRevision>();
+    public DbSet<PersonalClassRequestRevisionEvent> PersonalClassRequestRevisionEvents => Set<PersonalClassRequestRevisionEvent>();
     public DbSet<PersonalClassRequest> PersonalClassRequests => Set<PersonalClassRequest>();
     public DbSet<PersonalClassJoinRequest> PersonalClassJoinRequests => Set<PersonalClassJoinRequest>();
     public DbSet<PersonalClassManagerTransfer> PersonalClassManagerTransfers => Set<PersonalClassManagerTransfer>();
@@ -181,6 +183,7 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
         var utcConverter = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
             value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
         var foundationUtcTypes = new HashSet<Type> {
+            typeof(PersonalClassRequestRevision),
             typeof(AddressBookEntry), typeof(ContactSyncDevice), typeof(ContactSyncOperation), typeof(AccountDeletionRequest), typeof(AccountDeletionStep), typeof(MakanApp.Domain.Knowledge.AccountDeletionKnowledgePurge), typeof(PhoneChangeRequest),
             typeof(MakanApp.Domain.Support.SupportTicket), typeof(MakanApp.Domain.Support.SupportTicketMessage),
             typeof(SchoolApplication), typeof(SchoolApplicationRevision), typeof(SchoolApplicationDecision), typeof(SchoolApplicationOperation), typeof(SchoolApplicationHistory),
@@ -218,6 +221,7 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
     private void EnsureAdminAuditIsAppendOnly()
     {
         if (ChangeTracker.Entries().Any(e => e.Entity is SchoolApplicationRevision or SchoolApplicationDecision or SchoolApplicationOperation or SchoolApplicationHistory or SchoolOfferingOperation or
+            PersonalClassRequestRevision or PersonalClassRequestRevisionEvent or
             ContactSyncOperation or MakanApp.Domain.Support.SupportTicketOperation or MakanApp.Domain.Support.SupportTicketMessage && e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("نسخه، تصمیم، پیام و رسیدهای عملیاتی این foundation فقط قابل افزودن هستند.");
         if (ChangeTracker.Entries().Any(e => e.Entity is Payment or PaymentAttemptEvent && e.State is EntityState.Modified or EntityState.Deleted))

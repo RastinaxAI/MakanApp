@@ -27,12 +27,14 @@ public sealed class PersonalClassRequest
     public string Title { get; private set; } = string.Empty;
     public string Purpose { get; private set; } = string.Empty;
     public string? Description { get; private set; }
+    public string? Rules { get; private set; }
     public int SuggestedCapacity { get; private set; }
     public Guid? SuggestedManagerUserId { get; private set; }
     public Guid? SuggestedTeacherUserId { get; private set; }
     public PersonalClassRequestStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
     public DateTime UpdatedAtUtc { get; private set; }
+    public int? LatestSubmittedRevisionNumber { get; private set; }
     public DateTime? SubmittedAtUtc { get; private set; }
     public DateTime? DecidedAtUtc { get; private set; }
     public Guid? DecidedByUserId { get; private set; }
@@ -47,7 +49,7 @@ public sealed class PersonalClassRequest
 
     public static PersonalClassRequest Create(Guid requesterUserId, Guid operationId, string payloadHash,
         string title, string purpose, string? description, int suggestedCapacity,
-        Guid? suggestedManagerUserId, Guid? suggestedTeacherUserId, DateTime nowUtc)
+        Guid? suggestedManagerUserId, Guid? suggestedTeacherUserId, DateTime nowUtc, string? rules = null)
     {
         if (requesterUserId == Guid.Empty || operationId == Guid.Empty || payloadHash is null ||
             payloadHash.Length != 64 || !payloadHash.All(Uri.IsHexDigit))
@@ -59,24 +61,27 @@ public sealed class PersonalClassRequest
             CreationPayloadHash = payloadHash, Status = PersonalClassRequestStatus.Draft,
             CreatedAtUtc = nowUtc, UpdatedAtUtc = nowUtc
         };
-        request.Edit(title, purpose, description, suggestedCapacity, suggestedManagerUserId, suggestedTeacherUserId, nowUtc);
+        request.Edit(title, purpose, description, suggestedCapacity, suggestedManagerUserId, suggestedTeacherUserId, nowUtc, rules);
         return request;
     }
 
     public void Edit(string title, string purpose, string? description, int suggestedCapacity,
-        Guid? suggestedManagerUserId, Guid? suggestedTeacherUserId, DateTime nowUtc)
+        Guid? suggestedManagerUserId, Guid? suggestedTeacherUserId, DateTime nowUtc, string? rules = null)
     {
         if (!CanEdit) throw new InvalidOperationException("درخواست در این وضعیت قابل ویرایش نیست.");
         EnsureTime(nowUtc, CreatedAtUtc);
         var normalizedTitle = Required(title, MaximumTitleLength);
         var normalizedPurpose = Required(purpose, MaximumPurposeLength);
         var normalizedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
-        if (normalizedDescription?.Length > MaximumDescriptionLength || suggestedCapacity <= 0 ||
+        var normalizedRules = string.IsNullOrWhiteSpace(rules) ? null : rules.Trim();
+        if (normalizedDescription?.Length > MaximumDescriptionLength || normalizedRules?.Length > PersonalClass.MaximumRulesLength ||
+            suggestedCapacity <= 0 ||
             suggestedManagerUserId == Guid.Empty || suggestedTeacherUserId == Guid.Empty)
             throw new ArgumentException("مشخصات یا ظرفیت پیشنهادی کلاس معتبر نیست.");
         Title = normalizedTitle;
         Purpose = normalizedPurpose;
         Description = normalizedDescription;
+        Rules = normalizedRules;
         SuggestedCapacity = suggestedCapacity;
         SuggestedManagerUserId = suggestedManagerUserId;
         SuggestedTeacherUserId = suggestedTeacherUserId;
@@ -89,6 +94,7 @@ public sealed class PersonalClassRequest
         if (Status is PersonalClassRequestStatus.Submitted or PersonalClassRequestStatus.UnderReview) return false;
         if (!CanEdit) throw new InvalidOperationException("ارسال این درخواست مجاز نیست.");
         Status = PersonalClassRequestStatus.Submitted;
+        LatestSubmittedRevisionNumber = checked((LatestSubmittedRevisionNumber ?? 0) + 1);
         SubmittedAtUtc = nowUtc;
         UpdatedAtUtc = nowUtc;
         // نتیجهٔ آخر در تاریخچهٔ تصمیم باقی می‌ماند؛ ارسال مجدد، تصمیم تازه محسوب نمی‌شود.

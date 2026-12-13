@@ -10,6 +10,20 @@ public sealed class PersonalClassLifecycleService(CommercialActorAccess actors, 
     private Task Actor(PersonalClassActor actor, CancellationToken ct) => actors.EnsureAsync(actor.UserId, actor.SessionId, ct);
     private static void Mutation(string version, string reason)
     { PersonalClassFormationService.ValidateVersion(version); PersonalClassFormationService.ValidateReason(reason); }
+    public async Task<PersonalClassSettingsDto> GetSettingsAsync(PersonalClassActor actor, Guid id, CancellationToken ct)
+    {
+        await Actor(actor, ct);
+        return await store.GetSettingsAsync(actor, id, ct);
+    }
+
+    public async Task<PersonalClassSettingsDto> UpdateSettingsAsync(PersonalClassActor actor, Guid id,
+        UpdatePersonalClassSettingsCommand command, CancellationToken ct)
+    {
+        await Actor(actor, ct);
+        PersonalClassFormationService.ValidateVersion(command.ExpectedVersion);
+        return await store.UpdateSettingsAsync(actor, id, command, Now, ct);
+    }
+
     public async Task<PersonalClassDto> ConfigureAsync(PersonalClassActor actor, Guid id, ConfigurePersonalClassCommand command, CancellationToken ct)
     {
         await Actor(actor, ct); Mutation(command.ExpectedVersion, command.Reason);

@@ -130,13 +130,26 @@ public sealed class PlatformIamEndpointsTests(MakanAppWebApplicationFactory fact
         var ended = Assert.Single(assignments!.Items);
         Assert.False(ended.IsActive);
 
-        var audit = await ownerClient.GetFromJsonAsync<AdminAuditLogPage>(
-            "/api/admin/v1/audit-logs?page=1&pageSize=20&sortBy=occurredAtUtc&sortDirection=asc",
-            JsonOptions);
-        Assert.NotNull(audit);
-        Assert.Contains(audit.Items, item => item.Action == "platform.role.grant");
-        Assert.Contains(audit.Items, item => item.Action == "platform.role.revoke");
-        Assert.All(audit.Items, item => Assert.DoesNotContain("token", item.AfterSummary ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+        // سوابق نسخه‌های کلاس در دیتابیس مشترک باقی می‌مانند. رویدادهای همین مدیر ممکن است در صفحهٔ اول نباشند.
+        var events = new List<AdminAuditLogItem>();
+        int total;
+        var page = 1;
+        do
+        {
+            var audit = await ownerClient.GetFromJsonAsync<AdminAuditLogPage>(
+                $"/api/admin/v1/audit-logs?page={page}&pageSize=20&sortBy=occurredAtUtc&sortDirection=asc",
+                JsonOptions);
+            Assert.NotNull(audit);
+            Assert.Equal(page, audit.Page);
+            Assert.NotEmpty(audit.Items);
+            events.AddRange(audit.Items);
+            total = audit.TotalCount;
+            page++;
+        } while (events.Count < total);
+        Assert.Equal(total, events.Select(item => item.Id).Distinct().Count());
+        Assert.Contains(events, item => item.ActorUserId == owner.User.Id && item.Action == "platform.role.grant");
+        Assert.Contains(events, item => item.ActorUserId == owner.User.Id && item.Action == "platform.role.revoke");
+        Assert.All(events, item => Assert.DoesNotContain("token", item.AfterSummary ?? string.Empty, StringComparison.OrdinalIgnoreCase));
         Assert.True(await factory.AdminAuditRejectsDeleteAsync());
     }
 

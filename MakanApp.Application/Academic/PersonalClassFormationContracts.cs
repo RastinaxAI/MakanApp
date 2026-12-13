@@ -1,9 +1,15 @@
+using System.Text.Json.Serialization;
 using MakanApp.Domain.Academic;
 
 namespace MakanApp.Application.Academic;
 
 public sealed record PersonalClassRequestInput(string Title, string Purpose, string? Description, int SuggestedCapacity,
-    Guid? SuggestedManagerUserId, Guid? SuggestedTeacherUserId);
+    Guid? SuggestedManagerUserId, Guid? SuggestedTeacherUserId)
+{
+    // غیبت قواعد نباید اثرانگشت درخواست‌های پیش از این تغییر را عوض کند.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Rules { get; init; }
+}
 public sealed record CreatePersonalClassRequestCommand(Guid ClientOperationId, PersonalClassRequestInput Details);
 public sealed record EditPersonalClassRequestCommand(string ExpectedVersion, PersonalClassRequestInput Details);
 public sealed record PersonalClassVersionCommand(string ExpectedVersion);
@@ -17,10 +23,18 @@ public sealed record PersonalClassRequestDto(Guid Id, Guid RequesterUserId, Pers
     DateTime? DecidedAtUtc, string? DecisionReason, Guid? CreatedClassId, Guid? FinalManagerUserId,
     PersonalClassRequestCapabilities Capabilities)
 {
+    public int? LatestSubmittedRevisionNumber { get; init; }
     public PersonalClassFormationProgress? Progress { get; init; }
 }
 public sealed record PersonalClassFormationProgress(string ClassState, bool ManagerAccepted, string GroupState, string ChannelState);
-public sealed record PersonalClassDecisionDto(Guid Id, string Action, string Reason, DateTime OccurredAtUtc, Guid? ActorUserId);
+public sealed record PersonalClassSubmittedRevisionDto(Guid RequestId, int RevisionNumber, Guid SubmittedByUserId,
+    DateTime SubmittedAtUtc, PersonalClassRequestInput Details);
+
+public sealed record PersonalClassDecisionDto(Guid Id, string Action, string Reason, DateTime OccurredAtUtc, Guid? ActorUserId)
+{
+    public PersonalClassSubmittedRevisionDto? Revision { get; init; }
+    public bool HasSubmittedSnapshot => Revision is not null;
+}
 public sealed record PersonalClassActor(Guid UserId, Guid SessionId, string CorrelationId);
 
 public interface IPersonalClassFormationStore

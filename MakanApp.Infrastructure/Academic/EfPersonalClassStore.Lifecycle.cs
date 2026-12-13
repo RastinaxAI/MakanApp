@@ -9,6 +9,43 @@ namespace MakanApp.Infrastructure.Academic;
 
 public sealed partial class EfPersonalClassStore
 {
+    public async Task<PersonalClassSettingsDto> GetSettingsAsync(PersonalClassActor actor, Guid id, CancellationToken ct)
+    {
+        var current = await db.PersonalClasses.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id &&
+            c.ManagerUserId == actor.UserId && db.PersonalClassParticipants.Any(m => m.PersonalClassId == c.Id &&
+                m.StudentUserId == actor.UserId && m.EndedAtUtc == null && (m.LocalRoles & PersonalClassLocalRoles.Manager) != 0), ct)
+            ?? throw NotFound();
+        return Settings(current);
+    }
+
+    public async Task<PersonalClassSettingsDto> UpdateSettingsAsync(PersonalClassActor actor, Guid id,
+        UpdatePersonalClassSettingsCommand command, DateTime now, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var c = await LockClass(id, ct);
+        await actors.EnsureAsync(actor.UserId, actor.SessionId, ct);
+        await RequireManager(actor.UserId, c, ct);
+        Version(c.RowVersion, command.ExpectedVersion);
+        if (!c.CanEditSettings) throw Error(AcademicErrorCodes.PersonalClassNotReady, "ویرایش مشخصات در وضعیت فعلی مجاز نیست.");
+        IReadOnlyList<string> fields;
+        try { fields = c.ChangeSettings(command.Title, command.Purpose, command.Description, command.Rules, now); }
+        catch (ArgumentException) { throw Error(AcademicErrorCodes.PersonalClassRequestInvalid, "مشخصات کلاس معتبر نیست."); }
+
+        if (fields.Count > 0)
+        {
+            Audit(actor, id, "SettingsUpdated", "تغییر مشخصات جاری کلاس", now,
+                System.Text.Json.JsonSerializer.Serialize(new { changedFields = fields, state = c.State.ToString() }));
+            // مشخصات کلاس مالک فضای رسمی یا اعضای آن را تغییر نمی‌دهد.
+            await realtime.CapturePersonalClassesAsync(ct);
+            await db.SaveChangesAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return Settings(c);
+    }
+
+    private static PersonalClassSettingsDto Settings(PersonalClass c) => new(c.Id, c.Title, c.Purpose, c.Description,
+        c.Rules, c.State, c.CanEditSettings, c.SettingsUpdatedAtUtc, Convert.ToBase64String(c.RowVersion));
+
     public async Task<PersonalClassDto> ConfigureAsync(PersonalClassActor actor, Guid id, ConfigurePersonalClassCommand command, DateTime now, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
