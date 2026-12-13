@@ -121,10 +121,19 @@ public sealed class AiV1ControlledTransportTests
     [Fact]
     public async Task ControlledTimeoutUsesApprovedMappingAndNoRetry()
     {
-        await using var server = await ControlledAiV1Server.StartAsync(); server.ResponseDelay = TimeSpan.FromSeconds(2);
-        using var http = new HttpClient(); var client = Client(server, http, 1);
-        var error = await Assert.ThrowsAsync<AiServiceException>(() => client.ChatAsync((AiChatRequest)Requests()[0], default));
-        Assert.Equal(AiServiceErrorCodes.ServiceTimeout, error.Code); Assert.Equal(1, server.BusinessCalls); Assert.Null(error.InnerException);
+        await using var server = await ControlledAiV1Server.StartAsync();
+        using var http = new HttpClient();
+        // درخواست مستقلِ آماده‌سازی، شروع سرد HTTP را از بودجهٔ یک‌ثانیه‌ای آزمون timeout جدا می‌کند.
+        await Client(server, http).ChatAsync((AiChatRequest)Requests()[0], default);
+        Assert.Equal(1, server.BusinessCalls);
+        server.ResponseDelay = TimeSpan.FromSeconds(2);
+        var client = Client(server, http, 1);
+        var request = (AiChatRequest)Requests()[0];
+        var error = await Assert.ThrowsAsync<AiServiceException>(() => client.ChatAsync(request, default));
+        Assert.Equal(AiServiceErrorCodes.ServiceTimeout, error.Code);
+        Assert.Equal(2, server.BusinessCalls);
+        Assert.Single(server.Requests, captured => captured["requestId"]!.GetValue<string>() == request.RequestId);
+        Assert.Null(error.InnerException);
     }
 
     public static HmacAiServiceCredentialProvider Credentials(ControlledAiV1Server server, TimeProvider? clock = null) =>

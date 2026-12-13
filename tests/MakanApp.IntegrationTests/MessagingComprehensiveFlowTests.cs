@@ -35,7 +35,10 @@ public sealed partial class MessagingEndpointsTests
     }
 
     [Fact]
-    public async Task ComprehensiveManualReviewApprovalIsRequiredBeforeRecipientCanReceiveAndDownloadBytes()
+    public Task ComprehensiveManualReviewApprovalIsRequiredBeforeRecipientCanReceiveAndDownloadBytes() =>
+        RunIsolatedRealtimeAcceptanceAsync(scenario => scenario.VerifyReviewedMediaDeliveryAsync());
+
+    private async Task VerifyReviewedMediaDeliveryAsync()
     {
         using var setup = await CreateMediaReviewSetupAsync();
         var file = await UploadMediaReviewFileAsync(setup.SenderClient, "image/png", "fixture-review.png");

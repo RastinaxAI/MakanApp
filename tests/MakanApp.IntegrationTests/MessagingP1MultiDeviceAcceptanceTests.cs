@@ -13,7 +13,10 @@ namespace MakanApp.IntegrationTests;
 public sealed partial class MessagingEndpointsTests
 {
     [Fact]
-    public async Task TwoAuthenticatedSessionsShareReadManualUnreadAndPrivateConversationState()
+    public Task TwoAuthenticatedSessionsShareReadManualUnreadAndPrivateConversationState() =>
+        RunIsolatedRealtimeAcceptanceAsync(scenario => scenario.VerifyTwoSessionsPrivateStateAsync());
+
+    private async Task VerifyTwoSessionsPrivateStateAsync()
     {
         using var setup = await CreateAdvancedConversationSetupAsync();
         using var otherDevice = factory.CreateClient();

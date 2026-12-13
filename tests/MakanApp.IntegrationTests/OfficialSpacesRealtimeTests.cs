@@ -16,7 +16,10 @@ namespace MakanApp.IntegrationTests;
 public sealed partial class MessagingEndpointsTests
 {
     [Fact]
-    public async Task OfficialSpacesManagerGetsFirstActivityWithoutOpeningConversationAndReplayHasNoDuplicateEffect()
+    public Task OfficialSpacesManagerGetsFirstActivityWithoutOpeningConversationAndReplayHasNoDuplicateEffect() =>
+        RunIsolatedRealtimeAcceptanceAsync(scenario => scenario.VerifyOfficialManagerFirstActivityAsync());
+
+    private async Task VerifyOfficialManagerFirstActivityAsync()
     {
         using var s = await CreateOfficialScenarioAsync();
         var boundary = await AccountChangesAsync(s.Manager);
