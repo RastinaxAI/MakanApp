@@ -40,9 +40,17 @@ public sealed partial class EfSchoolApplicationStore
             if (app.Version != command.ExpectedVersion || app.Status != SchoolApplicationStatus.Approved || !app.FinalInitialManagerUserId.HasValue)
                 throw Error(SchoolApplicationErrorCodes.Conflict);
             await EligibleManager(app.FinalInitialManagerUserId, ct);
-            var order = await db.Orders.SingleOrDefaultAsync(o => o.SchoolApplicationId == id && o.Status == OrderStatus.Paid, ct)
-                ?? throw Error(SchoolApplicationErrorCodes.Conflict);
-            var requestId = await provisioning.PreparePaidOrderAsync(order.Id, ct);
+            var order = await db.Orders.SingleOrDefaultAsync(o => o.SchoolApplicationId == id && o.Status != OrderStatus.Cancelled, ct);
+            Guid requestId;
+            if (order?.Status == OrderStatus.Paid)
+                requestId = await provisioning.PreparePaidOrderAsync(order.Id, ct);
+            else
+            {
+                if (db.CommercialEnforcementEnabled) throw Error(SchoolApplicationErrorCodes.Conflict);
+                if (order is not null && await db.PaymentAttempts.AnyAsync(a => a.OrderId == order.Id && a.Status != PaymentAttemptStatus.Failed, ct))
+                    throw Error(SchoolApplicationErrorCodes.PaymentReconciliationRequired);
+                requestId = await provisioning.PrepareFreeSchoolAsync(id, actor.UserId, ct);
+            }
             await db.SaveChangesAsync(ct);
             await provisioning.RequeueAsync(requestId, command.ClientOperationId, ct);
             app.RecordProvisioningRetry(Now());

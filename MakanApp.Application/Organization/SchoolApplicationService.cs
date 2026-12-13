@@ -13,6 +13,7 @@ public static class SchoolApplicationErrorCodes
     public const string ProductDecisionRequired = "SCHOOL_APPLICATION_REQUIREMENTS_UNCONFIRMED";
     public const string SubmissionIncomplete = "SCHOOL_APPLICATION_SUBMISSION_INCOMPLETE";
     public const string CommercialTermsUnavailable = "SCHOOL_APPLICATION_COMMERCIAL_TERMS_UNAVAILABLE";
+    public const string PaymentReconciliationRequired = "SCHOOL_APPLICATION_PAYMENT_RECONCILIATION_REQUIRED";
     public const string NotApproved = "SCHOOL_APPLICATION_NOT_APPROVED";
     public const string InitialManagerInvalid = "SCHOOL_APPLICATION_INITIAL_MANAGER_INVALID";
 }

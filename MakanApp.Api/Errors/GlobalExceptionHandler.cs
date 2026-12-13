@@ -362,7 +362,7 @@ public sealed class GlobalExceptionHandler(
             SchoolApplicationErrorCodes.Invalid or SchoolApplicationErrorCodes.SubmissionIncomplete or SchoolApplicationErrorCodes.InitialManagerInvalid => StatusCodes.Status400BadRequest,
             SchoolApplicationErrorCodes.NotFound or SchoolApplicationErrorCodes.FileUnavailable => StatusCodes.Status404NotFound,
             SchoolApplicationErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
-            SchoolApplicationErrorCodes.Conflict or SchoolApplicationErrorCodes.ProductDecisionRequired or SchoolApplicationErrorCodes.CommercialTermsUnavailable or SchoolApplicationErrorCodes.NotApproved => StatusCodes.Status409Conflict,
+            SchoolApplicationErrorCodes.Conflict or SchoolApplicationErrorCodes.PaymentReconciliationRequired or SchoolApplicationErrorCodes.ProductDecisionRequired or SchoolApplicationErrorCodes.CommercialTermsUnavailable or SchoolApplicationErrorCodes.NotApproved => StatusCodes.Status409Conflict,
             SupportErrorCodes.Invalid => StatusCodes.Status400BadRequest,
             SupportErrorCodes.NotFound => StatusCodes.Status404NotFound,
             SupportErrorCodes.Forbidden => StatusCodes.Status403Forbidden,

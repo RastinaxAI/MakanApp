@@ -235,12 +235,20 @@ public sealed partial class CommercialSubscriptionEndpointsTests
 
     private async Task<CreateOrderResult> PaidSchoolOrderAsync(TestActor applicant, TestActor admin, SchoolApplicationResult app)
     {
+        var order = await PendingSchoolOrderAsync(applicant, admin, app);
+        var payment = await PayAsync(applicant, order.Order.OrderId);
+        await VerifyAsync(payment.PaymentAttemptId);
+        return order;
+    }
+
+    private async Task<CreateOrderResult> PendingSchoolOrderAsync(TestActor applicant, TestActor admin, SchoolApplicationResult app)
+    {
         var version = await PlanAsync(SubscriptionOwnerType.Organization, priceIrr: 27000);
         var current = await WithDb(db => db.SchoolEstablishmentOfferings.Where(o => o.Kind == app.Kind).Select(o => (long?)o.Version).SingleOrDefaultAsync()) ?? 0;
         using var configured = await admin.Client.PutAsJsonAsync($"/api/admin/v1/school-applications/offerings/{app.Kind}", new SchoolOfferingCommand(Guid.NewGuid(), current, version, "فقط دادهٔ ساختگی تست"), Json);
         configured.EnsureSuccessStatusCode();
-        var order = await PostAsync<CreateOrderResult>(applicant.Client, $"/api/v1/school-applications/{app.Id}/orders", new SchoolApplicationCommerceCommand(Guid.NewGuid(), app.Version));
-        var payment = await PayAsync(applicant, order.Order.OrderId); await VerifyAsync(payment.PaymentAttemptId); return order;
+        return await PostAsync<CreateOrderResult>(applicant.Client, $"/api/v1/school-applications/{app.Id}/orders",
+            new SchoolApplicationCommerceCommand(Guid.NewGuid(), app.Version));
     }
 
     [Fact]

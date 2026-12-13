@@ -14,6 +14,8 @@ public sealed partial class EfOrderPaymentStore
         if (app.Status != SchoolApplicationStatus.Approved) throw new SchoolApplicationException(SchoolApplicationErrorCodes.NotApproved);
         var manager = await dbContext.Users.FromSqlInterpolated($"SELECT * FROM [identity].[Users] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={app.FinalInitialManagerUserId}").AsNoTracking().SingleOrDefaultAsync(ct);
         if (!SchoolInitialManagerPolicy.IsEligible(manager)) throw new SchoolApplicationException(SchoolApplicationErrorCodes.InitialManagerInvalid);
+        if (!dbContext.CommercialEnforcementEnabled || await dbContext.PlatformProvisioningRequests.AnyAsync(r => r.SchoolApplicationId == app.Id && r.SourceOrderId == null, ct))
+            throw new SchoolApplicationException(SchoolApplicationErrorCodes.Conflict);
         if (creating)
         {
             var previous = await dbContext.Orders.SingleOrDefaultAsync(o => o.SchoolApplicationId == applicationId && o.Status != MakanApp.Domain.Commerce.OrderStatus.Cancelled, ct);

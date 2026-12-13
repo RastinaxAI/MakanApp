@@ -135,6 +135,14 @@ public sealed partial class EfSchoolApplicationStore(MakanDbContext db, Commerci
                 SchoolApplicationStatus.Draft => missing.Count == 0 ? "Submit" : "CompleteDraft",
                 SchoolApplicationStatus.NeedsChanges => "ReviseAndResubmit",
                 SchoolApplicationStatus.Submitted or SchoolApplicationStatus.UnderReview => "WaitForReview",
+                SchoolApplicationStatus.Approved when progress.CommercialState == "NotRequired" =>
+                    !app.FinalInitialManagerUserId.HasValue ? "WaitForInitialManagerConfirmation" :
+                    progress.ProvisioningState switch
+                    {
+                        "Completed" => "Ready",
+                        "NeedsAttention" or "AwaitPaymentReconciliation" => "ContactSupportForProvisioning",
+                        _ => "AwaitProvisioning"
+                    },
                 SchoolApplicationStatus.Approved => progress.ProvisioningState == "Completed" ? "Ready" : progress.PaymentState == "Paid" ?
                     (progress.ProvisioningState is "NeedsAttention" or "BlockedManagerPolicy" ? "ContactSupportForProvisioning" : "AwaitProvisioning") : !app.FinalInitialManagerUserId.HasValue ? "WaitForInitialManagerConfirmation" :
                     progress.OrderId.HasValue ? "Pay" : progress.CommercialState == "Configured" ? "RequestQuote" : "WaitForCommercialConfiguration",

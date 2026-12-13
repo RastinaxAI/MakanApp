@@ -986,14 +986,18 @@ public sealed partial class EfPlatformOperationsStore(
         await ValidateSchoolDependenciesAsync(request, cancellationToken);
         if (request.SchoolApplicationId.HasValue)
         {
-            var subscription = await dbContext.Subscriptions.SingleOrDefaultAsync(s => s.Id == request.SubscriptionId, cancellationToken);
+            if (request.SourceOrderId.HasValue)
+            {
+                var subscription = await dbContext.Subscriptions.SingleOrDefaultAsync(s => s.Id == request.SubscriptionId, cancellationToken);
+                if (subscription is null || subscription.SourceOrderId != request.SourceOrderId || subscription.OrganizationId != request.OrganizationId ||
+                    !subscription.CommercialControlEnabled || !subscription.IsEffectiveAt(SchoolNow()))
+                    throw new InvalidOperationException("اشتراک معتبر برای پروندهٔ پرداخت‌شده لازم است.");
+            }
             var invitation = await dbContext.Invitations.SingleOrDefaultAsync(i => i.Id == request.ManagerInvitationId, cancellationToken);
-            if (subscription is null || subscription.SourceOrderId != request.SourceOrderId || subscription.OrganizationId != request.OrganizationId ||
-                !subscription.CommercialControlEnabled || !subscription.IsEffectiveAt(SchoolNow()) ||
-                invitation is null || invitation.OrganizationId != request.OrganizationId || invitation.DestinationUserId != request.InitialManagerUserId ||
+            if (invitation is null || invitation.OrganizationId != request.OrganizationId || invitation.DestinationUserId != request.InitialManagerUserId ||
                 invitation.Role != OrganizationRole.Manager || invitation.Status is not (InvitationStatus.Pending or InvitationStatus.Accepted) ||
                 invitation.Status == InvitationStatus.Pending && invitation.ExpiresAtUtc <= SchoolNow())
-                throw new InvalidOperationException("اشتراک و دعوت معتبر پیش‌نیاز آماده‌شدن آموزشگاه هستند.");
+                throw new InvalidOperationException("دعوت معتبر مدیر پیش‌نیاز آماده‌شدن آموزشگاه است.");
         }
         request.Complete((actor?.OccurredAtUtc ?? SchoolNow()));
         if (request.SchoolApplicationId.HasValue)

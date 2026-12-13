@@ -187,6 +187,9 @@ public sealed partial class EfOrderPaymentStore(
                 || FixedEquals(existing.RequestPayloadHash, SHA256.HashData(Encoding.UTF8.GetBytes($"payment|{orderId:N}|{existing.Provider}")));
             var snapshot = await CreateSnapshotAsync(order, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+            if (matches && order.SchoolApplicationId.HasValue && !dbContext.CommercialEnforcementEnabled &&
+                existing.Status == PaymentAttemptStatus.Created)
+                return new(CreatePaymentAttemptStoreStatus.OrderNotPayable, snapshot, null);
             return new CreatePaymentAttemptStoreResult(
                 matches
                     ? CreatePaymentAttemptStoreStatus.Replayed
@@ -195,7 +198,9 @@ public sealed partial class EfOrderPaymentStore(
                 matches ? MapAttempt(existing, order) : null);
         }
 
-        if (order.Status != OrderStatus.PendingPayment || order.TermsExpireAtUtc.HasValue && createdAtUtc >= order.TermsExpireAtUtc.Value)
+        if (order.Status != OrderStatus.PendingPayment || order.TermsExpireAtUtc.HasValue && createdAtUtc >= order.TermsExpireAtUtc.Value ||
+            order.SchoolApplicationId.HasValue && (!dbContext.CommercialEnforcementEnabled ||
+                await dbContext.PlatformProvisioningRequests.AnyAsync(r => r.SchoolApplicationId == order.SchoolApplicationId && r.SourceOrderId == null, cancellationToken)))
         {
             await transaction.CommitAsync(cancellationToken);
             return new CreatePaymentAttemptStoreResult(

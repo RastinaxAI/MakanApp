@@ -53,11 +53,32 @@ public sealed partial class EfPlatformOperationsStore
         return request.Id;
     }
 
+    public async Task<Guid> PrepareFreeSchoolAsync(Guid applicationId, Guid actorId, CancellationToken ct)
+    {
+        if (dbContext.Database.CurrentTransaction is null || dbContext.CommercialEnforcementEnabled)
+            throw new InvalidOperationException("مسیر رایگان فقط در تراکنش مجاز و در حالت دسترسی رایگان فعال است.");
+        var app = await dbContext.SchoolApplications.FromSqlInterpolated(
+            $"SELECT * FROM [organization].[SchoolApplications] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={applicationId}").SingleAsync(ct);
+        var request = await dbContext.PlatformProvisioningRequests.FromSqlInterpolated(
+            $"SELECT * FROM [platform].[ProvisioningRequests] WITH (UPDLOCK,HOLDLOCK) WHERE [SchoolApplicationId]={applicationId}").SingleOrDefaultAsync(ct);
+        if (request is not null)
+        {
+            if (!request.IsFreeSchoolRequest()) throw new InvalidOperationException("منشأ درخواست آماده‌سازی قبلی قابل تغییر نیست.");
+            return request.Id;
+        }
+        if (app.Status != SchoolApplicationStatus.Approved || app.FinalInitialManagerUserId is not Guid managerId)
+            throw new InvalidOperationException("پروندهٔ تأییدشده با مدیر نهایی لازم است.");
+        request = PlatformProvisioningRequest.ForFreeSchool(applicationId, actorId, managerId, app.SchoolName!, SchoolNow());
+        await ValidateSchoolDependenciesAsync(request, ct);
+        dbContext.PlatformProvisioningRequests.Add(request);
+        return request.Id;
+    }
+
     public async Task RequeueAsync(Guid requestId, Guid operationId, CancellationToken ct)
     {
         if (operationId == Guid.Empty || dbContext.Database.CurrentTransaction is null) throw new InvalidOperationException("بازیابی به عملیات و تراکنش معتبر نیاز دارد.");
         var request = await LockProvisioningAsync(requestId, ct);
-        if (!request.SchoolApplicationId.HasValue || !request.SourceOrderId.HasValue)
+        if (!request.SchoolApplicationId.HasValue || (!request.SourceOrderId.HasValue && !request.IsFreeSchoolRequest()))
             throw new InvalidOperationException("این مسیر فقط درخواست آماده‌سازی آموزشگاه را بازیابی می‌کند.");
         if (request.Status == PlatformProvisioningStatus.Completed) return;
         await ValidateSchoolDependenciesAsync(request, ct);
@@ -69,13 +90,14 @@ public sealed partial class EfPlatformOperationsStore
     {
         var requestId = JsonSerializer.Deserialize<SchoolProvisioningWork>(payload)?.RequestId ?? Guid.Empty;
         if (requestId == Guid.Empty) throw new InvalidOperationException("شناسهٔ کار آماده‌سازی معتبر نیست.");
-        if (!await dbContext.PlatformProvisioningRequests.AsNoTracking().AnyAsync(r => r.Id == requestId && r.SchoolApplicationId != null && r.SourceOrderId != null, ct))
+        var intent = await dbContext.PlatformProvisioningRequests.AsNoTracking().SingleOrDefaultAsync(r => r.Id == requestId, ct);
+        if (intent?.SchoolApplicationId is null || (!intent.SourceOrderId.HasValue && !intent.IsFreeSchoolRequest()))
             throw new InvalidOperationException("کار آموزشگاه نمی‌تواند درخواست عمومی Platform را اجرا کند.");
         try
         {
             // همان checkpointهای Platform؛ هر مرحله تراکنش کوتاه و قفل مستقل دارد.
             await EnsureOrganizationStageAsync(requestId, null, ct);
-            await EnsureSubscriptionStageAsync(requestId, null, ct);
+            if (intent.SourceOrderId.HasValue) await EnsureSubscriptionStageAsync(requestId, null, ct);
             await EnsureManagerInvitationStageAsync(requestId, null, ct);
             await EnsureProvisioningCompletedAsync(requestId, null, ct);
         }
@@ -97,11 +119,31 @@ public sealed partial class EfPlatformOperationsStore
     {
         if (!request.SchoolApplicationId.HasValue) return;
         var app = await dbContext.SchoolApplications.AsNoTracking().SingleAsync(a => a.Id == request.SchoolApplicationId, ct);
-        var order = await dbContext.Orders.AsNoTracking().SingleAsync(o => o.Id == request.SourceOrderId, ct);
         var manager = await dbContext.Users.FromSqlInterpolated($"SELECT * FROM [identity].[Users] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={request.InitialManagerUserId}").AsNoTracking().SingleOrDefaultAsync(ct);
         if (app.Status != SchoolApplicationStatus.Approved || app.FinalInitialManagerUserId != request.InitialManagerUserId ||
-            !request.InitialManagerUserId.HasValue || !SchoolInitialManagerPolicy.IsEligible(manager) ||
-            order.Status != OrderStatus.Paid || order.SchoolApplicationId != app.Id || order.PlanVersionId != request.PlanVersionId ||
+            !request.InitialManagerUserId.HasValue || !SchoolInitialManagerPolicy.IsEligible(manager))
+            throw new InvalidOperationException("آماده‌سازی به پروندهٔ تأییدشده و مدیر معتبر نیاز دارد.");
+        if (request.IsFreeSchoolRequest())
+        {
+            if (dbContext.CommercialEnforcementEnabled || !app.InitialManagerConfirmedByUserId.HasValue ||
+                !app.InitialManagerConfirmedAtUtc.HasValue || app.SubmittedPolicyVersion is null ||
+                app.StudentCapacity is null or < 0 || app.TeacherCapacity is null or < 0 ||
+                request.OrganizationName != app.SchoolName)
+                throw new InvalidOperationException("پرونده یا سیاست فعلی اجازهٔ ادامهٔ آماده‌سازی رایگان را نمی‌دهد.");
+            if (!request.OrganizationId.HasValue)
+            {
+                var documents = dbContext.SchoolApplicationDocuments.Where(d => d.ApplicationId == app.Id && d.Revision == app.Revision);
+                var kinds = await documents.Select(d => d.Kind).ToListAsync(ct);
+                if (app.SubmissionRequirements(kinds).Count != 0 ||
+                    await documents.AnyAsync(d => !dbContext.FileAssets.Any(f => f.Id == d.FileAssetId &&
+                        f.UploadedByUserId == app.ApplicantUserId && f.Status == MakanApp.Domain.Storage.FileAssetStatus.Ready), ct))
+                    throw new MakanApp.Application.Organization.SchoolApplicationException(
+                        MakanApp.Application.Organization.SchoolApplicationErrorCodes.SubmissionIncomplete);
+            }
+            return;
+        }
+        var order = await dbContext.Orders.AsNoTracking().SingleAsync(o => o.Id == request.SourceOrderId, ct);
+        if (order.Status != OrderStatus.Paid || order.SchoolApplicationId != app.Id || order.PlanVersionId != request.PlanVersionId ||
             !order.HasCommercialTerms || !await dbContext.Payments.AnyAsync(p => p.Id == request.SourcePaymentId && p.OrderId == order.Id, ct))
             throw new InvalidOperationException("وضعیت جاری مدیر، درخواست یا پرداخت اجازهٔ ادامهٔ آماده‌سازی نمی‌دهد.");
     }

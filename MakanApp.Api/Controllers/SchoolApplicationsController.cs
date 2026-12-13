@@ -53,6 +53,12 @@ public sealed class PlatformSchoolApplicationsController(SchoolApplicationServic
     public async Task<ActionResult<SchoolApplicationResult>> ConfirmInitialManager(Guid id, SchoolInitialManagerCommand command, CancellationToken ct) =>
         Ok(await service.ConfirmInitialManagerAsync(Actor(), id, command, ct));
     [HttpPost("{id:guid}/provisioning/retry"), Authorize(Policy = PlatformPermissionKeys.SchoolApplicationsReview), Authorize(Policy = PlatformPermissionKeys.ProvisioningManage)]
+    [ProducesResponseType<SchoolApplicationResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<SchoolApplicationResult>> RetryProvisioning(Guid id, SchoolProvisioningRetryCommand command, CancellationToken ct) =>
         Ok(await service.RetryProvisioningAsync(Actor(), id, command, ct));
     [HttpGet("{id:guid}/history")]

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,6 +9,13 @@ using MakanApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
+// در تشخیص زمان اجرای ابزار فقط نام مرحلهٔ ثابت و زمان سپری‌شده ثبت می‌شود.
+var timings = Environment.GetEnvironmentVariable("MAKAN_MAINTENANCE_TIMINGS") == "1" ? Stopwatch.StartNew() : null;
+void Stage(string stage)
+{
+    if (timings is not null) Console.Error.WriteLine($"MAINTENANCE_STAGE {stage} {timings.ElapsedMilliseconds}");
+}
+Stage("main");
 var json = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 json.Converters.Add(new JsonStringEnumConverter());
 using var cancellation = new CancellationTokenSource();
@@ -40,8 +48,10 @@ try
     // مجوز و نام تازهٔ فایل گزارش پیش از نخستین write دیتابیس بررسی می‌شوند.
     await using var destination = output is null ? null : new FileStream(output, FileMode.CreateNew, FileAccess.Write, FileShare.None);
     await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection).Options);
+    Stage("context");
     const string requiredMigration = "20261030093927_AddOfficialOrganizationAndClassSpaces";
     if (!(await db.Database.GetAppliedMigrationsAsync(cancellation.Token)).Contains(requiredMigration)) throw new InvalidOperationException();
+    Stage("migrations-read");
     var store = new EfOfficialSpacesStore(db, new EfOutbox(db), TimeProvider.System, NullLogger<EfOfficialSpacesStore>.Instance);
     if (personalClasses)
     {
@@ -64,6 +74,7 @@ try
         return 0;
     }
     var plan = await store.PlanAsync(cancellation.Token, organizationId);
+    Stage("plan-read");
     if (organizationId.HasValue && plan.Count == 0) throw new InvalidOperationException();
     var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(plan, json)));
     if (apply)
@@ -86,6 +97,7 @@ try
         await JsonSerializer.SerializeAsync(destination, JsonSerializer.Deserialize<JsonElement>(report), json, cancellation.Token);
     }
     Console.WriteLine(report);
+    Stage("report-written");
     return 0;
 }
 catch (OperationCanceledException)

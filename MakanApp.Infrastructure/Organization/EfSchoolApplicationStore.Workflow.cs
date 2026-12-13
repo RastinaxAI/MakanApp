@@ -50,6 +50,18 @@ public sealed partial class EfSchoolApplicationStore
     {
         var order = await db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.SchoolApplicationId == app.Id && o.Status != MakanApp.Domain.Commerce.OrderStatus.Cancelled, ct);
         var request = await db.PlatformProvisioningRequests.AsNoTracking().SingleOrDefaultAsync(p => p.SchoolApplicationId == app.Id, ct);
+        if (!db.CommercialEnforcementEnabled && order?.Status != MakanApp.Domain.Commerce.OrderStatus.Paid && request?.SourceOrderId is null)
+        {
+            var unresolved = order is not null && await db.PaymentAttempts.AnyAsync(a => a.OrderId == order.Id &&
+                a.Status != MakanApp.Domain.Commerce.PaymentAttemptStatus.Failed, ct);
+            return new("NotRequired", order?.Id, order?.Status.ToString(),
+                unresolved ? "AwaitPaymentReconciliation" : request?.Status.ToString() ?? "NotStarted",
+                request?.Id, request?.OrganizationId, null)
+            {
+                ManagerInvitationId = request?.ManagerInvitationId, ManagerInvitationExpiresAtUtc = request?.InvitationExpiresAtUtc,
+                FailureCode = request?.FailureCode
+            };
+        }
         var configured = await db.SchoolEstablishmentOfferings.AnyAsync(o => o.Kind == app.Kind, ct);
         var versionId = order?.PlanVersionId ?? await db.SchoolEstablishmentOfferings.Where(o => o.Kind == app.Kind).Select(o => (Guid?)o.PlanVersionId).SingleOrDefaultAsync(ct);
         var terms = await db.PlanVersions.AsNoTracking().Where(v => v.Id == versionId)

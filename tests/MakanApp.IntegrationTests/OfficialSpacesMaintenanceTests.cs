@@ -60,11 +60,28 @@ public sealed partial class MessagingEndpointsTests
             start.ArgumentList.Add(tool); foreach (var argument in arguments) start.ArgumentList.Add(argument);
             // فقط connection متعلق به fixture ایزوله به فرایند فرزند داده می‌شود؛ هیچ مقدار محرمانه‌ای چاپ نمی‌شود.
             start.Environment["ConnectionStrings__MakanDatabase"] = connection;
+            start.Environment["MAKAN_MAINTENANCE_TIMINGS"] = "1";
             using var process = Process.Start(start) ?? throw new InvalidOperationException();
             var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
             using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            try { await process.WaitForExitAsync(budget.Token); }
-            finally { if (!process.HasExited) { process.Kill(true); await process.WaitForExitAsync(); } }
+            try
+            {
+                await process.WaitForExitAsync(budget.Token);
+            }
+            catch (OperationCanceledException exception) when (budget.IsCancellationRequested)
+            {
+                if (!process.HasExited) process.Kill(entireProcessTree: true);
+                await process.WaitForExitAsync();
+                // فقط نشانگرهای مجاز ابزار وارد گزارش شکست می‌شوند.
+                var stages = (await stderr).Split('\n').Select(line => line.Trim())
+                    .Where(line => System.Text.RegularExpressions.Regex.IsMatch(line,
+                        @"^MAINTENANCE_STAGE (main|context|migrations-read|plan-read|report-written) [0-9]+$"));
+                throw new TimeoutException($"MAINTENANCE_TIMEOUT cpuMs={process.TotalProcessorTime.TotalMilliseconds:F0} stages={string.Join(",", stages)}", exception);
+            }
+            finally
+            {
+                if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); }
+            }
             _ = await stderr;
             return (process.ExitCode, await stdout);
         }

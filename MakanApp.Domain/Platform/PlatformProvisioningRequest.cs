@@ -111,6 +111,22 @@ public sealed class PlatformProvisioningRequest
         return request;
     }
 
+    public static PlatformProvisioningRequest ForFreeSchool(Guid applicationId, Guid actorId, Guid managerId,
+        string schoolName, DateTime now)
+    {
+        EnsureIdentifier(applicationId, nameof(applicationId));
+        EnsureIdentifier(managerId, nameof(managerId));
+        var request = Create("school-free:" + applicationId.ToString("N"), actorId, schoolName, null, null, null, null,
+            "آماده‌سازی رایگان آموزشگاه بر اساس پرونده و مدیر تأییدشده", now);
+        request.SchoolApplicationId = applicationId;
+        request.InitialManagerUserId = managerId;
+        return request;
+    }
+
+    public bool IsFreeSchoolRequest() =>
+        SchoolApplicationId is Guid applicationId && ClientOperationId == "school-free:" + applicationId.ToString("N") &&
+        SourceOrderId is null && SourcePaymentId is null && PlanVersionId is null && SubscriptionId is null;
+
     public static PlatformProvisioningRequest ForPaidSchool(Guid applicationId, Guid orderId, Guid paymentId,
         Guid reviewerId, Guid managerId, string schoolName, Guid planVersionId, DateTime now)
     {

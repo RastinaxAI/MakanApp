@@ -1,5 +1,7 @@
 # محدودهٔ قطعی Release جاری Backend
 
+قابلیت‌های فعال با کنترل دسترسی دامنه رایگان‌اند. AI در حالت Unmetered و پیام‌رسان عمومی باقی می‌ماند. تأیید آموزشگاه و مدیر اولیه برای شروع آماده‌سازی توسط ادمین مجاز لازم است. زیرساخت تجاری محفوظ است و قابلیت‌های Deferred مجوز مستقل می‌خواهند. [قرارداد آماده‌سازی آموزشگاه](SCHOOL_PROVISIONING_API_CONTRACT_FA.md)
+
 > اصلاح قطعی 2026-12-07: AI و Knowledge در private Test و Production فعال و Service Authentication هر دو خاموش است. [سیاست محیط‌ها](../production/ENVIRONMENT_CONFIGURATION_FA.md) مرجع جاری است؛ Payments/Push و سایر Deferredهای زیر حفظ می‌شوند.
 
 > تصمیم جاری 2026-12-04: Direct تازه فقط Personal سراسری است، مستقل از Workspace/نقش/مدرسه/سازمان/کلاس/اشتراک/مخاطب/آنلاین‌بودن گیرنده؛ تاریخچهٔ Direct سازمانی قبلی و ACL جاری آن تبدیل یا عمومی نمی‌شوند. Discovery شماره فقط exact و تابع Privacy صریح و Block است؛ در نبود تنظیم صریح، پیش‌فرض Discovery برابر Everyone است، نه نمایش شماره یا Presence. Batch خواندنی دارای رضایت همان دستگاه از `/api/v1/people/resolve-batch`، بدون ذخیرهٔ شماره‌های نامنطبق، دفترچهٔ موازی یا رابطهٔ آموزشی جدید است. [قواعد سراسری](../messaging/GLOBAL_MESSAGING_BUSINESS_RULES_FA.md)، [Mobile](../messaging/MOBILE_CONTACTS_INTEGRATION_FA.md) و [Web](../messaging/WEB_MESSAGING_INTEGRATION_FA.md) قرارداد جدید را مشخص می‌کنند. این تصمیم، ACL سایر ماژول‌ها، Media Review یا Deferredهای جاری را تغییر نمی‌دهد.

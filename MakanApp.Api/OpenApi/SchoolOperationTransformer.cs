@@ -16,6 +16,11 @@ public sealed class SchoolOperationTransformer : IOpenApiOperationTransformer
         var school = route == "api/v1/organization/members" || route.Contains("guardian-invitations", StringComparison.Ordinal) ||
             route.StartsWith("api/v1/academic/", StringComparison.Ordinal) &&
             (route.Contains("lessons", StringComparison.Ordinal) || method == "GET" && (route.EndsWith("/learners", StringComparison.Ordinal) || route.EndsWith("/teachers", StringComparison.Ordinal) || route.EndsWith("/courses", StringComparison.Ordinal) || route.EndsWith("/periods", StringComparison.Ordinal)));
+        if (route == "api/admin/v1/school-applications/{id}/provisioning/retry" && method == "POST")
+        {
+            operation.Description = "شروع یا بازیابی آماده‌سازی پروندهٔ Approved با مدیر تأییدشده. ClientOperationId را هنگام تکرار همان درخواست حفظ کنید. در حالت رایگان سفارش لازم نیست. فقط تراکنش بانکی قدیمیِ تعیین‌تکلیف‌نشده همان پرونده را متوقف می‌کند.";
+            Error(operation, "409", "SCHOOL_APPLICATION_PAYMENT_RECONCILIATION_REQUIRED");
+        }
         if (route == "api/v1/academic/schedule")
         {
             operation.Description = "بازهٔ fromUtc و toUtc اجباری است؛ هر دو UTC با پسوند Z، پایان پس از آغاز و حداکثر یک سال پس از آغاز. حذف یا بازهٔ نامعتبر: 400 SESSION_TIME_INVALID. مجوزهای فعلی تقویم حفظ می‌شوند.";
