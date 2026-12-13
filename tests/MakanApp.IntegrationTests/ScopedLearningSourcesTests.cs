@@ -62,6 +62,10 @@ public sealed partial class MessagingEndpointsTests
         var authority = ScopedWireContract.Map(received);
         Assert.Equal("teacher_assignment", Assert.Single(authority.Relations));
         Assert.Equal(member, authority.Principal.TeacherId);
+        var sourceBinding = Assert.Single(authority.Adapter!.Bindings);
+        Assert.Equal(published.SourceId, sourceBinding.SourceId);
+        Assert.Equal($"{published.SourceId:D}:{published.Revision}", sourceBinding.PublicationId);
+        Assert.Equal(sourceBinding.PublicationId, sourceBinding.SourceVersionIds[^1]);
         Assert.Equal(s.ManagerId, Assert.Single(authority.Publications).CreatedByUserId);
         Assert.Equal("Manager", Assert.Single(authority.Publications[0].Versions).UploadedByRole);
         Assert.Equal(new WirePublicationGrant(published.SourceId, published.Revision), Assert.Single(authority.AllowedPublications));

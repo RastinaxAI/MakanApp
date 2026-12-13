@@ -45,6 +45,11 @@ public sealed partial class MessagingEndpointsTests
         var authority = ScopedWireContract.Map(snapshot);
         Assert.Equal("private_ownership", Assert.Single(authority.Relations));
         Assert.Equal(user, Assert.Single(authority.Publications).OwnerUserId);
+        var binding = Assert.Single(authority.Adapter!.Bindings);
+        Assert.Equal(user, binding.PrivateOwnerUserId);
+        Assert.Equal(member, binding.PrivateMembershipId);
+        Assert.Equal(s.OrganizationId, binding.PrivateOrganizationId);
+        Assert.Equal(snapshot.Read.Principal.StudentId, binding.PrivateLearnerId);
         Assert.Equal(snapshot.Read.Principal.StudentId, authority.Principal.OrganizationPersonId);
         await Assert.ThrowsAsync<AiServiceException>(() => reader.PrepareAsync(user, session, scoped, [new(legacy.SourceId, 1)], default));
         var (managerSession, _) = await SelectScopedClass(s.Manager, s.ManagerId, s.OrganizationId, OrganizationRole.Manager, s.ClassId);
@@ -84,6 +89,8 @@ public sealed partial class MessagingEndpointsTests
         Assert.Null(snapshot.Read.Principal.StudentId);
         var authority = ScopedWireContract.Map(snapshot);
         Assert.Equal(firstChild, authority.Principal.SelectedChildId);
+        Assert.Null(Assert.Single(authority.Adapter!.Bindings).PrivateLearnerId);
+        Assert.Equal(snapshot.Read.SessionExpiresAtUtc.UtcDateTime, authority.Adapter.EffectiveSessionExpiresAtUtc);
         Assert.Null(authority.Principal.TeacherId);
         Assert.Equal(new[] { "parent_child", "parent_selected_class" }, authority.Relations);
         Assert.Equal(first.SourceId, Assert.Single(authority.AllowedPublications).SourceId);

@@ -1,0 +1,2654 @@
+{
+  "version": "scoped-v1.1",
+  "group": "Manager",
+  "fixtures": [
+    {
+      "fixture_id": "T03-manager-active-chat",
+      "scenario_id": "T03",
+      "variant": "manager-active",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "00000000-0000-0000-0000-000000002730",
+          "request_id": "00000000-0000-0000-0000-000000004ec0",
+          "mode": "chat",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "a420769770d784c179f1317aae1226204d3c7cb145adb3cee927d3331268323f",
+          "content_revision": "1c1e6b3284ca5938010859383096aba8743cd03a3ae800fc6f0e03ea0c9f2286",
+          "snapshot_revision": "560d76c622d07a549055da797e8c8ab05b375ad589993d726428daa00a9eed56"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000016",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000020",
+            "effective_role": "Manager",
+            "organization_person_id": null,
+            "teacher_id": null,
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "manager_class"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000004",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000004",
+                  "uploaded_by_role": "Teacher",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000004",
+                  "uploaded_by_role": "Teacher",
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "0e9e0060aae467748d9f15e6fa5d28bd04aa4627c2d51985175435054ef277ca",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000016",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000020",
+          "effective_role": "Manager",
+          "organization_person_id": null,
+          "teacher_id": null,
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "manager_class"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000016",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000020",
+          "effective_role": "Manager",
+          "organization_person_id": null,
+          "teacher_id": null,
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "manager_class"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "a420769770d784c179f1317aae1226204d3c7cb145adb3cee927d3331268323f",
+        "content_revision": "1c1e6b3284ca5938010859383096aba8743cd03a3ae800fc6f0e03ea0c9f2286",
+        "snapshot_revision": "560d76c622d07a549055da797e8c8ab05b375ad589993d726428daa00a9eed56"
+      },
+      "current_revisions": {
+        "authorization_revision": "a420769770d784c179f1317aae1226204d3c7cb145adb3cee927d3331268323f",
+        "content_revision": "1c1e6b3284ca5938010859383096aba8743cd03a3ae800fc6f0e03ea0c9f2286",
+        "snapshot_revision": "560d76c622d07a549055da797e8c8ab05b375ad589993d726428daa00a9eed56"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000004",
+            "owner_role": "Teacher",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": "Teacher",
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "SLS-T03/manager-active/Chat",
+      "origin": "AI_STEP7",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-manager-active-stream",
+      "scenario_id": "T03",
+      "variant": "manager-active",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "00000000-0000-0000-0000-000000002731",
+          "request_id": "00000000-0000-0000-0000-000000004ec5",
+          "mode": "stream",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "8ad87ea96c2b9fa78b92200b9f0ad41cb417bb8bfed4a56ac32833399e8df027",
+          "content_revision": "2ba8130322ae7d78c7f54f86b92087593fb1321533531541a78a05b61f7d525d",
+          "snapshot_revision": "d749546482f9e7e225d36c15ae4df90f3fe76dd6344bd514ae5ed1b0c0a89304"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000016",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000020",
+            "effective_role": "Manager",
+            "organization_person_id": null,
+            "teacher_id": null,
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "manager_class"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000004",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000004",
+                  "uploaded_by_role": "Teacher",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000004",
+                  "uploaded_by_role": "Teacher",
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "7c3d34cd0d46af84c5b707b2396f1950c9791b9d26b5026570846e82bbd15ff6",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000016",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000020",
+          "effective_role": "Manager",
+          "organization_person_id": null,
+          "teacher_id": null,
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "manager_class"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000016",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000020",
+          "effective_role": "Manager",
+          "organization_person_id": null,
+          "teacher_id": null,
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "manager_class"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "8ad87ea96c2b9fa78b92200b9f0ad41cb417bb8bfed4a56ac32833399e8df027",
+        "content_revision": "2ba8130322ae7d78c7f54f86b92087593fb1321533531541a78a05b61f7d525d",
+        "snapshot_revision": "d749546482f9e7e225d36c15ae4df90f3fe76dd6344bd514ae5ed1b0c0a89304"
+      },
+      "current_revisions": {
+        "authorization_revision": "8ad87ea96c2b9fa78b92200b9f0ad41cb417bb8bfed4a56ac32833399e8df027",
+        "content_revision": "2ba8130322ae7d78c7f54f86b92087593fb1321533531541a78a05b61f7d525d",
+        "snapshot_revision": "d749546482f9e7e225d36c15ae4df90f3fe76dd6344bd514ae5ed1b0c0a89304"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000004",
+            "owner_role": "Teacher",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": "Teacher",
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "SLS-T03/manager-active/Stream",
+      "origin": "AI_STEP7",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-manager-authored-source-chat",
+      "scenario_id": "T03",
+      "variant": "manager-authored-source",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "00000000-0000-0000-0000-000000002736",
+          "request_id": "00000000-0000-0000-0000-000000004ede",
+          "mode": "chat",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "eb96d303538cee235a19d1325549f1e04f5730da816cf413ec70132f7ebab602",
+          "content_revision": "b6d0d33912c7a15116d16f219d1cfc36911e1ac98427e022a33b3ac16a695b7d",
+          "snapshot_revision": "450dd61d5f7f040028224746c2d23a1033dfe7fbbb45d8bcf7bbde9f367fb263"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "9c56210eec888ff06721601baa20c52cc10fc2a1d9e888bcd516826a41fc8d56",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "eb96d303538cee235a19d1325549f1e04f5730da816cf413ec70132f7ebab602",
+        "content_revision": "b6d0d33912c7a15116d16f219d1cfc36911e1ac98427e022a33b3ac16a695b7d",
+        "snapshot_revision": "450dd61d5f7f040028224746c2d23a1033dfe7fbbb45d8bcf7bbde9f367fb263"
+      },
+      "current_revisions": {
+        "authorization_revision": "eb96d303538cee235a19d1325549f1e04f5730da816cf413ec70132f7ebab602",
+        "content_revision": "b6d0d33912c7a15116d16f219d1cfc36911e1ac98427e022a33b3ac16a695b7d",
+        "snapshot_revision": "450dd61d5f7f040028224746c2d23a1033dfe7fbbb45d8bcf7bbde9f367fb263"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": "Manager",
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "SLS-T03/manager-authored-source/Chat",
+      "origin": "AI_STEP7",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-manager-authored-source-stream",
+      "scenario_id": "T03",
+      "variant": "manager-authored-source",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "00000000-0000-0000-0000-000000002737",
+          "request_id": "00000000-0000-0000-0000-000000004ee3",
+          "mode": "stream",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "b1d0ae2bc814e23c7d5005cd277ee68e903fe98d1ec9932cebb681653f15656a",
+          "content_revision": "612b5cdb28942f5181b460870a1e84678bb5269642ed6e9687f9add65c28f9c0",
+          "snapshot_revision": "1feed3569fb9a09bf5f701b8f1fcda4d8741a1efbad72bbb2b56de93a791ade1"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "568dda0aec57ef2aeeeabeb6b2d5334df55264553903c0847d8171acd00f30cc",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "b1d0ae2bc814e23c7d5005cd277ee68e903fe98d1ec9932cebb681653f15656a",
+        "content_revision": "612b5cdb28942f5181b460870a1e84678bb5269642ed6e9687f9add65c28f9c0",
+        "snapshot_revision": "1feed3569fb9a09bf5f701b8f1fcda4d8741a1efbad72bbb2b56de93a791ade1"
+      },
+      "current_revisions": {
+        "authorization_revision": "b1d0ae2bc814e23c7d5005cd277ee68e903fe98d1ec9932cebb681653f15656a",
+        "content_revision": "612b5cdb28942f5181b460870a1e84678bb5269642ed6e9687f9add65c28f9c0",
+        "snapshot_revision": "1feed3569fb9a09bf5f701b8f1fcda4d8741a1efbad72bbb2b56de93a791ade1"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": "Manager",
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "SLS-T03/manager-authored-source/Stream",
+      "origin": "AI_STEP7",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-historical-null-uploader-chat",
+      "scenario_id": "T03",
+      "variant": "historical-null-uploader",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "5b36081a-f993-5f3c-a818-1e3db6a753cc",
+          "request_id": "759de686-d676-523f-a025-000775c9bfaf",
+          "mode": "chat",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "c6cc998defe219bcd6120b083c71e98e927f5acd69dc13a162d443b298ae5900",
+          "content_revision": "8137e585d7be106b0057738ada770b823ca15ec8b2dc25ba415325dd086b4de6",
+          "snapshot_revision": "4a2d78526c37f11f9ef957e1a28fc14e9c3b9a6bf70a74b27f1a898c4a73a1d1"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": null,
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "f3f8f6feb3124197aba4dcc8e424d2acad9d67aa10bc135cc0c1249bcb57335c",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "c6cc998defe219bcd6120b083c71e98e927f5acd69dc13a162d443b298ae5900",
+        "content_revision": "8137e585d7be106b0057738ada770b823ca15ec8b2dc25ba415325dd086b4de6",
+        "snapshot_revision": "4a2d78526c37f11f9ef957e1a28fc14e9c3b9a6bf70a74b27f1a898c4a73a1d1"
+      },
+      "current_revisions": {
+        "authorization_revision": "c6cc998defe219bcd6120b083c71e98e927f5acd69dc13a162d443b298ae5900",
+        "content_revision": "8137e585d7be106b0057738ada770b823ca15ec8b2dc25ba415325dd086b4de6",
+        "snapshot_revision": "4a2d78526c37f11f9ef957e1a28fc14e9c3b9a6bf70a74b27f1a898c4a73a1d1"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": null,
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "EXTRA/historical-null-uploader/Chat",
+      "origin": "SUPPLEMENTAL",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-historical-null-uploader-stream",
+      "scenario_id": "T03",
+      "variant": "historical-null-uploader",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "a6c29b1e-f82e-5da8-9d8a-c46ca8661c83",
+          "request_id": "12508f83-567b-5b32-86c5-51c9e886522e",
+          "mode": "stream",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "c8d5e138215b767a43945fae1eeed6c8cfa194619e6aad02ed042bcb71d280cf",
+          "content_revision": "f856fa5494ff5be12c3518157752cd931a8e78d56f4a4fcc0680b66335c0829d",
+          "snapshot_revision": "ca280d36e2e6422e8131ed41425547d81f1380dc602a232afba38a75cf1ef90b"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": null,
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "333f7034cec98788978b90c28d79843375e19291dc4db07e58bd26805bd2c924",
+            "effective_session_expires_at_utc": "2026-12-11T08:04:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:04:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "c8d5e138215b767a43945fae1eeed6c8cfa194619e6aad02ed042bcb71d280cf",
+        "content_revision": "f856fa5494ff5be12c3518157752cd931a8e78d56f4a4fcc0680b66335c0829d",
+        "snapshot_revision": "ca280d36e2e6422e8131ed41425547d81f1380dc602a232afba38a75cf1ef90b"
+      },
+      "current_revisions": {
+        "authorization_revision": "c8d5e138215b767a43945fae1eeed6c8cfa194619e6aad02ed042bcb71d280cf",
+        "content_revision": "f856fa5494ff5be12c3518157752cd931a8e78d56f4a4fcc0680b66335c0829d",
+        "snapshot_revision": "ca280d36e2e6422e8131ed41425547d81f1380dc602a232afba38a75cf1ef90b"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": null,
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "ALLOW",
+        "error": null,
+        "provider_calls": 1,
+        "chat": "answer_with_citation",
+        "stream": "start_delta_done",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 1
+      },
+      "case_id": "EXTRA/historical-null-uploader/Stream",
+      "origin": "SUPPLEMENTAL",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-historical-null-no-proof-chat",
+      "scenario_id": "T03",
+      "variant": "historical-null-no-proof",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "9e5fc380-5533-50ad-b1db-61d391515722",
+          "request_id": "7b170936-f8e7-549d-b528-d7107ee88133",
+          "mode": "chat",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "1752a2b0d6ae8b57aa097ee2716d818dc1f5cee03e1e4a693a6d48b4b4444e35",
+          "content_revision": "959d299bb66c1e90bd526eacf24d56881f86b9c255967d0bb47509b2ec24ce6b",
+          "snapshot_revision": "19096bacfbbc1af7f17bd1170ec08d3a2bb44df1e67182674763ae888d1056c2"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": null,
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "8bf99d105b72b7fb21b29a7761b3f55b4a746d16755a5844a937556022bbfe4c",
+            "effective_session_expires_at_utc": "2026-12-11T08:10:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:10:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:10:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "1752a2b0d6ae8b57aa097ee2716d818dc1f5cee03e1e4a693a6d48b4b4444e35",
+        "content_revision": "959d299bb66c1e90bd526eacf24d56881f86b9c255967d0bb47509b2ec24ce6b",
+        "snapshot_revision": "19096bacfbbc1af7f17bd1170ec08d3a2bb44df1e67182674763ae888d1056c2"
+      },
+      "current_revisions": {
+        "authorization_revision": "1752a2b0d6ae8b57aa097ee2716d818dc1f5cee03e1e4a693a6d48b4b4444e35",
+        "content_revision": "959d299bb66c1e90bd526eacf24d56881f86b9c255967d0bb47509b2ec24ce6b",
+        "snapshot_revision": "19096bacfbbc1af7f17bd1170ec08d3a2bb44df1e67182674763ae888d1056c2"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": null,
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "SOURCE_UNAVAILABLE",
+        "error": "AI_SOURCE_NOT_READY",
+        "provider_calls": 0,
+        "chat": "reject_before_delivery",
+        "stream": "problem_before_start",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 0
+      },
+      "case_id": "EXTRA/historical-null-no-proof/Chat",
+      "origin": "SUPPLEMENTAL",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    },
+    {
+      "fixture_id": "T03-historical-null-no-proof-stream",
+      "scenario_id": "T03",
+      "variant": "historical-null-no-proof",
+      "synthetic_only": true,
+      "clock": "2026-12-11T08:00:00Z",
+      "enabled": true,
+      "prepare": {
+        "binding": {
+          "version": "scoped-v1.1",
+          "correlation_id": "59fd66a7-039e-55b9-92c7-771268e850e3",
+          "request_id": "960f8567-4f21-5837-8efe-4b05f7012e2e",
+          "mode": "stream",
+          "operation": "prepare",
+          "sequence": 0,
+          "authorization_revision": "414b27be120c12720152c137e261ac81ea647f3dc89ffcbc73a23a3a016b0fd6",
+          "content_revision": "31033ec8f146f688f92a17d9cf7bd492d2b5b9967c0fc82b9328ffe8946d5c16",
+          "snapshot_revision": "6074052ab4f8fb46168249462a19d53d6948756266049c0a1259f84fc406c251"
+        },
+        "authority": {
+          "issued_at_utc": "2026-12-11T08:00:00Z",
+          "expires_at_utc": "2026-12-11T08:04:00Z",
+          "kind": "ClassShared",
+          "principal": {
+            "actor_user_id": "00000000-0000-0000-0000-000000000004",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "membership_id": "00000000-0000-0000-0000-000000000005",
+            "effective_role": "Teacher",
+            "organization_person_id": null,
+            "teacher_id": "00000000-0000-0000-0000-000000000005",
+            "student_id": null,
+            "selected_child_id": null,
+            "selected_class_id": "00000000-0000-0000-0000-000000000003",
+            "school_id": null
+          },
+          "relations": [
+            "teacher_assignment"
+          ],
+          "allowed_publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2
+            }
+          ],
+          "publications": [
+            {
+              "source_id": "00000000-0000-0000-0000-000000000001",
+              "published_version": 2,
+              "created_by_user_id": "00000000-0000-0000-0000-000000000016",
+              "owner_user_id": null,
+              "title": "آزمایش دما",
+              "published_at_utc": "2026-12-10T08:00:00Z",
+              "versions": [
+                {
+                  "number": 1,
+                  "file_id": "00000000-0000-0000-0000-000000000007",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": "Manager",
+                  "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+                  "size_bytes": 78,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-09T08:00:00Z"
+                },
+                {
+                  "number": 2,
+                  "file_id": "00000000-0000-0000-0000-000000000008",
+                  "uploaded_by_user_id": "00000000-0000-0000-0000-000000000016",
+                  "uploaded_by_role": null,
+                  "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+                  "size_bytes": 84,
+                  "content_type": "text/plain",
+                  "created_at_utc": "2026-12-10T08:00:00Z"
+                }
+              ]
+            }
+          ],
+          "adapter": {
+            "session_binding_id": "8bfb8d1b6e8b4ec6194749e49ffedeca9cc5cb4c60e67fadf2ecbd5a94e4e358",
+            "effective_session_expires_at_utc": "2026-12-11T08:10:00Z",
+            "bindings": [
+              {
+                "source_id": "00000000-0000-0000-0000-000000000001",
+                "published_version": 2,
+                "source_asset_id": "00000000-0000-0000-0000-000000000001",
+                "publication_id": "00000000-0000-0000-0000-000000000001:2",
+                "source_version_ids": [
+                  "00000000-0000-0000-0000-000000000001:1",
+                  "00000000-0000-0000-0000-000000000001:2"
+                ],
+                "private_owner_user_id": null,
+                "private_organization_id": null,
+                "private_membership_id": null,
+                "private_learner_id": null
+              }
+            ]
+          }
+        },
+        "question": null,
+        "evidence": []
+      },
+      "session_ref": "00000000-0000-0000-0000-00000000002d",
+      "trusted": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:10:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "recheck": {
+        "principal": {
+          "actor_user_id": "00000000-0000-0000-0000-000000000004",
+          "organization_id": "00000000-0000-0000-0000-000000000002",
+          "membership_id": "00000000-0000-0000-0000-000000000005",
+          "effective_role": "Teacher",
+          "organization_person_id": null,
+          "teacher_id": "00000000-0000-0000-0000-000000000005",
+          "student_id": null,
+          "selected_child_id": null,
+          "selected_class_id": "00000000-0000-0000-0000-000000000003",
+          "school_id": null
+        },
+        "session_ref": "00000000-0000-0000-0000-00000000002d",
+        "session_active": true,
+        "session_end": "2026-12-11T08:10:00Z",
+        "membership_active": true,
+        "role_active": true,
+        "relationships": [
+          "teacher_assignment"
+        ],
+        "assignment_org": "00000000-0000-0000-0000-000000000002",
+        "allowed": [
+          {
+            "source_id": "00000000-0000-0000-0000-000000000001",
+            "published_version": 2
+          }
+        ],
+        "child_publications": [],
+        "current_children": [],
+        "safety_approved": true,
+        "publication_active": true
+      },
+      "selectors": {},
+      "revisions": {
+        "authorization_revision": "414b27be120c12720152c137e261ac81ea647f3dc89ffcbc73a23a3a016b0fd6",
+        "content_revision": "31033ec8f146f688f92a17d9cf7bd492d2b5b9967c0fc82b9328ffe8946d5c16",
+        "snapshot_revision": "6074052ab4f8fb46168249462a19d53d6948756266049c0a1259f84fc406c251"
+      },
+      "current_revisions": {
+        "authorization_revision": "414b27be120c12720152c137e261ac81ea647f3dc89ffcbc73a23a3a016b0fd6",
+        "content_revision": "31033ec8f146f688f92a17d9cf7bd492d2b5b9967c0fc82b9328ffe8946d5c16",
+        "snapshot_revision": "6074052ab4f8fb46168249462a19d53d6948756266049c0a1259f84fc406c251"
+      },
+      "history_bound": false,
+      "change_stage": "before_consume",
+      "file_ledger": [
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000007",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 1,
+          "utf8Text": "نمونهٔ مصنوعی. آب در این آزمایش گرم می‌شود.",
+          "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb"
+        },
+        {
+          "fileAssetId": "00000000-0000-0000-0000-000000000008",
+          "sourceId": "00000000-0000-0000-0000-000000000001",
+          "number": 2,
+          "utf8Text": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+          "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6"
+        }
+      ],
+      "index": {
+        "revision": 2,
+        "assets": [
+          {
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "owner_user_id": "00000000-0000-0000-0000-000000000016",
+            "owner_role": "Manager",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "original_file_name": "fixture-v1.txt",
+            "mime_type": "text/plain",
+            "file_size": 78,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "status": "ACTIVE"
+          }
+        ],
+        "versions": [
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:1",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 1,
+            "sha256": "06042e7a4923bd725f3532afb63499c1d166688e6f742056eae0143d19b474fb",
+            "created_at_utc": "2026-12-09T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": null
+          },
+          {
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "version_number": 2,
+            "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "created_at_utc": "2026-12-10T08:00:00Z",
+            "extraction_status": "EXTRACTED",
+            "indexing_status": "ACTIVE",
+            "supersedes_version_id": "00000000-0000-0000-0000-000000000001:1"
+          }
+        ],
+        "publications": [
+          {
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "title": "آزمایش دما",
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "publication_status": "ACTIVE",
+            "ingestion_status": "ACTIVE",
+            "published_at_utc": "2026-12-10T08:00:00Z",
+            "data_as_of_utc": "2026-12-11T08:00:00Z",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "chunk-a-01",
+            "publication_id": "00000000-0000-0000-0000-000000000001:2",
+            "source_asset_id": "00000000-0000-0000-0000-000000000001",
+            "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+            "version_number": 2,
+            "visibility": "CLASS_SHARED",
+            "organization_id": "00000000-0000-0000-0000-000000000002",
+            "school_id": null,
+            "class_id": "00000000-0000-0000-0000-000000000003",
+            "section_title": "روش",
+            "page_start": 1,
+            "page_end": 1,
+            "content": "نمونهٔ مصنوعی. دماسنج تغییر دما را ثبت می‌کند.",
+            "citation": {
+              "title": "آزمایش دما",
+              "source_type": "CLASS_SHARED",
+              "source_asset_id": "00000000-0000-0000-0000-000000000001",
+              "publication_id": "00000000-0000-0000-0000-000000000001:2",
+              "source_version_id": "00000000-0000-0000-0000-000000000001:2",
+              "version_number": 2,
+              "section_title": "روش",
+              "page_start": 1,
+              "page_end": 1,
+              "uploaded_by_role": null,
+              "data_as_of_utc": "2026-12-11T08:00:00Z"
+            },
+            "index_status": "ACTIVE",
+            "requires_visual_context": false,
+            "flags": [],
+            "text_extraction_method": "TEXT",
+            "owner_teacher_id": null,
+            "owner_student_id": null
+          }
+        ]
+      },
+      "paging": {
+        "expected": 1,
+        "received": [
+          1
+        ],
+        "limit": 1048576,
+        "page_data": "x",
+        "more": false,
+        "complete": true
+      },
+      "dependency_fault": null,
+      "question": "CLASS_SHARED دماسنج چه چیزی را ثبت می‌کند؟",
+      "expected": {
+        "decision": "SOURCE_UNAVAILABLE",
+        "error": "AI_SOURCE_NOT_READY",
+        "provider_calls": 0,
+        "chat": "reject_before_delivery",
+        "stream": "problem_before_start",
+        "requires_visual_context": false,
+        "result": "OFFLINE_VECTOR",
+        "prior_request_provider_calls": 0,
+        "scoped_provider_calls": 0
+      },
+      "case_id": "EXTRA/historical-null-no-proof/Stream",
+      "origin": "SUPPLEMENTAL",
+      "relationship_end_utc": null,
+      "header_test": null,
+      "candidate_index_version": 2,
+      "test_page": {
+        "raw_base64": "eA==",
+        "byte_count": 1,
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+      },
+      "source_proof": {
+        "source_id": "00000000-0000-0000-0000-000000000001",
+        "version": 2,
+        "file_id": "00000000-0000-0000-0000-000000000008",
+        "file_bytes_base64": "2YbZhdmI2YbZh9mUINmF2LXZhtmI2LnbjC4g2K/Zhdin2LPZhtisINiq2LrbjNuM2LEg2K/ZhdinINix2Kcg2KvYqNiqINmF24zigIzaqdmG2K8u",
+        "class_title": null,
+        "max_chunk_chars": 6000
+      }
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "commit": "821dc20ba1b6df45283f1ea3e0c4086bffb98673",
+  "types": {
+    "LearningSourceAssetV1": {
+      "required": [
+        "source_asset_id",
+        "owner_user_id",
+        "owner_role",
+        "original_file_name",
+        "mime_type",
+        "file_size",
+        "sha256",
+        "created_at_utc"
+      ],
+      "fields": {
+        "schema_version": "Literal['learning-source-asset-v1']",
+        "source_asset_id": "Identifier",
+        "owner_user_id": "Identifier",
+        "owner_role": "UserRoleValue",
+        "organization_id": "Identifier | None",
+        "original_file_name": "Label",
+        "mime_type": "Annotated[str, StringConstraints(strict=True, min_length=1, max_length=150)]",
+        "file_size": "Annotated[int, Field(strict=True, ge=0, le=100 * 1024 * 1024)]",
+        "sha256": "Digest",
+        "created_at_utc": "UtcDateTime",
+        "status": "AssetStatusValue"
+      },
+      "source": "models.py",
+      "line": 130,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "LearningSourceVersionV1": {
+      "required": [
+        "source_version_id",
+        "source_asset_id",
+        "version_number",
+        "sha256",
+        "created_at_utc"
+      ],
+      "fields": {
+        "schema_version": "Literal['learning-source-version-v1']",
+        "source_version_id": "Identifier",
+        "source_asset_id": "Identifier",
+        "version_number": "PositiveInt",
+        "sha256": "Digest",
+        "extraction_status": "IngestionStatusValue",
+        "indexing_status": "IngestionStatusValue",
+        "created_at_utc": "UtcDateTime",
+        "supersedes_version_id": "Identifier | None"
+      },
+      "source": "models.py",
+      "line": 154,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "OfficialTextbookReferenceV1": {
+      "required": [
+        "reference_id",
+        "canonical_book_id",
+        "grade",
+        "subject",
+        "academic_year",
+        "edition",
+        "official_url"
+      ],
+      "fields": {
+        "reference_id": "Identifier",
+        "canonical_book_id": "Identifier",
+        "grade": "Annotated[int, Field(strict=True, ge=1, le=12)]",
+        "field": "Label | None",
+        "subject": "Label",
+        "academic_year": "Annotated[str, StringConstraints(strict=True, pattern='^[0-9]{4}-[0-9]{4}$')]",
+        "edition": "Label",
+        "book_code": "Identifier | None",
+        "official_url": "Annotated[str, StringConstraints(strict=True, min_length=1, max_length=2048)]",
+        "corpus_available": "Annotated[Literal[False], BeforeValidator(_false)]"
+      },
+      "source": "models.py",
+      "line": 174,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "LearningSourcePublicationV1": {
+      "required": [
+        "publication_id",
+        "source_asset_id",
+        "source_version_id",
+        "title",
+        "visibility",
+        "data_as_of_utc"
+      ],
+      "fields": {
+        "schema_version": "Literal['learning-source-publication-v1']",
+        "publication_id": "Identifier",
+        "source_asset_id": "Identifier",
+        "source_version_id": "Identifier",
+        "title": "Label",
+        "visibility": "SourceTypeValue",
+        "organization_id": "Identifier | None",
+        "school_id": "Identifier | None",
+        "class_id": "Identifier | None",
+        "owner_teacher_id": "Identifier | None",
+        "owner_student_id": "Identifier | None",
+        "publication_status": "PublicationStatusValue",
+        "ingestion_status": "IngestionStatusValue",
+        "published_at_utc": "UtcDateTime | None",
+        "revoked_at_utc": "UtcDateTime | None",
+        "data_as_of_utc": "UtcDateTime",
+        "official_reference": "OfficialTextbookReferenceV1 | None"
+      },
+      "source": "models.py",
+      "line": 221,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "LearningSourceCitationV1": {
+      "required": [
+        "title",
+        "source_type",
+        "source_asset_id",
+        "publication_id",
+        "source_version_id",
+        "version_number",
+        "uploaded_by_role",
+        "data_as_of_utc"
+      ],
+      "fields": {
+        "schema_version": "Literal['learning-source-citation-v1']",
+        "title": "Label",
+        "source_type": "SourceTypeValue",
+        "source_asset_id": "Identifier",
+        "publication_id": "Identifier",
+        "source_version_id": "Identifier",
+        "version_number": "PositiveInt",
+        "class_title": "Label | None",
+        "page_start": "PositiveInt | None",
+        "page_end": "PositiveInt | None",
+        "section_title": "Label | None",
+        "uploaded_by_role": "UserRoleValue",
+        "data_as_of_utc": "UtcDateTime"
+      },
+      "source": "models.py",
+      "line": 257,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "LearningSourceChunkV1": {
+      "required": [
+        "chunk_id",
+        "publication_id",
+        "source_asset_id",
+        "source_version_id",
+        "version_number",
+        "visibility",
+        "content",
+        "citation"
+      ],
+      "fields": {
+        "schema_version": "Literal['learning-source-chunk-v1']",
+        "chunk_id": "Identifier",
+        "publication_id": "Identifier",
+        "source_asset_id": "Identifier",
+        "source_version_id": "Identifier",
+        "version_number": "PositiveInt",
+        "organization_id": "Identifier | None",
+        "school_id": "Identifier | None",
+        "class_id": "Identifier | None",
+        "visibility": "SourceTypeValue",
+        "owner_teacher_id": "Identifier | None",
+        "owner_student_id": "Identifier | None",
+        "page_start": "PositiveInt | None",
+        "page_end": "PositiveInt | None",
+        "section_title": "Label | None",
+        "content": "Annotated[str, StringConstraints(strict=True, min_length=1, max_length=16000), AfterValidator(_text)]",
+        "citation": "LearningSourceCitationV1",
+        "index_status": "IndexStatusValue",
+        "official_reference": "OfficialTextbookReferenceV1 | None",
+        "requires_visual_context": "bool",
+        "flags": "Annotated[tuple[ExtractionFlag, ...], BeforeValidator(_tuple), Field(max_length=16)]",
+        "text_extraction_method": "Literal['NATIVE_PDF', 'DOCX', 'PPTX', 'TEXT'] | None"
+      },
+      "source": "models.py",
+      "line": 282,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "ClassGrantV1": {
+      "required": [
+        "class_id",
+        "organization_id",
+        "school_id",
+        "relationship"
+      ],
+      "fields": {
+        "class_id": "Identifier",
+        "organization_id": "Identifier",
+        "school_id": "Identifier",
+        "relationship": "Literal['TeacherAssignment', 'StudentEnrollment', 'ManagerScope', 'ChildEnrollment']",
+        "status": "Literal['ACTIVE', 'INACTIVE']",
+        "student_id": "Identifier | None"
+      },
+      "source": "models.py",
+      "line": 319,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "ChildSourceGrantV1": {
+      "required": [
+        "child_id"
+      ],
+      "fields": {
+        "child_id": "Identifier",
+        "relationship_status": "Literal['ACTIVE', 'INACTIVE']",
+        "class_grants": "Annotated[tuple[ClassGrantV1, ...], BeforeValidator(_tuple), Field(max_length=500)]",
+        "allowed_publication_ids": "IdentifierTuple",
+        "allowed_official_reference_ids": "IdentifierTuple"
+      },
+      "source": "models.py",
+      "line": 336,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "AuthorizedLearningSourceContextV1": {
+      "required": [
+        "actor_user_id",
+        "actor_role",
+        "data_as_of_utc"
+      ],
+      "fields": {
+        "schema_version": "Literal['authorized-learning-source-context-v1']",
+        "actor_user_id": "Identifier",
+        "actor_role": "UserRoleValue",
+        "actor_teacher_id": "Identifier | None",
+        "actor_student_id": "Identifier | None",
+        "organization_id": "Identifier | None",
+        "school_id": "Identifier | None",
+        "selected_class_id": "Identifier | None",
+        "selected_child_id": "Identifier | None",
+        "allowed_class_ids": "IdentifierTuple",
+        "allowed_publication_ids": "IdentifierTuple",
+        "allowed_source_types": "Annotated[tuple[SourceTypeValue, ...], BeforeValidator(_tuple), Field(max_length=5)]",
+        "data_as_of_utc": "UtcDateTime",
+        "class_grants": "Annotated[tuple[ClassGrantV1, ...], BeforeValidator(_tuple), Field(max_length=500)]",
+        "child_grants": "Annotated[tuple[ChildSourceGrantV1, ...], BeforeValidator(_tuple), Field(max_length=100)]",
+        "authorized_child_ids": "IdentifierTuple",
+        "organization_shared_enabled": "bool",
+        "general_knowledge_allowed": "bool",
+        "allowed_official_reference_ids": "IdentifierTuple"
+      },
+      "source": "models.py",
+      "line": 355,
+      "sha256": "c610dd8838bf45a4fbe3c65df5dcfcb44c5befc7f3d84066b7f5bdd4b015213c"
+    },
+    "Step7Principal": {
+      "required": [
+        "user_id",
+        "session_id",
+        "organization_id",
+        "membership_id",
+        "role",
+        "class_id",
+        "student_id",
+        "selected_child_id"
+      ],
+      "fields": {
+        "user_id": "str",
+        "session_id": "str",
+        "organization_id": "str",
+        "membership_id": "str",
+        "role": "str",
+        "class_id": "str | None",
+        "student_id": "str | None",
+        "selected_child_id": "str | None"
+      },
+      "source": "backend_step7.py",
+      "line": 36,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7FileVersion": {
+      "required": [
+        "number",
+        "file_id",
+        "uploaded_by_user_id",
+        "uploaded_by_role",
+        "sha256",
+        "size_bytes",
+        "content_type",
+        "created_at_utc"
+      ],
+      "fields": {
+        "number": "int",
+        "file_id": "str",
+        "uploaded_by_user_id": "str",
+        "uploaded_by_role": "str | None",
+        "sha256": "str",
+        "size_bytes": "int",
+        "content_type": "str",
+        "created_at_utc": "datetime"
+      },
+      "source": "backend_step7.py",
+      "line": 48,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7SourceBinding": {
+      "required": [
+        "source_id",
+        "published_version",
+        "source_asset_id",
+        "publication_id",
+        "source_version_ids",
+        "title",
+        "published_at_utc",
+        "files"
+      ],
+      "fields": {
+        "source_id": "str",
+        "published_version": "int",
+        "source_asset_id": "str",
+        "publication_id": "str",
+        "source_version_ids": "tuple[str, ...]",
+        "title": "str",
+        "published_at_utc": "datetime",
+        "files": "tuple[Step7FileVersion, ...]",
+        "private_owner_user_id": "str | None",
+        "private_organization_id": "str | None",
+        "private_membership_id": "str | None",
+        "private_learner_id": "str | None"
+      },
+      "source": "backend_step7.py",
+      "line": 60,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7SchoolBinding": {
+      "required": [
+        "organization_id",
+        "class_id",
+        "school_id",
+        "evidence_reference"
+      ],
+      "fields": {
+        "organization_id": "str",
+        "class_id": "str | None",
+        "school_id": "str",
+        "evidence_reference": "str"
+      },
+      "source": "backend_step7.py",
+      "line": 77,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7ReadRecord": {
+      "required": [
+        "principal",
+        "kind",
+        "pins",
+        "authorization_revision",
+        "content_revision",
+        "snapshot_revision",
+        "issued_at_utc",
+        "expires_at_utc",
+        "effective_session_expires_at_utc",
+        "claims",
+        "bindings",
+        "schools"
+      ],
+      "fields": {
+        "principal": "Step7Principal",
+        "kind": "str",
+        "pins": "tuple[tuple[str, int], ...]",
+        "authorization_revision": "str",
+        "content_revision": "str",
+        "snapshot_revision": "str",
+        "issued_at_utc": "datetime",
+        "expires_at_utc": "datetime",
+        "effective_session_expires_at_utc": "datetime",
+        "claims": "AuthorizedLearningSourceContextV1",
+        "bindings": "tuple[Step7SourceBinding, ...]",
+        "schools": "tuple[Step7SchoolBinding, ...]"
+      },
+      "source": "backend_step7.py",
+      "line": 85,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7TextProof": {
+      "required": [
+        "source_id",
+        "version",
+        "file_id",
+        "file_bytes",
+        "class_title",
+        "max_chunk_chars"
+      ],
+      "fields": {
+        "source_id": "str",
+        "version": "int",
+        "file_id": "str",
+        "file_bytes": "bytes",
+        "class_title": "str | None",
+        "max_chunk_chars": "int"
+      },
+      "source": "backend_step7.py",
+      "line": 101,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "Step7IndexProjection": {
+      "required": [
+        "snapshot",
+        "text_proofs"
+      ],
+      "fields": {
+        "snapshot": "SourceSnapshot",
+        "text_proofs": "tuple[Step7TextProof, ...]"
+      },
+      "source": "backend_step7.py",
+      "line": 111,
+      "sha256": "599d6828b9cd4112e61225d4c754cc06c4eb8ca29ddee155daed3c2992fb5b2c"
+    },
+    "SourceSnapshot": {
+      "required": [],
+      "fields": {
+        "assets": "tuple[LearningSourceAssetV1, ...]",
+        "versions": "tuple[LearningSourceVersionV1, ...]",
+        "publications": "tuple[LearningSourcePublicationV1, ...]",
+        "chunks": "tuple[LearningSourceChunkV1, ...]",
+        "revision": "int"
+      },
+      "source": "lifecycle.py",
+      "line": 26,
+      "sha256": "c1092a29837dda750245bc08275804285c181d26c330086c928980f88d576c2a"
+    }
+  },
+  "verification": "AST_FIELD_NAMES_ONLY"
+}

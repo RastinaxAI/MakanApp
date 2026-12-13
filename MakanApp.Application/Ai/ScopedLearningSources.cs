@@ -78,7 +78,8 @@ public sealed class ScopedLearningSourceService(IScopedLearningSourceStore store
             throw AiSourceSelection.Error(AiSourceErrorCodes.NotAllowed);
         EnsureFresh(snapshot.IssuedAtUtc, snapshot.ExpiresAtUtc);
         var current = await store.ReadAsync(user, session, snapshot.Kind, snapshot.Selection, ct);
-        if (current.Principal != snapshot.Read.Principal ||
+        if (current.SessionExpiresAtUtc < snapshot.ExpiresAtUtc ||
+            current.Principal != snapshot.Read.Principal ||
             current.AuthorizationRevision != snapshot.Read.AuthorizationRevision ||
             current.ContentRevision != snapshot.Read.ContentRevision)
             throw AiSourceSelection.Error(AiSourceErrorCodes.ContextMismatch);

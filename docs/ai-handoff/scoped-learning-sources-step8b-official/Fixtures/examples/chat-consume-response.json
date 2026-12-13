@@ -1,0 +1,29 @@
+{
+  "binding": {
+    "version": "scoped-v1.1",
+    "correlation_id": "00000000-0000-0000-0000-000000002710",
+    "request_id": "00000000-0000-0000-0000-000000004e21",
+    "mode": "chat",
+    "operation": "consume",
+    "sequence": 1,
+    "authorization_revision": "4e1195df020de59e0d65a33a4279f1183e7ae4e5d980e309f8b55adff2e61c3e",
+    "content_revision": "122c597083bd438b7f6d72af75d025948899647711b806bdd2cd82fa69713db3",
+    "snapshot_revision": "ec18eac8d758b1eba52d3c10d39adc6dd9806472cb4ae069635d383d9086a513"
+  },
+  "state": "done",
+  "text": "تغییر دما",
+  "evidence": [
+    {
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "published_version": 2,
+      "file_id": "00000000-0000-0000-0000-000000000008",
+      "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "index_revision": "2",
+      "extracted_text_sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "chunk_id": "chunk-a-01",
+      "chunk_sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "page": 1,
+      "requires_visual_context": false
+    }
+  ]
+}

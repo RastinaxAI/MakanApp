@@ -21,7 +21,12 @@ public sealed record WirePublication(Guid SourceId, int PublishedVersion, Guid C
 public sealed record WirePublicationGrant(Guid SourceId, int PublishedVersion);
 
 public sealed record WireAuthority(DateTime IssuedAtUtc, DateTime ExpiresAtUtc, string Kind, WirePrincipal Principal,
-    string[] Relations, WirePublicationGrant[] AllowedPublications, WirePublication[] Publications);
+    string[] Relations, WirePublicationGrant[] AllowedPublications, WirePublication[] Publications)
+{
+    // فقط برای امکان خواندن نمونه‌های ثبت‌شدهٔ v1 در قرارداد قدیمی nullable است.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WireAdapterBinding? Adapter { get; init; }
+}
 
 // هر شاهد یک قطعهٔ متن با نشانی ارجاع به صفحه و نسخهٔ دقیق است. متن خام ایندکس بازگردانده نمی‌شود.
 public sealed record WireEvidence(Guid SourceId, int PublishedVersion, Guid FileId, string Sha256,
@@ -33,7 +38,7 @@ public sealed record ScopedWireError(string Version, Guid? CorrelationId, Guid? 
 
 public static class ScopedWireContract
 {
-    public const string Version = "scoped-v1";
+    public const string Version = "scoped-v1.1";
     public const string Route = "/internal/scoped-learning-sources/v1/exchange";
     public const int MaxBytes = 1_048_576;
     public const int MaxFrames = 256;
@@ -50,6 +55,8 @@ public static class ScopedWireContract
 
     public static byte[] Encode(ScopedWireRequest request)
     {
+        if (request.Binding.Version == Version && request.Authority.Adapter is null)
+            throw AiSourceSelection.Error(AiSourceErrorCodes.Invalid);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(request, Options);
         if (bytes.Length > MaxBytes) throw AiSourceSelection.Error(AiSourceErrorCodes.Invalid);
         return bytes;
@@ -82,7 +89,8 @@ public static class ScopedWireContract
             !snapshot.Read.Publications.Select(p => (p.SourceId, p.Version))
                 .SequenceEqual(snapshot.Selection.Select(x => (x.SourceId, x.Version))) ||
             snapshot.Read.Publications.Any(s => s.CreatedByUserId == Guid.Empty || s.Versions.IsDefaultOrEmpty ||
-                s.Versions.Length != s.Version || s.Versions.Where((v, i) => v.Number != i + 1 ||
+                s.PublishedAtUtc > snapshot.IssuedAtUtc.UtcDateTime || s.Versions.Length != s.Version ||
+                s.Versions.Where((v, i) => v.Number != i + 1 || v.CreatedAtUtc > snapshot.IssuedAtUtc.UtcDateTime ||
                     v.UploadedByRole.HasValue && !Enum.IsDefined(v.UploadedByRole.Value)).Any()))
             throw AiSourceSelection.Error(AiSourceErrorCodes.NotReady);
 
@@ -94,7 +102,8 @@ public static class ScopedWireContract
                 v.Sha256, v.SizeBytes, v.ContentType, v.CreatedAtUtc)).ToArray())).ToArray();
         return new(snapshot.IssuedAtUtc.UtcDateTime, snapshot.ExpiresAtUtc.UtcDateTime,
             snapshot.Kind.ToString(), principal, relations,
-            publications.Select(x => new WirePublicationGrant(x.SourceId, x.PublishedVersion)).ToArray(), publications);
+            publications.Select(x => new WirePublicationGrant(x.SourceId, x.PublishedVersion)).ToArray(), publications)
+            { Adapter = WireAdapterBinding.FromSnapshot(snapshot) };
     }
 
     public static void ValidateEvidence(WireAuthority authority, WireEvidence[] evidence)

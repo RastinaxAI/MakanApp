@@ -1,0 +1,29 @@
+{
+  "binding": {
+    "version": "scoped-v1.1",
+    "correlation_id": "00000000-0000-0000-0000-000000002711",
+    "request_id": "00000000-0000-0000-0000-000000004e25",
+    "mode": "stream",
+    "operation": "prepare",
+    "sequence": 0,
+    "authorization_revision": "f55ff16f66f43360266b95db6f8fec01d76031054306ae4a4b380598f6cfd114",
+    "content_revision": "d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1bee00e75a545147a27dadd982",
+    "snapshot_revision": "e8bc163c82eee18733288c7d4ac636db3a6deb013ef2d37b68322be20edc45cc"
+  },
+  "state": "ready",
+  "text": null,
+  "evidence": [
+    {
+      "source_id": "00000000-0000-0000-0000-000000000001",
+      "published_version": 2,
+      "file_id": "00000000-0000-0000-0000-000000000008",
+      "sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "index_revision": "2",
+      "extracted_text_sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "chunk_id": "chunk-a-01",
+      "chunk_sha256": "2bf12e091048183d06bd3bcefcf6beb8a81bb6e6a39a7eb50296971fdbdaaae6",
+      "page": 1,
+      "requires_visual_context": false
+    }
+  ]
+}

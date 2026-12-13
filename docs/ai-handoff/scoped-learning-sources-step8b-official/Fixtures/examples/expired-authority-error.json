@@ -1,0 +1,6 @@
+{
+  "version": "scoped-v1.1",
+  "correlation_id": "00000000-0000-0000-0000-000000002710",
+  "request_id": "00000000-0000-0000-0000-000000004e21",
+  "code": "expired_authority"
+}

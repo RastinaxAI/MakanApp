@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {},
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "scoped-v1.1"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36,
+          "not": {
+            "const": "00000000-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "code": {
+      "type": "string",
+      "enum": [
+        "invalid_contract",
+        "invalid_peer",
+        "invalid_principal",
+        "unauthorized_scope",
+        "invalid_grant",
+        "revoked_authority",
+        "source_missing",
+        "expired_authority",
+        "revision_mismatch",
+        "snapshot_mismatch",
+        "replay",
+        "source_not_ready",
+        "index_version_mismatch",
+        "invalid_provenance",
+        "incomplete_snapshot",
+        "service_unavailable",
+        "timeout"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "correlation_id",
+    "request_id",
+    "code"
+  ]
+}

@@ -36,6 +36,7 @@ public sealed class ScopedLearningSourceServiceTests
     [InlineData("session")]
     [InlineData("user")]
     [InlineData("clock")]
+    [InlineData("shortened-session")]
     public async Task RevalidationRejectsChangedBinding(string change)
     {
         var snapshot = await Prepare();
@@ -43,6 +44,7 @@ public sealed class ScopedLearningSourceServiceTests
         if (change == "content") _store.Content = "changed";
         if (change == "authorization") _store.Authorization = "changed";
         if (change == "class") _store.Class = Guid.NewGuid();
+        if (change == "shortened-session") _store.SessionExpiry = snapshot.ExpiresAtUtc.AddSeconds(-1);
         if (change == "clock") _clock.Now = snapshot.IssuedAtUtc.AddTicks(-1);
         var service = new ScopedLearningSourceService(_store, _clock);
         await Assert.ThrowsAsync<AiServiceException>(() => service.RevalidateAsync(change == "user" ? Guid.NewGuid() : _user,

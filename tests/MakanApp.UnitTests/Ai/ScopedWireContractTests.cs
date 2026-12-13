@@ -143,6 +143,57 @@ public sealed class ScopedWireContractTests
         ScopedWireContract.ValidateEvidence(request.Authority, response.Evidence);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AdapterBindsSessionAndVersionIdsAcrossOneExchange(bool stream)
+    {
+        var peer = new Peer();
+        await peer.Run(stream);
+        var first = peer.Requests[0];
+        var adapter = Assert.IsType<WireAdapterBinding>(first.Authority.Adapter);
+        Assert.Equal("scoped-v1.1", first.Binding.Version);
+        Assert.Equal(64, adapter.SessionBindingId.Length);
+        Assert.True(adapter.EffectiveSessionExpiresAtUtc >= first.Authority.ExpiresAtUtc);
+        Assert.All(peer.Requests, r => Assert.Equal(adapter.SessionBindingId, r.Authority.Adapter!.SessionBindingId));
+        var source = Assert.Single(first.Authority.Publications);
+        var binding = Assert.Single(adapter.Bindings);
+        Assert.Equal(source.SourceId, binding.SourceAssetId);
+        Assert.Equal($"{source.SourceId:D}:1", binding.PublicationId);
+        Assert.Equal(binding.PublicationId, Assert.Single(binding.SourceVersionIds));
+        Assert.Null(binding.PrivateOwnerUserId);
+        Assert.Null(binding.PrivateOrganizationId);
+        Assert.Null(binding.PrivateMembershipId);
+        Assert.Null(binding.PrivateLearnerId);
+        Assert.DoesNotContain(peer.Session.ToString(), Encoding.UTF8.GetString(ScopedWireContract.Encode(first)));
+        Assert.Throws<AiServiceException>(() => ScopedWireContract.Encode(first with
+            { Authority = first.Authority with { Adapter = null } }));
+    }
+
+    [Fact]
+    public async Task LaterSessionCannotReplayAnEarlierBinding()
+    {
+        var peer = new Peer();
+        var service = new ScopedLearningSourceService(peer, TimeProvider.System);
+        var user = Guid.NewGuid();
+        KnowledgeSourceVersion[] selection = [new(peer.Source, 1)];
+        var a = await service.PrepareAsync(user, peer.Session, ScopedLearningSourceKind.ClassShared, selection, default);
+        var b = await service.PrepareAsync(user, Guid.NewGuid(), ScopedLearningSourceKind.ClassShared, selection, default);
+        Assert.NotEqual(ScopedWireContract.Map(a).Adapter!.SessionBindingId, ScopedWireContract.Map(b).Adapter!.SessionBindingId);
+        await Assert.ThrowsAsync<AiServiceException>(() => service.RevalidateAsync(user, b.Read.Principal.SessionId, a, default));
+    }
+
+    [Theory]
+    [InlineData("future-publication")]
+    [InlineData("future-file")]
+    public async Task FutureProvenanceStopsBeforeAnyNetworkCall(string fault)
+    {
+        var peer = new Peer { Fault = fault };
+        var error = await Assert.ThrowsAsync<AiServiceException>(() => peer.Run());
+        Assert.Equal(AiSourceErrorCodes.NotReady, error.Code);
+        Assert.Empty(peer.Requests);
+    }
+
     [Fact]
     public async Task DisabledTransportNeverReadsOrSends()
     {
@@ -157,6 +208,7 @@ public sealed class ScopedWireContractTests
     {
         private readonly Guid _actor = Guid.NewGuid(), _source = Guid.NewGuid(), _file = Guid.NewGuid(),
             _org = Guid.NewGuid(), _class = Guid.NewGuid(), _creator = Guid.NewGuid();
+        public Guid Source => _source;
         public Guid Session { get; } = Guid.NewGuid();
         public Guid Member { get; } = Guid.NewGuid();
         public List<ScopedWireRequest> Requests { get; } = [];
@@ -182,8 +234,9 @@ public sealed class ScopedWireContractTests
             var auth = new string(++Reads == RevokeAt ? 'c' : 'a', 64);
             return Task.FromResult(new ScopedSourceRead(new(user, session, _org, Member, OrganizationRole.Teacher, _class, null, null),
                 auth, new string('b', 64), DateTimeOffset.UtcNow.AddMinutes(6),
-                [new(_source, 1, "synthetic", DateTime.UnixEpoch,
-                    [new(1, _file, _creator, null, new string('d', 64), 100, "application/pdf", DateTime.UnixEpoch)], _creator)]));
+                [new(_source, 1, "synthetic", Fault == "future-publication" ? DateTime.UtcNow.AddDays(1) : DateTime.UnixEpoch,
+                    [new(1, _file, _creator, null, new string('d', 64), 100, "application/pdf",
+                        Fault == "future-file" ? DateTime.UtcNow.AddDays(1) : DateTime.UnixEpoch)], _creator)]));
         }
 
         public Task<HttpResponseMessage> PostAsync(ReadOnlyMemory<byte> json, CancellationToken ct)
