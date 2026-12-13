@@ -20,7 +20,7 @@ Restore راه‌حل و Build در Release موفق شدند. خروجی MSBuil
 |fixture-validation|[fixture-validation.json](../../../.artifacts/step5-scoped-learning-sources-20261212-90a32e8/Evidence/fixture-validation.json)|`c7affdbbd232b90581222ea63cfe59f8d2f603dd10afd0bcf3ee5b01f9fb8bea`|
 |full|[full.json](../../../.artifacts/step5-scoped-learning-sources-20261212-90a32e8/Evidence/full.json)|`44f1ce9ecc85ae531395ba168cb9e8e591979170e7d18dc7631ac0d31ba0e499`|
 
- 
+
 اعتبارسنج OpenAPI 3.0.4 و JSON Schema Draft 2020-12 موفق شد. ۶ DTO عمومی و ۸ DTO outbound به‌همراه ۱۴ نمونهٔ منفی با حذف یک فیلد الزامی بررسی شدند. آزمون consistency آفلاین، SHA256 هر دو revision مصنوعی و رد شش تغییر ناسازگار را تأیید کرد. این کنترل، اجرای Python Runtime یا OCR نیست.
 
 مقایسهٔ SHA256 برای ۶۷ مسیر dirty قبلی و ۴ فایل تنظیمات موجود یکسان بود. سند متنی تأمین‌شده توسط مالک جداگانه حفظ شد. آخرین Migration موجود AddOtpDispatchReservations از STEP 4 است؛ این تحویل schema جدید نمی‌خواهد. تست‌های Integration فقط با دیتابیس موقت fixture اجرا شدند. Commit یا Push برای این تحویل مستنداتی انجام نشد.

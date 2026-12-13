@@ -24,7 +24,7 @@
 |B16|[EfEducationalSourceStore.Reads.cs](../../../MakanApp.Infrastructure/Knowledge/EfEducationalSourceStore.Reads.cs)|یکسان|pagination و metadata؛ فاقد تضمین snapshot چندصفحه‌ای|
 |B17|[AI_SOURCE_SELECTION_AND_AUTHORIZATION_FA.md](../../../docs/ai-handoff/AI_SOURCE_SELECTION_AND_AUTHORIZATION_FA.md)|یکسان|معنای pin و محدودیت تجاری/مجوز جاری با لحاظ override رایگان|
 |B18|[EfAiScopeStore.cs](../../../MakanApp.Infrastructure/Ai/EfAiScopeStore.cs)|متفاوت|نگاشت کلاس، شخص سازمانی، عضویت و انتساب|
- 
+
 پیکربندی EF در EducationalSourceConfiguration و AiSourceSelectionConfiguration و Migrationهای AddScopedEducationalSources و AddAiSourceSelectionPins نیز بررسی شدند. انتخاب دستیار با AssistantContextSelectionConfiguration و مسیر PUT context پیگیری شد. در wire خروجی از AiKnowledgeClient.Validation و AiKnowledgeOptions، و در API از OpenAPI استخراج‌شدهٔ همین fingerprint استفاده شد.
 
 [ماتریس هشت شکاف](G01_G08_TRACEABILITY_MATRIX.csv) مسئول، تصمیم و شاهد هر ردیف را مشخص می‌کند. [قرارداد خواندن](SCOPED_LEARNING_SOURCES_CONTRACT_FA.md)، [پذیرش مشترک](JOINT_ACCEPTANCE_T01_T12_FA.md)، [تصمیم‌های باز](PRODUCT_DECISIONS_REQUIRED_FA.md) و [نتیجهٔ اجرایی](FINAL_EXECUTIVE_REPORT_FA.md) تحویل این مرحله‌اند. منشأ هر آزمون و تفاوت آزمون محلی Backend با اجرای واقعی Adapter ثبت شده است.

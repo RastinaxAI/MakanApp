@@ -1,0 +1,273 @@
+{
+  "title": "تحویل خواندنی منابع آموزشی ماکان",
+  "step": 7,
+  "branch": "feature/product-v6-backend-alignment",
+  "baseCommit": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+  "step6Commit": "a7a50288d4687e1871580df38fa9e41ce7ee1cd3",
+  "sourceCommit": "81bcb684b92d831e008e2ecf85107e6db47f07da",
+  "reference": {
+    "aiDocumentSha256": "fcdd0877ae0b3dc87ec0abd20165aaae57a57de4b491bcfdc6d5e08d73de5b3f",
+    "aiCommitInDocument": "b7475caeb462c2ce4d254b63aad4c6a2a8323d2b",
+    "aiBranchInDocument": "feature/scoped-learning-sources-v1",
+    "independentAiCheckoutVerified": false
+  },
+  "scope": {
+    "localBackendContract": "READY",
+    "sharedWireContract": "NOT_AGREED",
+    "scopedEnabled": false,
+    "liveIntegration": "BLOCKED_PENDING_AI_ADAPTER",
+    "jointAcceptance": "NOT_RUN",
+    "aiTeamPrompt": "CODEX_AI_TEAM_IMPLEMENTATION_PROMPT.md",
+    "guide": "AI_TEAM_HANDOFF_COMPLETE_FA.md",
+    "checklist": "JOINT_ACCEPTANCE_CHECKLIST_FA.md"
+  },
+  "testEvidence": {
+    "origin": "STEP6_REUSED",
+    "rawFingerprint": "538ac2de01658b290e496782f8caca255c3b4bdf1d05daed98bbc0cbf457da01",
+    "sourceFiles": 1701,
+    "gitBlobContentFingerprint": "08b854c5e4f9b61523f79c749e59de86d1a84193c755e29816df50bd538994d1",
+    "crlfConversions": 1673,
+    "step7DotnetRerun": false,
+    "rounds": [
+      "full-1",
+      "full-2"
+    ],
+    "perRound": {
+      "unit": 1616,
+      "integration": 2440,
+      "architecture": 16,
+      "total": 4072,
+      "failed": 0,
+      "skipped": 0
+    },
+    "receiptHashesSha256": {
+      "validated-restore": "c6acb961fc3f1f839b9e15163c85246dfdf5f0a21a1c0e4508e64767be925b28",
+      "clean-release": "ae1a6febae4b590dfd4f813f51bfe25590f939014ff80f0bf66dcc1f6db19820",
+      "final-focused-unit": "e69c0055c56b6a679dee00dbdcf898ea457a83f3e34f04cf262bf41fd2b2e305",
+      "final-focused-integration": "7f76d0a544fef5010294f91dc8ab4a3dd866cd8cc4ffe77c537e55ad256c78ac",
+      "full-1": "a7f479ba28678a9d645239b22d5929f748432433e01b29d6b5c8760587301276",
+      "release-2": "62747db54041ea62e7fd24817fccaa8619942f3e15ed1c9f1a90394c6839c1ab",
+      "full-2": "09a9199949b9d0d64593d7d1b70a2785e97a59c055d54200f75a8d65446ab080",
+      "ef-model": "4294239ec214c6ff139e4bae080f9954b4950baef44d518cca90fbc84d451e6b"
+    }
+  },
+  "migrations": {
+    "baselineLast": "20261201164953_AddAiConversationEducationalClassBindings",
+    "addedInOrder": [
+      "20261212104349_AddOtpDispatchReservations",
+      "20261212144014_RecordScopedLearningSourceOwnership"
+    ],
+    "pendingModelChanges": false,
+    "serverAppliedByThisStep": false
+  },
+  "product": {
+    "environments": [
+      "Test",
+      "Production"
+    ],
+    "aiEnabled": true,
+    "knowledgeEnabled": true,
+    "legacyServiceAuthentication": false,
+    "aiUsage": "Unmetered",
+    "commerceEnforcement": false,
+    "freeSchoolProvisioning": true,
+    "globalDirect": true
+  },
+  "backendInProcess": {
+    "service": "ScopedLearningSourceService",
+    "methods": [
+      "PrepareAsync",
+      "RevalidateAsync"
+    ],
+    "store": "EfScopedLearningSourceStore",
+    "principal": [
+      "UserId",
+      "SessionId",
+      "OrganizationId",
+      "MembershipId",
+      "Role",
+      "ClassId",
+      "StudentId",
+      "SelectedChildId"
+    ],
+    "scopes": {
+      "TeacherPrivate": "TEACHER_PRIVATE",
+      "StudentPersonal": "STUDENT_PERSONAL",
+      "ClassShared": "CLASS_SHARED"
+    },
+    "pins": [
+      "SourceId",
+      "Version"
+    ],
+    "maxDistinctSources": 32,
+    "maxTotalVersions": 256,
+    "maxLifetimeSeconds": 300,
+    "expiryExclusive": true,
+    "digests": [
+      "AuthorizationRevision",
+      "ContentRevision",
+      "SnapshotRevision"
+    ],
+    "snapshotContainsExtractedText": false,
+    "transport": "ScopedAiTransport",
+    "mtlsEnabled": false,
+    "requestLimitBytes": 1048576,
+    "responseBufferLimitBytes": 1048576,
+    "timeoutSeconds": 35
+  },
+  "blockingDecisions": [
+    "الگوی انتقال و شاهد تازه برای همان درخواست",
+    "احراز peer و مهار بازپخش",
+    "نگاشت school_id، شناسهٔ انتشار و نسخه",
+    "مدیر، نقش نامعلوم و فرادادهٔ مفقود",
+    "تمامیت متن و استناد، لغو بین دریافت و تحویل",
+    "خطا و SSE در پذیرش مشترک"
+  ],
+  "gaps": [
+    {
+      "gap": "G01",
+      "backend_status": "DISABLED_MTLS_CLIENT_IMPLEMENTED",
+      "joint_status": "BLOCKED_PEER_ACCEPTANCE",
+      "implemented": "مقصد HTTPS ثابت و گواهی کلاینت و منع redirect",
+      "evidence": "ScopedAiTransportTests",
+      "remaining_dependency": "اعمال هویت peer در AI و آزمون دوطرفه با گواهی عملیاتی"
+    },
+    {
+      "gap": "G02",
+      "backend_status": "IMPLEMENTED_LOCAL",
+      "joint_status": "ADAPTER_MAPPING_REQUIRED",
+      "implemented": "حساب و نشست و نقش و عضویت و شخص دانش‌آموز و فرزند منتخب",
+      "evidence": "ScopedLearningSourceOwnerTests",
+      "remaining_dependency": "تطبیق کلید عضویت مدرس با شناسهٔ نقش در مدل AI"
+    },
+    {
+      "gap": "G03",
+      "backend_status": "IMPLEMENTED_LOCAL",
+      "joint_status": "ADAPTER_REQUIRED",
+      "implemented": "والد محدود به فرزند منتخب و منبع کلاس و مالکیت خصوصی آموزشی صریح",
+      "evidence": "ScopedLearningSourceOwnerTests",
+      "remaining_dependency": "گسترش مدل AI برای Manager و سیاست Legacy"
+    },
+    {
+      "gap": "G04",
+      "backend_status": "IMPLEMENTED_LOCAL",
+      "joint_status": "ADAPTER_REQUIRED",
+      "implemented": "بازخوانی ACL و revision مستقل روابط و انتشار",
+      "evidence": "ScopedLearningSourcesTests",
+      "remaining_dependency": "بازبینی هنگام استفاده در AI"
+    },
+    {
+      "gap": "G05",
+      "backend_status": "IMPLEMENTED_LOCAL_METADATA",
+      "joint_status": "ADAPTER_REQUIRED",
+      "implemented": "خواندن سریال‌پذیر و نمای immutable مقید به principal و مهلت",
+      "evidence": "ScopedLearningSourceServiceTests",
+      "remaining_dependency": "پروتکل مقایسه در مرز دو سرویس و snapshot متن"
+    },
+    {
+      "gap": "G06",
+      "backend_status": "IMPLEMENTED_SINGLE_PUBLICATION",
+      "joint_status": "PARTIAL",
+      "implemented": "Source و نسخهٔ جاری و FileAsset و digest واقعی و کنترل کل زنجیره",
+      "evidence": "ScopedLearningSourceVersionTests",
+      "remaining_dependency": "مدل انتشار چندگانه با لغو مستقل هم‌ارز ندارد"
+    },
+    {
+      "gap": "G07",
+      "backend_status": "AI_INDEX_REQUIRED",
+      "joint_status": "BLOCKED_CONTENT_PROVENANCE",
+      "implemented": "تفکیک manifest فایل از قطعهٔ بازیابی‌شده و بررسی ارجاع‌های مسیر کنونی",
+      "evidence": "AiKnowledgeClientTests",
+      "remaining_dependency": "اثبات index و hash متن و citation همان نسخه در AI"
+    },
+    {
+      "gap": "G08",
+      "backend_status": "IMPLEMENTED_LOCAL_ERROR_BOUNDARIES",
+      "joint_status": "JOINT_TEST_REQUIRED",
+      "implemented": "رد امن scope و نسخه و انقضا و عدم انتشار بدنهٔ خصوصی",
+      "evidence": "ScopedLearningSourceServiceTests",
+      "remaining_dependency": "پذیرش مشترک خطا و timeout و مرز SSE"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "T01",
+      "step5Variants": 2,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T02",
+      "step5Variants": 6,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T03",
+      "step5Variants": 7,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T04",
+      "step5Variants": 7,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T05",
+      "step5Variants": 5,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T06",
+      "step5Variants": 9,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T07",
+      "step5Variants": 4,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T08",
+      "step5Variants": 1,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T09",
+      "step5Variants": 6,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T10",
+      "step5Variants": 5,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T11",
+      "step5Variants": 3,
+      "jointStatus": "NOT_RUN"
+    },
+    {
+      "id": "T12",
+      "step5Variants": 7,
+      "jointStatus": "NOT_RUN"
+    }
+  ],
+  "contractUse": {
+    "createSource": "STEP6_CLIENT_BACKEND_ONLY",
+    "existingDtosAndUpstream": "STEP5_REFERENCE_ONLY",
+    "aiModelAndScenarios": "OFFLINE_SYNTHETIC_ONLY",
+    "conflicts": "قواعد مالکیت فعلی مقدم‌اند. محدودیت مدیر در نمونهٔ قدیمی AI بیانگر سیاست نهایی Backend نیست."
+  },
+  "supportingFilesSha256": {
+    "G01_G08_FINAL_STATUS.csv": "4782a6306ab8e518ce40195711ac525e42595841510547c8b1a6a9d0dbb39223",
+    "contracts/create-source.openapi.json": "c490b92072902c3ab18d7f0e2ae60b67cb4cf15ca063e17c7a9272afa6b01437",
+    "contracts/create-source.schema.json": "69f5f70bbfb816a4032592e2a1e8b6cea842a24b9fe6db7e9f77477b43ae2223",
+    "contracts/existing-dtos.schema.json": "b657f757e6064e886cf16703368da51ed5d75b4604ed8d3ecac99533535333f6",
+    "contracts/existing-upstream.schema.json": "04c292b076da87d2f2693b9772df6cb60b8434269084f2617a9c2fc726a4c486",
+    "contracts/invalid-private-kind.json": "22c3edba08cf99ca48ebe0d5e52abb6dc817a9a3db8b62ef6f1f676c40e9d4cb",
+    "contracts/synthetic-http.json": "db26fba2862a8dc6fd1217f7de699b29e66602a6bd4fad50b2be83ff1e4084df",
+    "fixtures/ai-model-example.json": "bbed5c74bdb8c2bd0dc88bfe10174132b6e9c45f48b65b862f69063a5082deda",
+    "fixtures/existing-contract.json": "2c15f8f8a1ee4dc5432f1c9bbd8f67c9bf68b4b7d4e6791522231572b139a3b2",
+    "fixtures/existing-upstream.json": "682ede8b7d0a27186bd07fd0b67d4eea83ab36cf9799e56f8bb2445765478aae",
+    "fixtures/joint-scenarios.json": "c8f2feb4b0f8773dbe45200ad4ac7859a6701f5b1185d1f145d394803f6d5fe3"
+  }
+}
