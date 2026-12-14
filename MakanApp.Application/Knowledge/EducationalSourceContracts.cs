@@ -12,7 +12,11 @@ public sealed record SourceMutationCommand(string ExpectedVersion, string Reason
 public sealed record SourceVisibilityCommand(SourceVisibility Visibility, string ExpectedVersion, string Reason);
 public sealed record SourceCatalogQuery(EducationalSourceScope Scope = EducationalSourceScope.Personal, Guid? ClassId = null,
     string? Search = null, int Page = 1, int PageSize = 50, EducationalSourceStatus? Status = null, EducationalSourceType? SourceType = null);
-public sealed record SourceActor(Guid UserId, Guid SessionId, AccessContext Account, AccessContext? Organization);
+public sealed record SourceActor(Guid UserId, Guid SessionId, AccessContext Account, AccessContext? Organization)
+{
+    internal bool UsesAssistantContext { get; init; }
+    public bool RequiresSelectedWorkspace => !UsesAssistantContext;
+}
 public sealed record SourceCapabilities(bool CanRead, bool CanWrite, bool CanPublish, bool CanArchive, bool CanDownload, bool CanUseForAi)
 {
     public bool CanCreateVersion { get; init; }
@@ -27,6 +31,11 @@ public sealed record EducationalSourceResult(Guid SourceId, EducationalSourceSco
     Guid CreatedByUserId, DateTime CreatedAtUtc, DateTime? PublishedAtUtc, string Version, bool Replayed = false)
 {
     public PrivateLearningKind? PrivateKind { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SourceAllocationAccess? Allocation { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? AllocationStamp { get; init; }
+
     public string AiReadiness => AiReady ? "Ready" : "Unavailable";
     public string AiUnavailableReason => AiReady ? "None" : Scope == EducationalSourceScope.Library ? "ProductPolicyDisabled"
         : !SourceReady || PublicationStatus != SourcePublicationStatus.Published ||
@@ -38,7 +47,12 @@ public sealed record SourcePage(int Page, int PageSize, int TotalCount, IReadOnl
 public interface IEducationalSourceStore
 {
     Task<EducationalSourceResult> CreateAsync(SourceActor actor, CreateEducationalSourceCommand command, CancellationToken ct);
-    Task<EducationalSourceResult> GetAsync(SourceActor actor, Guid id, int? revision, CancellationToken ct);
+    Task<EducationalSourceResult> GetAsync(SourceActor actor, Guid id, int? revision, CancellationToken ct, Guid? allocationClassId = null);
+    Task<SourceAllocationPage> ListAllocationsAsync(SourceActor actor, Guid sourceId, SourceAllocationQuery query, CancellationToken ct);
+    Task<SourceAllocationResult> SetAllocationAsync(SourceActor actor, Guid sourceId, SourceAllocationTarget target, Guid targetId,
+        SetSourceAllocationCommand command, CancellationToken ct);
+    Task<SourceAllocationResult> RevokeAllocationAsync(SourceActor actor, Guid sourceId, Guid allocationId,
+        SourceMutationCommand command, CancellationToken ct);
     Task<SourcePage> ListAsync(SourceActor actor, SourceCatalogQuery query, bool libraryManagement, CancellationToken ct);
     Task<EducationalSourceResult> MutateAsync(SourceActor actor, Guid id, UpdateSourceDraftCommand? metadata,
         CreateSourceVersionCommand? version, SourceMutationCommand? publish, SourceMutationCommand? archive, SourceVisibilityCommand? visibility, CancellationToken ct);

@@ -239,6 +239,7 @@ public sealed partial class MessagingEndpointsTests
         public int RagCalls { get; private set; }
         public bool LoseRagResponse { get; set; }
         public bool EmptyEvidence { get; set; }
+        public int? RetrievalVersionOverride { get; set; }
         public Func<Task>? BeforeRetrievalResponse { get; set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -274,7 +275,9 @@ public sealed partial class MessagingEndpointsTests
             {
                 if (BeforeRetrievalResponse is not null) await BeforeRetrievalResponse();
                 if (EmptyEvidence) return KnowledgeResponse(200, new KnowledgeRetrieveResponse(requestId, correlation, "Empty", []));
-                return KnowledgeResponse(200, new KnowledgeRetrieveResponse(requestId, correlation, "Ok", [new(source.SourceId, source.Version, 1, "chunk-1", "Synthetic knowledge evidence", citation)]));
+                var reportedVersion = RetrievalVersionOverride ?? source.Version;
+                return KnowledgeResponse(200, new KnowledgeRetrieveResponse(requestId, correlation, "Ok",
+                    [new(source.SourceId, reportedVersion, 1, "chunk-1", "Synthetic knowledge evidence", citation)]));
             }
             RagCalls++;
             Assert.Empty(root.GetProperty("businessContext").EnumerateArray());

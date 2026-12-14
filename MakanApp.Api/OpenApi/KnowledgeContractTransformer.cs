@@ -27,6 +27,12 @@ public sealed class KnowledgeContractTransformer(AiUsageOptions aiUsage) : IOpen
             if (schema.TryGetEditableProperty("maxResults", out var maximum)) { maximum.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture); maximum.Maximum = System.Convert.ToString(20, System.Globalization.CultureInfo.InvariantCulture); }
         }
         if (type == typeof(KnowledgeSourceVersion) && schema.TryGetEditableProperty("version", out var version)) version.Minimum = System.Convert.ToString(1, System.Globalization.CultureInfo.InvariantCulture);
+        if (type == typeof(SetSourceAllocationCommand))
+        {
+            if (schema.TryGetEditableProperty("publishedVersion", out var published)) published.Minimum = "1";
+            if (schema.TryGetEditableProperty("reason", out var reason)) { reason.MinLength = 1; reason.MaxLength = 500; }
+            if (schema.TryGetEditableProperty("expectedVersion", out var expected)) expected.Format = "byte";
+        }
         return Task.CompletedTask;
         void SetEnum(string name, string[] values)
         {
@@ -40,6 +46,19 @@ public sealed class KnowledgeContractTransformer(AiUsageOptions aiUsage) : IOpen
         operation.Responses ??= new();
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? string.Empty;
+        if (route.StartsWith("api/v1/sources/", StringComparison.Ordinal) && route.Contains("/allocations", StringComparison.Ordinal))
+        {
+            operation.Description = "نشست سازمانی و اختیار جاری همان منبع و مقصد لازم‌اند. تخصیص کلاس فقط همان نسخهٔ منتشرشده را مجاز می‌کند. تخصیص درس برای فهرست مدیریتی است.";
+            var statuses = context.Description.HttpMethod == "GET"
+                ? new[] { ("400", "SOURCE_REQUEST_INVALID"), ("401", "AUTH_REQUIRED"), ("404", "SOURCE_NOT_FOUND") }
+                : new[] { ("400", "SOURCE_REQUEST_INVALID"), ("401", "AUTH_REQUIRED"), ("404", "SOURCE_NOT_FOUND"),
+                    ("409", "SOURCE_NOT_READY یا SOURCE_VERSION_CONFLICT") };
+            foreach (var (status, code) in statuses)
+                operation.Responses.TryAdd(status, new OpenApiResponse { Description = code,
+                    Content = new Dictionary<string, OpenApiMediaType>
+                    { ["application/problem+json"] = new() { Schema = new OpenApiSchemaReference("ProblemDetails", context.Document) } } });
+            return Task.CompletedTask;
+        }
         if (!route.StartsWith("api/v1/ai/knowledge/", StringComparison.Ordinal) &&
             !(route.StartsWith("api/v1/sources/", StringComparison.Ordinal) && route.Contains("/knowledge/", StringComparison.Ordinal))) return Task.CompletedTask;
         operation.Description = "نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. " +

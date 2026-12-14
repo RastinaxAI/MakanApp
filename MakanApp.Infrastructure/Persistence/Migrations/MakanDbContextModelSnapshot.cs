@@ -5013,6 +5013,74 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MakanApp.Domain.Knowledge.EducationalSourceAllocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("AssignedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RevokedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("RevokedByUserId");
+
+                    b.HasIndex("OrganizationId", "CourseId");
+
+                    b.HasIndex("SourceId", "ClassId")
+                        .IsUnique()
+                        .HasFilter("[ClassId] IS NOT NULL");
+
+                    b.HasIndex("SourceId", "CourseId")
+                        .IsUnique()
+                        .HasFilter("[CourseId] IS NOT NULL");
+
+                    b.HasIndex("SourceId", "SourceVersion");
+
+                    b.HasIndex("OrganizationId", "ClassId", "SourceId")
+                        .HasFilter("[ClassId] IS NOT NULL AND [RevokedAtUtc] IS NULL");
+
+                    b.ToTable("EducationalSourceAllocations", "knowledge", t =>
+                        {
+                            t.HasCheckConstraint("CK_SourceAllocation_OneTarget", "([ClassId] IS NOT NULL AND [CourseId] IS NULL) OR ([ClassId] IS NULL AND [CourseId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_SourceAllocation_Revocation", "[SourceVersion]>0 AND (([RevokedAtUtc] IS NULL AND [RevokedByUserId] IS NULL) OR ([RevokedAtUtc] IS NOT NULL AND [RevokedByUserId] IS NOT NULL AND [RevokedAtUtc]>=[AssignedAtUtc]))");
+                        });
+                });
+
             modelBuilder.Entity("MakanApp.Domain.Knowledge.EducationalSourceVersion", b =>
                 {
                     b.Property<Guid>("SourceId")
@@ -11651,6 +11719,44 @@ namespace MakanApp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("PrivateOrganizationId", "PrivateMembershipId")
                         .HasPrincipalKey("OrganizationId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MakanApp.Domain.Knowledge.EducationalSourceAllocation", b =>
+                {
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Organization.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MakanApp.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("RevokedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Academic.Class", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "ClassId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Academic.Course", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "CourseId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MakanApp.Domain.Knowledge.EducationalSourceVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId", "SourceVersion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MakanApp.Domain.Knowledge.EducationalSourceVersion", b =>

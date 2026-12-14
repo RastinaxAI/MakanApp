@@ -10,7 +10,12 @@ using MakanApp.Domain.Organization;
 namespace MakanApp.Application.Knowledge;
 
 public sealed record KnowledgeAuthorizedSources(SourceActor Actor, IReadOnlyList<EducationalSourceResult> Sources,
-    IReadOnlyList<KnowledgeSourceVersion> Versions, AiQuotaPreflightCommand Commerce);
+    IReadOnlyList<KnowledgeSourceVersion> Versions, AiQuotaPreflightCommand Commerce)
+{
+    internal bool HasSameSourceAuthority(KnowledgeAuthorizedSources other) =>
+        Sources.Select(s => (s.SourceId, s.Revision, s.Version, s.File?.FileAssetId, s.Allocation, s.AllocationStamp))
+            .SequenceEqual(other.Sources.Select(s => (s.SourceId, s.Revision, s.Version, s.File?.FileAssetId, s.Allocation, s.AllocationStamp)));
+}
 
 public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolver accounts, IAccessContextResolver contexts,
     IEducationalSourceStore sources, IAiSourceSelectionStore pins, AiUsageOptions aiUsage)
@@ -28,11 +33,12 @@ public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolv
     {
         var account = await accounts.PersonalAsync(user, session, ct);
         var context = await contexts.ResolveAsync(user, session, ct);
-        var actor = new SourceActor(user, session, account, context.WorkspaceType == WorkspaceType.Organization ? context : null);
+        var actor = new SourceActor(user, session, account, context.WorkspaceType == WorkspaceType.Organization ? context : null) { UsesAssistantContext = true };
         var versions = new List<KnowledgeSourceVersion>();
         foreach (var id in ids)
         {
-            var source = await sources.GetAsync(actor, id, null, ct);
+            var source = await sources.GetAsync(actor, id, null, ct, actor.Organization?.AssistantClassId);
+            RequireAllocationClass(source, actor.Organization?.AssistantClassId);
             versions.Add(new(id, source.PublishedVersion ?? source.Revision));
         }
         return versions;
@@ -49,12 +55,14 @@ public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolv
         var account = await accounts.PersonalAsync(user, session, ct);
         var current = await contexts.ResolveAsync(user, session, ct);
         var organization = current.WorkspaceType == WorkspaceType.Organization ? current : null;
-        var actor = new SourceActor(user, session, account, organization);
+        var actor = new SourceActor(user, session, account, organization) { UsesAssistantContext = true };
         var results = new List<EducationalSourceResult>();
         foreach (var version in requested.OrderBy(x => x.SourceId))
         {
-            var source = await sources.GetAsync(actor, version.SourceId, version.Version, ct);
-            if (organization?.AssistantClassId is Guid selectedClass && source.Scope == EducationalSourceScope.Class && source.ClassId != selectedClass ||
+            var source = await sources.GetAsync(actor, version.SourceId, version.Version, ct, organization?.AssistantClassId);
+            RequireAllocationClass(source, organization?.AssistantClassId);
+            if (organization?.AssistantClassId is Guid selectedClass && source.Scope == EducationalSourceScope.Class &&
+                (source.Allocation?.ClassId ?? source.ClassId) != selectedClass ||
                 source.PrivateKind.HasValue || source.Scope == EducationalSourceScope.Library || !source.Capabilities.CanRead ||
                 source.Scope == EducationalSourceScope.Personal && source.OwnerUserId != user ||
                 source.Scope is EducationalSourceScope.Class or EducationalSourceScope.Organization &&
@@ -91,9 +99,15 @@ public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolv
     {
         var current = await ResolveAsync(before.Actor.UserId, before.Actor.SessionId, before.Versions, before.Commerce.Payer, ct);
         if (before.Actor.Account != current.Actor.Account || before.Actor.Organization != current.Actor.Organization ||
-            !before.Sources.Select(x => (x.SourceId, x.Revision, x.Version, x.File?.FileAssetId))
-                .SequenceEqual(current.Sources.Select(x => (x.SourceId, x.Revision, x.Version, x.File?.FileAssetId))))
+            !before.HasSameSourceAuthority(current))
             throw AiSourceSelection.Error(AiSourceErrorCodes.ContextMismatch);
+    }
+
+    // برای استفاده از تخصیص در دستیار، همان کلاس باید بافت تأییدشدهٔ عملیات باشد.
+    private static void RequireAllocationClass(EducationalSourceResult source, Guid? classId)
+    {
+        if (source.Allocation is { } grant && grant.ClassId != classId)
+            throw new EducationalSourceException(SourceErrorCodes.NotFound);
     }
 
     public static byte[] Fingerprint(KnowledgeAuthorizedSources context, object payload) => SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new

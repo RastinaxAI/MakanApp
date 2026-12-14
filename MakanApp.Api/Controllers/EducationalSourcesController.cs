@@ -8,7 +8,7 @@ namespace MakanApp.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/sources")]
-public sealed class EducationalSourcesController(EducationalSourceService service, KnowledgeProcessingProjection processing) : ControllerBase
+public sealed partial class EducationalSourcesController(EducationalSourceService service, KnowledgeProcessingProjection processing) : ControllerBase
 {
     private Guid Actor => AuthenticatedSession.GetUserId(User);
     private Guid Session => AuthenticatedSession.GetSessionId(User);

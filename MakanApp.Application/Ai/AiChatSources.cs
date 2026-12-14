@@ -83,7 +83,8 @@ public sealed class AiChatSources(KnowledgeAuthorizationService authorization, I
     {
         if (plan.Authorized is not { } before) return;
         var current = await authorization.ResolveForChatAsync(before.Actor.UserId, before.Actor.SessionId, before.Versions, before.Commerce.Payer, ct);
-        if (before.Actor != current.Actor) throw AiSourceSelection.Error(AiSourceErrorCodes.ContextMismatch);
+        if (before.Actor != current.Actor || !before.HasSameSourceAuthority(current))
+            throw AiSourceSelection.Error(AiSourceErrorCodes.ContextMismatch);
     }
 
     public async Task<AiChatSourceAnswer> AnswerAsync(AiChatSourcePlan plan, string query, string requestId,
@@ -94,6 +95,7 @@ public sealed class AiChatSources(KnowledgeAuthorizationService authorization, I
         var context = plan.Authorized;
         if (!LocallyReady(context)) return FallbackOrThrow(plan, AiSourceErrorCodes.NotReady);
         runtime.EnsureEnabled();
+        await authorization.ReauthorizeAsync(context, ct);
         foreach (var version in context.Versions)
         {
             var status = await knowledge.StatusAsync(version, ct, correlation);

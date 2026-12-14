@@ -101,6 +101,6 @@ public sealed class AiSourceSelectionService(IAccountOperationContextResolver ac
             if (classId.HasValue && classId != selectedClass) throw AiSourceSelection.Error(AiSourceErrorCodes.ContextMismatch);
             classId = selectedClass;
         }
-        return new(new SourceActor(userId, sessionId, account, organization), command.Operation, classId, command.AssignmentId);
+        return new(new SourceActor(userId, sessionId, account, organization) { UsesAssistantContext = true }, command.Operation, classId, command.AssignmentId);
     }
 }

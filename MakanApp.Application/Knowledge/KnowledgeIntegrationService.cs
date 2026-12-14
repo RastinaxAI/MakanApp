@@ -151,6 +151,7 @@ public sealed class KnowledgeIntegrationService(KnowledgeAuthorizationService au
     }
     private async Task EnsureReadyAsync(KnowledgeAuthorizedSources context, string correlation, CancellationToken ct)
     {
+        await authorization.ReauthorizeAsync(context, ct);
         foreach (var source in context.Versions)
         {
             var status = await client.StatusAsync(source, ct, correlation);

@@ -3,7 +3,7 @@ using MakanApp.Domain.Knowledge;
 
 namespace MakanApp.Application.Knowledge;
 
-public sealed class EducationalSourceService(IAccountOperationContextResolver accounts, IAccessContextResolver contexts, IEducationalSourceStore store)
+public sealed partial class EducationalSourceService(IAccountOperationContextResolver accounts, IAccessContextResolver contexts, IEducationalSourceStore store)
 {
     private async Task<SourceActor> Actor(Guid user, Guid session, bool organization, CancellationToken ct)
     {

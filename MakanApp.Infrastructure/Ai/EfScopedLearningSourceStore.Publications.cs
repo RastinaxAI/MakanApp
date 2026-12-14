@@ -4,6 +4,7 @@ using MakanApp.Application.Knowledge;
 using MakanApp.Domain.Knowledge;
 using MakanApp.Domain.Organization;
 using MakanApp.Domain.Storage;
+using MakanApp.Infrastructure.Knowledge;
 using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Ai;
@@ -19,8 +20,14 @@ public sealed partial class EfScopedLearningSourceStore
         var query = db.EducationalSources.AsNoTracking().Where(s => ids.Contains(s.Id) &&
             s.Status == EducationalSourceStatus.Active && s.PublishedVersion != null);
         var privateKind = kind == ScopedLearningSourceKind.TeacherPrivate ? PrivateLearningKind.TeacherPrivate : PrivateLearningKind.StudentPersonal;
+        var allocations = kind == ScopedLearningSourceKind.ClassShared
+            ? await EducationalSourceAllocationQuery.ActiveClassGrants(db, actor.OrganizationId)
+                .Where(a => a.ClassId == actor.ClassId && ids.Contains(a.SourceId)).ToDictionaryAsync(a => a.SourceId, ct)
+            : new Dictionary<Guid, EducationalSourceAllocation>();
+        var allocatedSourceIds = allocations.Keys.ToArray();
         query = kind == ScopedLearningSourceKind.ClassShared
-            ? query.Where(s => s.Scope == EducationalSourceScope.Class && s.OrganizationId == actor.OrganizationId && s.ClassId == actor.ClassId)
+            ? query.Where(s => s.OrganizationId == actor.OrganizationId &&
+                (s.Scope == EducationalSourceScope.Class && s.ClassId == actor.ClassId || allocatedSourceIds.Contains(s.Id)))
             : query.Where(s => s.Scope == EducationalSourceScope.Personal && s.OwnerUserId == actor.UserId && s.PrivateKind == privateKind &&
                 s.PrivateOrganizationId == actor.OrganizationId && s.PrivateMembershipId == actor.MembershipId && s.PrivateLearnerId == actor.StudentId);
 
@@ -64,7 +71,10 @@ public sealed partial class EfScopedLearningSourceStore
             }
             publications.Add(new(requested.SourceId, requested.Version, last.Title, DateTime.SpecifyKind(published, DateTimeKind.Utc),
                 versions.ToImmutable(), last.Creator));
-            grants.Add(ScopedLearningSourceService.Revision(new { last.Id, last.PublishedVersion, last.SourceStamp, last.VersionStamp, last.FileStamp }));
+            grants.Add(allocations.TryGetValue(requested.SourceId, out var allocation)
+                ? ScopedLearningSourceService.Revision(new { last.Id, last.PublishedVersion, last.SourceStamp, last.VersionStamp,
+                    last.FileStamp, AllocationId = allocation.Id, AllocationStamp = allocation.RowVersion })
+                : ScopedLearningSourceService.Revision(new { last.Id, last.PublishedVersion, last.SourceStamp, last.VersionStamp, last.FileStamp }));
         }
         return new(publications.ToImmutable(), grants.ToImmutable());
     }
