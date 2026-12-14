@@ -28,9 +28,18 @@ public sealed class SchoolCompletionMigrationTests(MakanAppWebApplicationFactory
             var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync("20261028164838_AddUserProfilePhoto");
             var now = DateTime.UtcNow; var org = Organization.Create("مدرسه قبلی", now); var user = User.Create(now);
             var person = Person.Create("فراگیر قبلی", "آزمون", null, now); person.SetDateOfBirth(new DateOnly(2012, 1, 1), now);
-            db.Organizations.Add(org); await LegacyAcademicMigrationFixture.InsertAsync(db, user); db.Persons.Add(person); await db.SaveChangesAsync();
-            var children = new[] { OrganizationPerson.CreateActive(org.Id, person.Id, now), OrganizationPerson.CreateActive(org.Id, (await AddPersonAsync(db, now)).Id, now) };
-            db.OrganizationPersons.AddRange(children); await db.SaveChangesAsync();
+            var otherPerson = Person.Create("فراگیر دوم", "آزمون", null, now);
+            await LegacyAcademicMigrationFixture.InsertAsync(db, org);
+            await LegacyAcademicMigrationFixture.InsertAsync(db, user);
+            await LegacyAcademicMigrationFixture.InsertAsync(db, person);
+            await LegacyAcademicMigrationFixture.InsertAsync(db, otherPerson);
+            var children = new[]
+            {
+                OrganizationPerson.CreateActive(org.Id, person.Id, now),
+                OrganizationPerson.CreateActive(org.Id, otherPerson.Id, now),
+            };
+            foreach (var child in children)
+                await LegacyAcademicMigrationFixture.InsertAsync(db, child);
             var oldInvitationId = Guid.NewGuid(); var expiry = now.AddDays(1);
             await db.Database.ExecuteSqlInterpolatedAsync($"""
                 INSERT INTO [organization].[Invitations] ([Id],[OrganizationId],[DestinationUserId],[InvitedByUserId],[Role],[Status],[CreatedAtUtc],[ExpiresAtUtc])
@@ -55,10 +64,5 @@ public sealed class SchoolCompletionMigrationTests(MakanAppWebApplicationFactory
             var fk = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE [organization].[Invitations] SET [GuardianLearnerOrganizationPersonId]={missing} WHERE [Id]={first.Id}")); Assert.Equal(547, fk.Number);
         }
         finally { await db.Database.EnsureDeletedAsync(); }
-    }
-
-    private static async Task<Person> AddPersonAsync(MakanDbContext db, DateTime now)
-    {
-        var person = Person.Create("فراگیر دوم", "آزمون", null, now); db.Persons.Add(person); await db.SaveChangesAsync(); return person;
     }
 }

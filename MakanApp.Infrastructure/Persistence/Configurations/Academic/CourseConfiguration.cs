@@ -15,6 +15,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
             .HasName("UQ_Courses_OrganizationId_Id");
         builder.Property(course => course.Title).HasMaxLength(200).IsRequired();
         builder.Property(course => course.CreatedAtUtc).HasColumnType("datetime2(7)");
+        builder.Property(course => course.Description).HasMaxLength(Course.MaximumDescriptionLength);
         builder.Property(course => course.RowVersion).IsRowVersion();
 
         builder.HasOne<MakanApp.Domain.Organization.Organization>()

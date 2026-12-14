@@ -11,6 +11,14 @@ namespace MakanApp.Api.Controllers;
 [Route("api/v1/academic/classes")]
 public sealed class ClassesController(IAcademicService academicService, SchoolReadService schoolReads) : ControllerBase
 {
+    [HttpPost("{classId:guid}/complete")]
+    public async Task<ActionResult<ClassResult>> Complete(Guid classId, AcademicLifecycleCommand command, CancellationToken ct) =>
+        Ok(await academicService.ChangeClassLifecycleAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), classId, command, archive: false, ct));
+
+    [HttpPost("{classId:guid}/archive")]
+    public async Task<ActionResult<ClassResult>> Archive(Guid classId, AcademicLifecycleCommand command, CancellationToken ct) =>
+        Ok(await academicService.ChangeClassLifecycleAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), classId, command, archive: true, ct));
+
     [HttpPost("{classId:guid}/activate")]
     public async Task<ActionResult<ClassResult>> Activate(Guid classId, ActivateClassCommand command, CancellationToken ct) =>
         Ok(await academicService.ActivateClassAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), classId, command, ct));

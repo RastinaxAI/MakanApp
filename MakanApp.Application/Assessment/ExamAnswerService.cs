@@ -31,6 +31,7 @@ public sealed partial class ExamAnswerService(
             cancellationToken) ?? throw AttemptNotFound();
         try
         {
+            access.EnsureClassAllowsWrite();
             attempt.AcquireWriteLease(sessionId, nowUtc);
         }
         catch (Exception exception) when (IsLeaseDomainException(exception))
@@ -60,6 +61,7 @@ public sealed partial class ExamAnswerService(
             cancellationToken) ?? throw AttemptNotFound();
         try
         {
+            access.EnsureClassAllowsWrite();
             attempt.TransferWriteLease(sessionId, nowUtc);
         }
         catch (Exception exception) when (IsLeaseDomainException(exception))
@@ -120,6 +122,7 @@ public sealed partial class ExamAnswerService(
 
         try
         {
+            access.EnsureClassAllowsWrite();
             attempt.EnsureWriteLease(sessionId, command.WriteLeaseVersion, nowUtc);
         }
         catch (Exception exception) when (IsLeaseDomainException(exception))

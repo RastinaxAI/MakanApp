@@ -58,32 +58,30 @@ public sealed partial class EfAcademicSessionStore : IAcademicSessionStore
         Guid sessionId,
         CancellationToken cancellationToken)
     {
-        var session = await _dbContext.AcademicSessions
-            .FromSqlInterpolated(
-                $"SELECT * FROM [academic].[Sessions] WITH (UPDLOCK, HOLDLOCK) WHERE [OrganizationId] = {organizationId} AND [Id] = {sessionId}")
-            .SingleOrDefaultAsync(cancellationToken);
-        if (session is null)
-        {
-            return null;
-        }
+        var classId = await _dbContext.AcademicSessions
+            .FromSqlInterpolated($"SELECT * FROM [academic].[Sessions] WITH (READCOMMITTEDLOCK) WHERE [OrganizationId]={organizationId} AND [Id]={sessionId}")
+            .AsNoTracking().Select(s => (Guid?)s.ClassId).SingleOrDefaultAsync(cancellationToken);
+        if (classId is not Guid id) return null;
 
-        var classTitle = await _dbContext.Classes
-            .Where(academicClass =>
-                academicClass.OrganizationId == organizationId &&
-                academicClass.Id == session.ClassId)
-            .Select(academicClass => academicClass.Title)
-            .SingleAsync(cancellationToken);
-        return new SessionWithClassRecord(session, classTitle);
+        var classroom = await GetClassForUpdateAsync(organizationId, id, cancellationToken);
+        if (classroom is null) return null;
+        var session = await _dbContext.AcademicSessions
+            .FromSqlInterpolated($"SELECT * FROM [academic].[Sessions] WITH (UPDLOCK,HOLDLOCK) WHERE [OrganizationId]={organizationId} AND [Id]={sessionId}")
+            .SingleOrDefaultAsync(cancellationToken);
+        return session is null ? null : new SessionWithClassRecord(session, classroom.Title) { ClassStatus = classroom.Status };
     }
 
-    public Task<ScheduleRule?> GetScheduleRuleForUpdateAsync(
-        Guid organizationId,
-        Guid scheduleRuleId,
-        CancellationToken cancellationToken) =>
-        _dbContext.ScheduleRules
-            .FromSqlInterpolated(
-                $"SELECT * FROM [academic].[ScheduleRules] WITH (UPDLOCK, HOLDLOCK) WHERE [OrganizationId] = {organizationId} AND [Id] = {scheduleRuleId}")
+    public async Task<ScheduleRule?> GetScheduleRuleForUpdateAsync(Guid organizationId, Guid scheduleRuleId,
+        CancellationToken cancellationToken)
+    {
+        var classId = await _dbContext.ScheduleRules
+            .FromSqlInterpolated($"SELECT * FROM [academic].[ScheduleRules] WITH (READCOMMITTEDLOCK) WHERE [OrganizationId]={organizationId} AND [Id]={scheduleRuleId}")
+            .AsNoTracking().Select(s => (Guid?)s.ClassId).SingleOrDefaultAsync(cancellationToken);
+        if (classId is not Guid id || await GetClassForUpdateAsync(organizationId, id, cancellationToken) is null) return null;
+        return await _dbContext.ScheduleRules
+            .FromSqlInterpolated($"SELECT * FROM [academic].[ScheduleRules] WITH (UPDLOCK,HOLDLOCK) WHERE [OrganizationId]={organizationId} AND [Id]={scheduleRuleId}")
             .SingleOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyCollection<Session>> GetFutureRuleSessionsAsync(
         Guid organizationId,

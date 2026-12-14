@@ -40,6 +40,7 @@ public sealed partial class EvaluationService : IEvaluationService
         context = await _accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanEvaluateAsync(context, aggregate.Submission, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureSubmitted(aggregate.Submission.Attempt);
 
         var nowUtc = UtcNow();
@@ -131,6 +132,7 @@ public sealed partial class EvaluationService : IEvaluationService
             return ToReleaseResult(existingRelease, evaluation);
         }
 
+        context.EnsureClassAllowsWrite(grading: true);
         if (!evaluation.IsDraft)
         {
             throw EvaluationAlreadyReleased();
@@ -214,6 +216,7 @@ public sealed partial class EvaluationService : IEvaluationService
         context = await _accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanEvaluateAsync(context, aggregate.Submission, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureSubmitted(aggregate.Submission.Attempt);
 
         var released = aggregate.CurrentReleasedEvaluation ?? throw new AssessmentException(

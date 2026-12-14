@@ -26,6 +26,7 @@ public sealed partial class AcademicSessionService
             sessionId,
             cancellationToken);
         await EnsureCanManageAttendanceAsync(context, record.Session.ClassId, cancellationToken);
+        EnsureAttendanceWritable(record);
         EnsureSessionAllowsAttendance(record.Session);
         var recordedAttendance = new List<(Attendance Attendance, Guid LearnerId)>(
             command.Entries.Count);
@@ -102,6 +103,7 @@ public sealed partial class AcademicSessionService
             context,
             sessionRecord.Session.ClassId,
             cancellationToken);
+        EnsureAttendanceWritable(sessionRecord);
         if (sessionRecord.Session.Status == SessionStatus.Cancelled)
         {
             throw new AcademicException(
@@ -242,4 +244,9 @@ public sealed partial class AcademicSessionService
             revision.CorrectedAtUtc,
             revision.CorrectedByMembershipId,
             revision.Reason);
+    private static void EnsureAttendanceWritable(SessionWithClassRecord record)
+    {
+        if (record.ClassStatus == ClassStatus.Archived)
+            throw new AcademicException(AcademicErrorCodes.ClassNotActive, "ثبت یا اصلاح حضور کلاس بایگانی‌شده مجاز نیست.");
+    }
 }

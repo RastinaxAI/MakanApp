@@ -88,6 +88,7 @@ public sealed class ExamAttemptService(
             return ToDto(activeRecord, nowUtc);
         }
 
+        access.EnsureClassAllowsWrite();
         var version = context.Version;
         if (version is null ||
             !version.IsPublished ||

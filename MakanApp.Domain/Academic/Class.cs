@@ -40,6 +40,7 @@ public sealed class Class
     public Guid? ClientOperationId { get; private set; }
     public string? CreationRequestHash { get; private set; }
 
+    public bool CanArchiveFromLifecycle => Status is ClassStatus.Draft or ClassStatus.Completed;
     public bool IsActive => Status == ClassStatus.Active && !EndedAtUtc.HasValue;
 
     public void RecordCreationIntent(Guid actorId, Guid operationId, string requestHash)

@@ -13,7 +13,7 @@ using AcademicClass = MakanApp.Domain.Academic.Class;
 
 namespace MakanApp.Infrastructure.Academic;
 
-public sealed class EfAcademicStore(MakanDbContext dbContext, MakanApp.Infrastructure.Realtime.RealtimeInvalidationWriter realtime, TimeProvider clock,
+public sealed partial class EfAcademicStore(MakanDbContext dbContext, MakanApp.Infrastructure.Realtime.RealtimeInvalidationWriter realtime, TimeProvider clock,
     MakanApp.Infrastructure.Messaging.OfficialSpaceEventWriter? officialSpaces = null) : IAcademicStore
 {
     public Task<AcademicClass?> FindCreationIntentAsync(Guid organizationId, Guid actorId, Guid operationId, CancellationToken ct) =>
@@ -22,16 +22,9 @@ public sealed class EfAcademicStore(MakanDbContext dbContext, MakanApp.Infrastru
 
     public async Task EnsureManagerForUpdateAsync(AccessContext context, CancellationToken ct)
     {
-        var organization = await dbContext.Organizations.FromSqlInterpolated($"SELECT * FROM [organization].[Organizations] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={context.OrganizationId}").SingleOrDefaultAsync(ct);
-        var now = clock.GetUtcNow().UtcDateTime;
-        if (organization?.IsActive != true || context.ActiveRole != OrganizationRole.Manager || context.WorkspaceType != WorkspaceType.Organization ||
-            !await dbContext.Memberships.AnyAsync(m => m.Id == context.MembershipId && m.UserId == context.UserId && m.OrganizationId == context.OrganizationId &&
-                m.Status == MembershipStatus.Active && m.EndedAtUtc == null &&
-                dbContext.RoleAssignments.Any(r => r.MembershipId == m.Id && r.Role == OrganizationRole.Manager && r.Status == RoleAssignmentStatus.Active && r.EndedAtUtc == null) &&
-                dbContext.Users.Any(u => u.Id == m.UserId && u.AccountStatus == UserAccountStatus.Active) &&
-                dbContext.UserSessions.Any(s => s.Id == context.SessionId && s.UserId == m.UserId && s.RevokedAtUtc == null &&
-                    s.ExpiresAtUtc > now && s.AbsoluteExpiresAtUtc > now && s.SelectedMembershipId == m.Id && s.SelectedRole == "Manager"), ct))
-            throw new AcademicException(AcademicErrorCodes.ManagerRoleRequired, "مجوز جاری مدیر همان سازمان لازم است.");
+        try { _ = await MakanApp.Infrastructure.Organization.SchoolManagerAccess.LockAsync(dbContext, context, clock.GetUtcNow().UtcDateTime, ct); }
+        catch (OrganizationException e) when (e.Code == OrganizationErrorCodes.WorkspaceNotAllowed)
+        { throw new AcademicException(AcademicErrorCodes.ManagerRoleRequired, "مجوز جاری مدیر همان سازمان لازم است."); }
     }
 
     public async Task AuditClassSettingsAsync(AccessContext context, AcademicClass classroom, string reason, DateTime now, CancellationToken ct)
@@ -167,7 +160,7 @@ public sealed class EfAcademicStore(MakanDbContext dbContext, MakanApp.Infrastru
         var classes = dbContext.Classes.AsNoTracking().Where(c => c.OrganizationId == context.OrganizationId);
         if (classId.HasValue) classes = classes.Where(c => c.Id == classId);
         if (context.ActiveRole != OrganizationRole.Manager)
-            classes = classes.Where(c => c.Status == ClassStatus.Active && c.EndedAtUtc == null);
+            classes = classes.Where(c => c.Status != ClassStatus.Draft);
         classes = context.ActiveRole switch
         {
             OrganizationRole.Manager => classes,

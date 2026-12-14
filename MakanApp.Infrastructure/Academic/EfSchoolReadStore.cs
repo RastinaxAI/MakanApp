@@ -111,7 +111,8 @@ public sealed class EfSchoolReadStore(MakanDbContext db, TimeProvider clock) : I
         var query = db.Courses.AsNoTracking().Where(x => x.OrganizationId == organizationId && (!status.HasValue || x.Status == status) && (q.Search == null || q.Search == "" || x.Title.Contains(q.Search)));
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(x => x.Title).ThenBy(x => x.Id).Skip((q.Page - 1) * q.PageSize).Take(q.PageSize)
-            .Select(x => new CourseResult(x.Id, x.OrganizationId, x.Title, x.Status)).ToArrayAsync(ct);
+            .Select(x => new CourseResult(x.Id, x.OrganizationId, x.Title, x.Status)
+            { Description = x.Description, Version = Convert.ToBase64String(x.RowVersion) }).ToArrayAsync(ct);
         return new(now, q.Page, q.PageSize, total, items);
     }
 
@@ -120,7 +121,8 @@ public sealed class EfSchoolReadStore(MakanDbContext db, TimeProvider clock) : I
         var query = db.AcademicPeriods.AsNoTracking().Where(x => x.OrganizationId == organizationId && (!status.HasValue || x.Status == status) && (q.Search == null || q.Search == "" || x.Title.Contains(q.Search)));
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(x => x.Title).ThenBy(x => x.Id).Skip((q.Page - 1) * q.PageSize).Take(q.PageSize)
-            .Select(x => new AcademicPeriodResult(x.Id, x.OrganizationId, x.Title, x.StartDate, x.EndDate, x.Status)).ToArrayAsync(ct);
+            .Select(x => new AcademicPeriodResult(x.Id, x.OrganizationId, x.Title, x.StartDate, x.EndDate, x.Status)
+            { Description = x.Description, Version = Convert.ToBase64String(x.RowVersion) }).ToArrayAsync(ct);
         return new(now, q.Page, q.PageSize, total, items);
     }
 

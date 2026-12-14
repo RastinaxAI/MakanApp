@@ -26,6 +26,7 @@ public sealed partial class ExamGradingService(
         context = await accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanGradeAsync(context, aggregate.Source, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureFinalized(aggregate.Source.Attempt);
         if (aggregate.LatestRevision is { IsMutable: true })
         {
@@ -76,6 +77,7 @@ public sealed partial class ExamGradingService(
         context = await accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanGradeAsync(context, aggregate.Source, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureFinalized(aggregate.Source.Attempt);
         var revision = RequireMutableRevision(aggregate);
         ApplyExpectedRowVersion(revision, command.ExpectedGradeRowVersion);
@@ -117,6 +119,7 @@ public sealed partial class ExamGradingService(
         context = await accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanGradeAsync(context, aggregate.Source, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureFinalized(aggregate.Source.Attempt);
         var revision = RequireMutableRevision(aggregate);
         ApplyExpectedRowVersion(revision, command.ExpectedGradeRowVersion);
@@ -189,6 +192,7 @@ public sealed partial class ExamGradingService(
             return ToReleaseDto(existingRelease, revision, aggregate.Source.Version.MaxScore);
         }
 
+        context.EnsureClassAllowsWrite(grading: true);
         ApplyExpectedRowVersion(revision, command.ExpectedGradeRowVersion);
         var nowUtc = UtcNow();
         if (aggregate.CurrentReleasedRevision is not null)
@@ -271,6 +275,7 @@ public sealed partial class ExamGradingService(
         context = await accessContextResolver.RevalidateAsync(context, cancellationToken);
         var aggregate = await GetAggregateForUpdateAsync(context, attemptId, cancellationToken);
         await EnsureCanGradeAsync(context, aggregate.Source, cancellationToken);
+        context.EnsureClassAllowsWrite(grading: true);
         EnsureFinalized(aggregate.Source.Attempt);
         var released = aggregate.CurrentReleasedRevision ?? throw GradeNotReleased();
         if (aggregate.LatestRevision?.Id != released.Id)

@@ -29,6 +29,7 @@ public sealed class OrganizationPerson
     public DateTime ActivatedAtUtc { get; private set; }
     public DateTime? EndedAtUtc { get; private set; }
     public byte[] RowVersion { get; private set; } = [];
+    public OrganizationRole? ImportedRoleIntent { get; private set; }
     public Guid? CreationOperationId { get; private set; }
     public string? CreationRequestHash { get; private set; }
 
@@ -42,13 +43,15 @@ public sealed class OrganizationPerson
         new(Guid.NewGuid(), organizationId, personId, createdAtUtc, createdAtUtc);
 
     public static OrganizationPerson CreateOnboarded(
-        Guid organizationId, Guid personId, Guid operationId, string requestHash, DateTime createdAtUtc)
+        Guid organizationId, Guid personId, Guid operationId, string requestHash, DateTime createdAtUtc, OrganizationRole? importedRole = null)
     {
-        if (operationId == Guid.Empty || requestHash.Length != 64)
+        if (operationId == Guid.Empty || requestHash.Length != 64 ||
+            importedRole is not (null or OrganizationRole.Student or OrganizationRole.Teacher))
             throw new ArgumentException("شناسه و اثر انگشت درخواست ایجاد معتبر نیست.");
         var person = CreateActive(organizationId, personId, createdAtUtc);
         person.CreationOperationId = operationId;
         person.CreationRequestHash = requestHash;
+        person.ImportedRoleIntent = importedRole;
         return person;
     }
 

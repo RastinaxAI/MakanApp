@@ -45,3 +45,18 @@ public static class AcademicErrorCodes
     public const string AttendanceCorrectionReasonRequired = "ATTENDANCE_CORRECTION_REASON_REQUIRED";
     public const string ConcurrencyConflict = "CONCURRENCY_CONFLICT";
 }
+
+public static class AcademicLifecycleErrorCodes
+{
+    public const string PeriodClosed = "ACADEMIC_PERIOD_CLOSED";
+    public const string PeriodHasUnresolvedClasses = "ACADEMIC_PERIOD_UNRESOLVED_CLASSES";
+    public const string PeriodDateConflict = "ACADEMIC_PERIOD_DEPENDENT_DATES";
+    public const string CourseArchived = "COURSE_ARCHIVED";
+    public const string CourseHasUnresolvedClasses = "COURSE_UNRESOLVED_CLASSES";
+    public const string ClassLifecycleConflict = "CLASS_LIFECYCLE_CONFLICT";
+    public const string ClassHasExamAttempts = "CLASS_EXAM_ATTEMPTS_IN_PROGRESS";
+    public const string ClassHasOpenExams = "CLASS_EXAM_WINDOW_OPEN";
+    public const string ClassHasOpenAssignments = "CLASS_ASSIGNMENT_WINDOW_OPEN";
+    public const string ClassHasScheduledSessions = "CLASS_SESSIONS_UNRESOLVED";
+    public const string ClassHasUnreleasedGrades = "CLASS_RESULTS_UNRELEASED";
+}

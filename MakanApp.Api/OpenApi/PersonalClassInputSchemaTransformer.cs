@@ -28,17 +28,22 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
             type == typeof(MakanApp.Application.Academic.EndTeacherAssignmentCommand);
         var schoolMembership = type.Namespace == "MakanApp.Application.Organization" && type.Name is
             "GrantSchoolRoleCommand" or "ChangeSchoolRoleCommand" or "EndSchoolRoleCommand" or "EndSchoolMembershipCommand";
-        if ((!personal && !assessment && !school && !schoolMembership) || !(type.Name.EndsWith("Command", StringComparison.Ordinal) || type.Name.EndsWith("Input", StringComparison.Ordinal) || type.Name.EndsWith("Query", StringComparison.Ordinal))) return Task.CompletedTask;
+        var academy = type.Name is "CreateAcademicPeriodCommand" or "UpdateAcademicPeriodCommand" or "CreateCourseCommand" or
+            "UpdateCourseCommand" or "AcademicLifecycleCommand" or "UpdateSchoolSettingsCommand" or "CreateSessionCommand" or "UpdateSessionCommand";
+        if ((!personal && !assessment && !school && !schoolMembership && !academy) || !(type.Name.EndsWith("Command", StringComparison.Ordinal) || type.Name.EndsWith("Input", StringComparison.Ordinal) || type.Name.EndsWith("Query", StringComparison.Ordinal))) return Task.CompletedTask;
         foreach (var name in schema.Properties.Keys.ToArray())
         {
             if (!schema.TryGetEditableProperty(name, out var field)) continue;
             switch (name)
             {
                 case "title": Text(field, 1, 200); break;
-                case "rules" when type.Name is "UpdatePersonalClassSettingsCommand" or "PersonalClassRequestInput":
+                case "rules" when type.Name is "UpdatePersonalClassSettingsCommand" or "PersonalClassRequestInput" or "UpdateSchoolSettingsCommand":
                     Text(field, 0, MakanApp.Domain.Academic.PersonalClass.MaximumRulesLength); break;
+                case "physicalLocation": Text(field, 0, MakanApp.Domain.Academic.Session.MaximumPhysicalLocationLength); break;
+                case "name" when type.Name == "UpdateSchoolSettingsCommand": Text(field, 1, 200); break;
+                case "address" when type.Name == "UpdateSchoolSettingsCommand": Text(field, 0, 500); break;
                 case "purpose": Text(field, 1, 2000); break;
-                case "description": Text(field, type.Name.Contains("Assignment", StringComparison.Ordinal) ? 1 : 0, personal ? 4000 : 10000); break;
+                case "description": Text(field, type.Name.Contains("Assignment", StringComparison.Ordinal) ? 1 : 0, personal || academy ? 4000 : 10000); break;
                 case "reason": Text(field, 1, 500); break;
                 case "correctionReason": Text(field, 1, EvaluationRevision.MaximumCorrectionReasonLength); break;
                 case "prompt": Text(field, 1, QuestionVersion.MaximumPromptLength); break;
@@ -87,6 +92,10 @@ public sealed class PersonalClassInputSchemaTransformer : IOpenApiSchemaTransfor
             "ChangeSchoolRoleCommand" => ["toRole", "clientOperationId", "expectedMembershipVersion", "expectedRoleVersion", "reason"],
             "EndSchoolRoleCommand" => ["clientOperationId", "expectedMembershipVersion", "expectedRoleVersion", "reason"],
             "EndSchoolMembershipCommand" => ["clientOperationId", "expectedVersion", "reason"],
+            "UpdateAcademicPeriodCommand" => ["title", "startDate", "endDate", "expectedVersion"],
+            "UpdateCourseCommand" => ["title", "expectedVersion"],
+            "AcademicLifecycleCommand" => ["expectedVersion", "reason"],
+            "UpdateSchoolSettingsCommand" => ["name", "expectedVersion"],
             "UpdateClassSettingsCommand" => ["title", "capacity", "expectedVersion", "reason"],
             "CreateClassCommand" => ["academicPeriodId", "courseId", "title", "capacity", "activateImmediately", "clientOperationId"],
             "EndTeacherAssignmentCommand" => ["expectedVersion"],

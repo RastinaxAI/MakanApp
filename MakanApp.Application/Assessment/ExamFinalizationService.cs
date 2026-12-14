@@ -35,7 +35,7 @@ public sealed class ExamFinalizationService(
         var nowUtc = UtcNow();
         var requestHash = ComputeRequestHash(attemptId, command);
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
-        access = await accessContextResolver.RevalidateAsync(access, cancellationToken);
+        var lockedAccess = await accessContextResolver.RevalidateAsync(access, cancellationToken);
         var attempt = await store.GetOwnedAttemptForUpdateAsync(
             organizationId,
             attemptId,
@@ -69,6 +69,7 @@ public sealed class ExamFinalizationService(
             throw DeadlinePassed();
         }
 
+        lockedAccess.EnsureClassAllowsWrite();
         if (attempt.IsInProgress && nowUtc >= attempt.EffectiveDeadlineUtc)
         {
             if (access.IsPersonal) throw DeadlinePassed();

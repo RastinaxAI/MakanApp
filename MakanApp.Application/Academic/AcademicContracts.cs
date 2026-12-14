@@ -5,7 +5,10 @@ namespace MakanApp.Application.Academic;
 public sealed record CreateAcademicPeriodCommand(
     string Title,
     DateOnly StartDate,
-    DateOnly EndDate);
+    DateOnly EndDate)
+{
+    public string? Description { get; init; }
+}
 
 public sealed record AcademicPeriodResult(
     Guid Id,
@@ -13,15 +16,30 @@ public sealed record AcademicPeriodResult(
     string Title,
     DateOnly StartDate,
     DateOnly EndDate,
-    AcademicPeriodStatus Status);
+    AcademicPeriodStatus Status)
+{
+    public string? Description { get; init; }
+    public string Version { get; init; } = string.Empty;
+}
 
-public sealed record CreateCourseCommand(string Title);
+public sealed record CreateCourseCommand(string Title)
+{
+    public string? Description { get; init; }
+}
 
 public sealed record CourseResult(
     Guid Id,
     Guid OrganizationId,
     string Title,
-    CourseStatus Status);
+    CourseStatus Status)
+{
+    public string? Description { get; init; }
+    public string Version { get; init; } = string.Empty;
+}
+
+public sealed record UpdateAcademicPeriodCommand(string Title, DateOnly StartDate, DateOnly EndDate, string ExpectedVersion, string? Description = null);
+public sealed record UpdateCourseCommand(string Title, string ExpectedVersion, string? Description = null);
+public sealed record AcademicLifecycleCommand(string ExpectedVersion, string Reason);
 
 public sealed record CreateClassCommand(
     Guid AcademicPeriodId,

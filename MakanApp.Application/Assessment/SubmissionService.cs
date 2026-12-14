@@ -39,6 +39,7 @@ public sealed partial class SubmissionService : ISubmissionService
             context.UserId,
             cancellationToken) ?? throw RecipientNotFound();
         EnsureEligibleForMutation(eligibility);
+        context.EnsureClassAllowsWrite();
         EnsureDeadlineAllowsMutation(eligibility.Assignment, eligibility.Version, null, UtcNow());
 
         var existingDraft = await _store.GetDraftForUpdateAsync(
@@ -97,6 +98,7 @@ public sealed partial class SubmissionService : ISubmissionService
         var record = await GetOwnedAttemptForUpdateAsync(context, attemptId, cancellationToken);
         EnsureDraft(record.Attempt);
         EnsureEligibleForMutation(record);
+        context.EnsureClassAllowsWrite();
         var savedAtUtc = UtcNow();
         EnsureDeadlineAllowsMutation(record.Assignment, record.Version, record.Attempt, savedAtUtc);
         ApplyExpectedRowVersion(record.Attempt, command.ExpectedRowVersion);
@@ -128,6 +130,7 @@ public sealed partial class SubmissionService : ISubmissionService
         var record = await GetOwnedAttemptForUpdateAsync(context, attemptId, cancellationToken);
         EnsureDraft(record.Attempt);
         EnsureEligibleForMutation(record);
+        context.EnsureClassAllowsWrite();
         EnsureDeadlineAllowsMutation(record.Assignment, record.Version, record.Attempt, UtcNow());
 
         if (record.Attachments.Any(item => item.FileAsset.Id == command.FileAssetId))
@@ -176,6 +179,7 @@ public sealed partial class SubmissionService : ISubmissionService
         var record = await GetOwnedAttemptForUpdateAsync(context, attemptId, cancellationToken);
         EnsureDraft(record.Attempt);
         EnsureEligibleForMutation(record);
+        context.EnsureClassAllowsWrite();
         var changedAtUtc = UtcNow();
         EnsureDeadlineAllowsMutation(record.Assignment, record.Version, record.Attempt, changedAtUtc);
         var existing = record.Attachments.SingleOrDefault(item => item.FileAsset.Id == fileAssetId);
@@ -213,6 +217,7 @@ public sealed partial class SubmissionService : ISubmissionService
         }
 
         EnsureEligibleForMutation(record);
+        context.EnsureClassAllowsWrite();
         ApplyExpectedRowVersion(record.Attempt, command.ExpectedRowVersion);
         var submittedCount = await _store.CountSubmittedAttemptsForUpdateAsync(
             record.Attempt.Scope,

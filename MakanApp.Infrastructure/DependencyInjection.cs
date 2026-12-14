@@ -80,6 +80,10 @@ public static class DependencyInjection
         services.AddSingleton<IIdentitySecurityEventRecorder, LoggingIdentitySecurityEventRecorder>();
         services.AddScoped<IOrganizationStore, EfOrganizationStore>();
         services.AddScoped<SchoolManagementAccessResolver>();
+        services.AddScoped<SchoolSettingsService>();
+        services.AddScoped<SchoolPeopleImportService>();
+        services.AddScoped<ISchoolPeopleImportStore, EfSchoolPeopleImportStore>();
+        services.AddScoped<ISchoolSettingsStore, EfSchoolSettingsStore>();
         services.AddScoped<ICommunicationAgeStore, EfCommunicationAgeStore>();
         services.AddScoped<CommunicationAgeService>();
         services.AddScoped<ConversationInvitationService>();

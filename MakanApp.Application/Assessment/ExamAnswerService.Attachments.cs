@@ -35,6 +35,7 @@ public sealed partial class ExamAnswerService
             if (previous.RequestHash != hash) throw Error(AssessmentErrorCodes.ExamAnswerIdempotencyConflict, "شناسه عملیات با درخواست دیگری استفاده شده است.");
             await tx.CommitAsync(ct); return ToReceipt(previous);
         }
+        access.EnsureClassAllowsWrite();
         try { attempt.EnsureWriteLease(sessionId, command.WriteLeaseVersion, UtcNow()); }
         catch (Exception e) when (IsLeaseDomainException(e)) { throw MapDomainException(e); }
         var record = await store.GetQuestionForUpdateAsync(access.Scope, attemptId, questionId, ct)

@@ -30,8 +30,8 @@ public sealed class GlobalExceptionHandler(
     private static readonly FrozenSet<string> SafeErrorCodes = new[]
     {
         typeof(AssessmentErrorCodes), typeof(AiServiceErrorCodes), typeof(AiConversationErrorCodes), typeof(KnowledgeErrorCodes), typeof(CommerceErrorCodes),
-        typeof(AcademicErrorCodes), typeof(IdentityErrorCodes), typeof(AccountDeletionErrorCodes), typeof(MessagingErrorCodes),
-        typeof(NotificationErrorCodes), typeof(NotificationPreferenceErrorCodes), typeof(OrganizationErrorCodes),
+        typeof(AcademicErrorCodes), typeof(AcademicLifecycleErrorCodes), typeof(IdentityErrorCodes), typeof(AccountDeletionErrorCodes), typeof(MessagingErrorCodes),
+        typeof(NotificationErrorCodes), typeof(NotificationPreferenceErrorCodes), typeof(OrganizationErrorCodes), typeof(SchoolImportErrorCodes),
         typeof(PlatformErrorCodes), typeof(GuardianErrorCodes), typeof(StorageErrorCodes),
         typeof(DetailedReportErrorCodes), typeof(ReportExportErrorCodes), typeof(RealtimeErrorCodes), typeof(AddressBookErrorCodes), typeof(SupportErrorCodes), typeof(AssistantContextErrorCodes), typeof(SchoolApplicationErrorCodes), typeof(PhoneChangeErrorCodes)
     }.SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
@@ -404,6 +404,9 @@ public sealed class GlobalExceptionHandler(
             MessagingErrorCodes.MessageSafetyUnavailable => StatusCodes.Status503ServiceUnavailable,
             MessagingErrorCodes.ParticipantNotFound => StatusCodes.Status404NotFound,
             MessagingErrorCodes.OwnershipTransferNotFound => StatusCodes.Status404NotFound,
+            SchoolImportErrorCodes.InvalidFile => StatusCodes.Status400BadRequest,
+            SchoolImportErrorCodes.FileLimit => StatusCodes.Status413PayloadTooLarge,
+            SchoolImportErrorCodes.OperationConflict => StatusCodes.Status409Conflict,
             OrganizationErrorCodes.OrganizationNotFound => StatusCodes.Status404NotFound,
             SchoolOnboardingErrorCodes.PersonNotFound => StatusCodes.Status404NotFound,
             SchoolOnboardingErrorCodes.GuardianNotFound => StatusCodes.Status404NotFound,
@@ -467,6 +470,17 @@ public sealed class GlobalExceptionHandler(
             AcademicErrorCodes.CourseNotFound => StatusCodes.Status404NotFound,
             AcademicErrorCodes.ClassNotFound => StatusCodes.Status404NotFound,
             AcademicErrorCodes.LearnerNotFound => StatusCodes.Status404NotFound,
+            AcademicLifecycleErrorCodes.PeriodClosed => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.PeriodHasUnresolvedClasses => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.PeriodDateConflict => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.CourseArchived => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.CourseHasUnresolvedClasses => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassLifecycleConflict => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassHasExamAttempts => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassHasOpenExams => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassHasOpenAssignments => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassHasScheduledSessions => StatusCodes.Status409Conflict,
+            AcademicLifecycleErrorCodes.ClassHasUnreleasedGrades => StatusCodes.Status409Conflict,
             AcademicErrorCodes.ClassNotActive => StatusCodes.Status409Conflict,
             AcademicErrorCodes.ClassCapacityExceeded => StatusCodes.Status409Conflict,
             AcademicErrorCodes.EnrollmentAlreadyActive => StatusCodes.Status409Conflict,

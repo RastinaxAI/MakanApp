@@ -46,7 +46,7 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
             command.StartUtc,
             command.EndUtc,
             command.TimeZoneId,
-            command.MeetingUrl);
+            command.MeetingUrl, command.PhysicalLocation);
         await EnsureNoTimeConflictAsync(session, null, cancellationToken);
 
         _store.Add(session);
@@ -70,7 +70,13 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
             sessionId,
             cancellationToken);
         await EnsureCanManageClassAsync(context, record.Session.ClassId, cancellationToken);
-        _store.SetOriginalRowVersion(record.Session, DecodeRowVersion(command.ExpectedRowVersion));
+        if (record.ClassStatus != ClassStatus.Active)
+            throw new AcademicException(AcademicErrorCodes.ClassNotActive, "تغییر جلسهٔ کلاس پایان‌یافته مجاز نیست.");
+        var version = DecodeRowVersion(command.ExpectedRowVersion);
+        if (!record.Session.RowVersion.SequenceEqual(version))
+            throw new AcademicException(AcademicErrorCodes.ConcurrencyConflict, "جلسه هم‌زمان تغییر کرده است؛ دوباره بخوانید.");
+        _store.SetOriginalRowVersion(record.Session, version);
+        var location = command.HasPhysicalLocation ? command.PhysicalLocation : record.Session.PhysicalLocation;
         var previousRevision = record.Session.ActivityRevision;
         try
         {
@@ -80,7 +86,7 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
                 command.EndUtc,
                 command.TimeZoneId,
                 command.MeetingUrl,
-                UtcNow());
+                UtcNow(), location);
         }
         catch (Exception exception) when (IsSessionValidationException(exception))
         {
@@ -200,6 +206,8 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
             sessionId,
             cancellationToken);
         await EnsureCanManageClassAsync(context, record.Session.ClassId, cancellationToken);
+        if (record.ClassStatus != ClassStatus.Active)
+            throw new AcademicException(AcademicErrorCodes.ClassNotActive, "تغییر جلسهٔ کلاس پایان‌یافته مجاز نیست.");
         _store.SetOriginalRowVersion(record.Session, DecodeRowVersion(expectedRowVersion));
         try
         {
@@ -404,7 +412,7 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
         DateTime startUtc,
         DateTime endUtc,
         string timeZoneId,
-        string? meetingUrl)
+        string? meetingUrl, string? physicalLocation)
     {
         if (startUtc <= UtcNow())
         {
@@ -423,7 +431,7 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
                 endUtc,
                 timeZoneId,
                 meetingUrl,
-                UtcNow());
+                UtcNow(), physicalLocation: physicalLocation);
         }
         catch (Exception exception) when (IsSessionValidationException(exception))
         {
@@ -488,5 +496,5 @@ public sealed partial class AcademicSessionService : IAcademicSessionService
             session.Status,
             session.CancelledAtUtc,
             session.CompletedAtUtc,
-            Convert.ToBase64String(session.RowVersion));
+            Convert.ToBase64String(session.RowVersion)) { PhysicalLocation = session.PhysicalLocation };
 }

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MakanApp.Domain.Academic;
 
 namespace MakanApp.Application.Academic;
@@ -7,7 +8,10 @@ public sealed record CreateSessionCommand(
     DateTime StartUtc,
     DateTime EndUtc,
     string TimeZoneId,
-    string? MeetingUrl);
+    string? MeetingUrl)
+{
+    public string? PhysicalLocation { get; init; }
+}
 
 public sealed record UpdateSessionCommand(
     string Title,
@@ -15,7 +19,25 @@ public sealed record UpdateSessionCommand(
     DateTime EndUtc,
     string TimeZoneId,
     string? MeetingUrl,
-    string ExpectedRowVersion);
+    string ExpectedRowVersion)
+{
+    private string? _physicalLocation;
+
+    // کلاینت قدیمی با حذف فیلد، مکان موجود را حفظ می‌کند. null صریح مکان را پاک می‌کند.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PhysicalLocation
+    {
+        get => _physicalLocation;
+        init
+        {
+            _physicalLocation = value;
+            HasPhysicalLocation = true;
+        }
+    }
+
+    [JsonIgnore]
+    public bool HasPhysicalLocation { get; private init; }
+}
 
 public sealed record SessionVersionCommand(string ExpectedRowVersion);
 
@@ -35,6 +57,7 @@ public sealed record SessionResult(
     DateTime? CompletedAtUtc,
     string RowVersion)
 {
+    public string? PhysicalLocation { get; init; }
     public MakanApp.Application.Messaging.AcademicPublicationReceipt? PublicationReceipt { get; init; }
 }
 
@@ -111,7 +134,10 @@ public sealed record SessionAttendanceResult(
     IReadOnlyCollection<AttendanceEntryResult> Entries,
     IReadOnlyCollection<AttendanceRevisionResult> Revisions);
 
-public sealed record SessionWithClassRecord(Session Session, string ClassTitle);
+public sealed record SessionWithClassRecord(Session Session, string ClassTitle)
+{
+    public ClassStatus ClassStatus { get; init; } = ClassStatus.Active;
+}
 
 public sealed record AttendanceRosterRecord(
     Enrollment Enrollment,

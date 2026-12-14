@@ -14,6 +14,8 @@ public sealed class OrganizationPersonConfiguration : IEntityTypeConfiguration<O
             table.HasCheckConstraint(
                 "CK_OrganizationPersons_Status",
                 "[Status] IN (1, 2)");
+            table.HasCheckConstraint("CK_OrganizationPersons_ImportedRoleIntent",
+                "[ImportedRoleIntent] IS NULL OR ([ImportedRoleIntent] IN (1, 2) AND [CreationOperationId] IS NOT NULL)");
             table.HasCheckConstraint("CK_OrganizationPersons_CreationRequest",
                 "([CreationOperationId] IS NULL AND [CreationRequestHash] IS NULL) OR ([CreationOperationId] IS NOT NULL AND [CreationRequestHash] IS NOT NULL AND LEN([CreationRequestHash]) = 64)");
         });

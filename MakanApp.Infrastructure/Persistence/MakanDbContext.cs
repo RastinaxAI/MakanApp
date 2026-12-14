@@ -155,6 +155,7 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
     public DbSet<SafetyIncident> SafetyIncidents => Set<SafetyIncident>();
     public DbSet<GuardianRelation> GuardianRelations => Set<GuardianRelation>();
     public DbSet<MakanApp.Domain.Organization.Organization> Organizations => Set<MakanApp.Domain.Organization.Organization>();
+    public DbSet<SchoolPeopleImportReceipt> SchoolPeopleImportReceipts => Set<SchoolPeopleImportReceipt>();
     public DbSet<OrganizationPerson> OrganizationPersons => Set<OrganizationPerson>();
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
@@ -221,7 +222,7 @@ public sealed class MakanDbContext(DbContextOptions<MakanDbContext> options, Tim
     private void EnsureAdminAuditIsAppendOnly()
     {
         if (ChangeTracker.Entries().Any(e => e.Entity is SchoolApplicationRevision or SchoolApplicationDecision or SchoolApplicationOperation or SchoolApplicationHistory or SchoolOfferingOperation or
-            PersonalClassRequestRevision or PersonalClassRequestRevisionEvent or
+            PersonalClassRequestRevision or PersonalClassRequestRevisionEvent or SchoolPeopleImportReceipt or
             ContactSyncOperation or MakanApp.Domain.Support.SupportTicketOperation or MakanApp.Domain.Support.SupportTicketMessage && e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("نسخه، تصمیم، پیام و رسیدهای عملیاتی این foundation فقط قابل افزودن هستند.");
         if (ChangeTracker.Entries().Any(e => e.Entity is Payment or PaymentAttemptEvent && e.State is EntityState.Modified or EntityState.Deleted))

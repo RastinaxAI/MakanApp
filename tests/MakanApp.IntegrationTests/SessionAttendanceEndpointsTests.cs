@@ -13,7 +13,7 @@ using Xunit;
 namespace MakanApp.IntegrationTests;
 
 [Collection(SqlServerCollection.Name)]
-public sealed class SessionAttendanceEndpointsTests(MakanAppWebApplicationFactory factory)
+public sealed partial class SessionAttendanceEndpointsTests(MakanAppWebApplicationFactory factory)
 {
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
     private static int _phoneSequence = 2000;

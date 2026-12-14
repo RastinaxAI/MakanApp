@@ -15,6 +15,7 @@ public sealed class AcademicContextResolver(MakanDbContext db, IAccountOperation
     public async Task<AcademicAccessContext> RevalidateAsync(AcademicAccessContext context, CancellationToken ct)
     {
         if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("بازبینی نوشتن به تراکنش نیاز دارد.");
+        ClassStatus? classStatus = null;
         // پیش از هر خواندن Serializable قفل نوشتن گرفته می‌شود؛ ارتقای هم‌زمان S به U بن‌بست می‌سازد.
         if (context.IsPersonal)
         {
@@ -24,11 +25,12 @@ public sealed class AcademicContextResolver(MakanDbContext db, IAccountOperation
                 .AsNoTracking().Select(c => c.Id).SingleAsync(ct);
         }
         else if (context.ClassId.HasValue)
-            _ = await db.Classes.FromSqlInterpolated($"SELECT * FROM [academic].[Classes] WITH (UPDLOCK,HOLDLOCK) WHERE [OrganizationId]={context.OrganizationId} AND [Id]={context.ClassId}")
-                .AsNoTracking().Select(c => c.Id).SingleAsync(ct);
+            classStatus = await db.Classes.FromSqlInterpolated($"SELECT * FROM [academic].[Classes] WITH (UPDLOCK,HOLDLOCK) WHERE [OrganizationId]={context.OrganizationId} AND [Id]={context.ClassId}")
+                .AsNoTracking().Select(c => (ClassStatus?)c.Status).SingleOrDefaultAsync(ct);
         _ = await db.UserSessions.FromSqlInterpolated($"SELECT * FROM [identity].[UserSessions] WITH (UPDLOCK,HOLDLOCK) WHERE [Id]={context.SessionId} AND [UserId]={context.UserId}")
             .AsNoTracking().Select(s => s.Id).SingleOrDefaultAsync(ct);
-        return await ResolveAsync(context.UserId, context.SessionId, context.ResourceKind, context.ResourceId, context.Operation, true, ct);
+        var current = await ResolveAsync(context.UserId, context.SessionId, context.ResourceKind, context.ResourceId, context.Operation, true, ct);
+        return current with { OrganizationClassStatus = classStatus };
     }
 
     public async Task<AcademicAccessContext> ResolveAsync(Guid userId, Guid sessionId, AcademicResourceKind kind,

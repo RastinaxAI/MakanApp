@@ -6,7 +6,7 @@ using MakanApp.Domain.Organization;
 
 namespace MakanApp.Application.Academic;
 
-public sealed class AcademicService(
+public sealed partial class AcademicService(
     IAccessContextResolver accessContextResolver,
     IAcademicStore store,
     TimeProvider timeProvider) : IAcademicService
@@ -26,7 +26,7 @@ public sealed class AcademicService(
                 command.Title,
                 command.StartDate,
                 command.EndDate,
-                UtcNow());
+                UtcNow(), command.Description);
         }
         catch (ArgumentException exception)
         {
@@ -50,7 +50,7 @@ public sealed class AcademicService(
         Course course;
         try
         {
-            course = Course.Create(context.OrganizationId!.Value, command.Title, UtcNow());
+            course = Course.Create(context.OrganizationId!.Value, command.Title, UtcNow(), command.Description);
         }
         catch (ArgumentException exception)
         {
@@ -138,8 +138,8 @@ public sealed class AcademicService(
         var context = await GetManagerContextAsync(userId, sessionId, cancellationToken);
         var reason = SchoolOnboardingValidation.Reason(command.Reason);
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
-        var classroom = await store.GetClassForUpdateAsync(context.OrganizationId!.Value, classId, cancellationToken) ?? throw ClassNotFound();
         await store.EnsureManagerForUpdateAsync(context, cancellationToken);
+        var classroom = await store.GetClassForUpdateAsync(context.OrganizationId!.Value, classId, cancellationToken) ?? throw ClassNotFound();
         CheckVersion(classroom.RowVersion, command.ExpectedVersion);
         var learners = await store.CountActiveEnrollmentsAsync(context.OrganizationId.Value, classId, cancellationToken);
         try { classroom.UpdateSettings(command.Title, command.Capacity, learners); }
@@ -162,6 +162,7 @@ public sealed class AcademicService(
         var context = await GetManagerContextAsync(userId, sessionId, cancellationToken);
         var organizationId = context.OrganizationId!.Value;
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
+        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         var academicClass = await store.GetClassForUpdateAsync(
             organizationId,
             classId,
@@ -238,6 +239,7 @@ public sealed class AcademicService(
         }
 
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
+        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         var academicClass = await store.GetClassForUpdateAsync(
             context.OrganizationId!.Value,
             classId,
@@ -253,7 +255,6 @@ public sealed class AcademicService(
             enrollmentId,
             cancellationToken);
         if (enrollment is not null && command.ExpectedVersion is not null) CheckVersion(enrollment.RowVersion, command.ExpectedVersion);
-        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         if (enrollment is null || !enrollment.IsActive)
         {
             throw new AcademicException(
@@ -285,6 +286,7 @@ public sealed class AcademicService(
         var context = await GetManagerContextAsync(userId, sessionId, cancellationToken);
         var organizationId = context.OrganizationId!.Value;
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
+        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         var academicClass = await store.GetClassForUpdateAsync(
             organizationId,
             classId,
@@ -293,6 +295,9 @@ public sealed class AcademicService(
         {
             throw ClassNotFound();
         }
+
+        if (academicClass.Status is ClassStatus.Completed or ClassStatus.Archived)
+            throw new AcademicException(AcademicErrorCodes.ClassNotActive, "افزودن مدرس به کلاس پایان‌یافته مجاز نیست.");
 
         if (!await store.HasActiveTeacherAuthorityAsync(
                 organizationId,
@@ -336,6 +341,7 @@ public sealed class AcademicService(
     {
         var context = await GetManagerContextAsync(userId, sessionId, cancellationToken);
         await using var transaction = await store.BeginSerializableTransactionAsync(cancellationToken);
+        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         var academicClass = await store.GetClassForUpdateAsync(
             context.OrganizationId!.Value,
             classId,
@@ -351,7 +357,6 @@ public sealed class AcademicService(
             teacherAssignmentId,
             cancellationToken);
         if (assignment is not null && expectedVersion is not null) CheckVersion(assignment.RowVersion, expectedVersion);
-        await store.EnsureManagerForUpdateAsync(context, cancellationToken);
         if (assignment is null || !assignment.IsActive)
         {
             throw new AcademicException(
@@ -384,8 +389,8 @@ public sealed class AcademicService(
         var context = await GetManagerContextAsync(userId, sessionId, ct);
         var organizationId = context.OrganizationId!.Value;
         await using var transaction = await store.BeginSerializableTransactionAsync(ct);
-        var classroom = await store.GetClassForUpdateAsync(organizationId, classId, ct) ?? throw ClassNotFound();
         await store.EnsureManagerForUpdateAsync(context, ct);
+        var classroom = await store.GetClassForUpdateAsync(organizationId, classId, ct) ?? throw ClassNotFound();
         CheckVersion(classroom.RowVersion, command.ExpectedVersion);
         if (classroom.Status != ClassStatus.Draft)
             throw new AcademicException(AcademicErrorCodes.ClassSettingsConflict, "فقط کلاس پیش‌نویس قابل فعال‌سازی است.");
@@ -437,10 +442,10 @@ public sealed class AcademicService(
             period.Title,
             period.StartDate,
             period.EndDate,
-            period.Status);
+            period.Status) { Description = period.Description, Version = Convert.ToBase64String(period.RowVersion) };
 
     private static CourseResult ToResult(Course course) =>
-        new(course.Id, course.OrganizationId, course.Title, course.Status);
+        new(course.Id, course.OrganizationId, course.Title, course.Status) { Description = course.Description, Version = Convert.ToBase64String(course.RowVersion) };
 
     private static ClassResult ToResult(
         Class academicClass,
@@ -489,12 +494,12 @@ public sealed class AcademicService(
             assignment.AssignedAtUtc,
             assignment.EndedAtUtc, Convert.ToBase64String(assignment.RowVersion));
 
-    private static void CheckVersion(byte[] current, string expected)
+    private static void CheckVersion(byte[] current, string expected, string invalidCode = AcademicErrorCodes.ClassInvalid)
     {
         byte[] value;
         try { value = Convert.FromBase64String(expected ?? string.Empty); }
-        catch (FormatException) { throw new AcademicException(AcademicErrorCodes.ClassInvalid, "نسخهٔ رکورد معتبر نیست."); }
-        if (value.Length != 8) throw new AcademicException(AcademicErrorCodes.ClassInvalid, "نسخهٔ رکورد معتبر نیست.");
+        catch (FormatException) { throw new AcademicException(invalidCode, "نسخهٔ رکورد معتبر نیست."); }
+        if (value.Length != 8) throw new AcademicException(invalidCode, "نسخهٔ رکورد معتبر نیست.");
         if (!current.SequenceEqual(value)) throw new AcademicException(AcademicErrorCodes.ConcurrencyConflict, "نسخهٔ رکورد تغییر کرده؛ دوباره بخوانید.");
     }
 }

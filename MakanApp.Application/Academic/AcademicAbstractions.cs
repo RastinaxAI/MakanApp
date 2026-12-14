@@ -6,6 +6,14 @@ namespace MakanApp.Application.Academic;
 
 public interface IAcademicService
 {
+    Task<AcademicPeriodResult> GetPeriodAsync(Guid userId, Guid sessionId, Guid periodId, CancellationToken ct);
+    Task<AcademicPeriodResult> UpdatePeriodAsync(Guid userId, Guid sessionId, Guid periodId, UpdateAcademicPeriodCommand command, CancellationToken ct);
+    Task<AcademicPeriodResult> ClosePeriodAsync(Guid userId, Guid sessionId, Guid periodId, AcademicLifecycleCommand command, CancellationToken ct);
+    Task<CourseResult> GetCourseDetailsAsync(Guid userId, Guid sessionId, Guid courseId, CancellationToken ct);
+    Task<CourseResult> UpdateCourseAsync(Guid userId, Guid sessionId, Guid courseId, UpdateCourseCommand command, CancellationToken ct);
+    Task<CourseResult> ArchiveCourseAsync(Guid userId, Guid sessionId, Guid courseId, AcademicLifecycleCommand command, CancellationToken ct);
+    Task<ClassResult> ChangeClassLifecycleAsync(Guid userId, Guid sessionId, Guid classId, AcademicLifecycleCommand command, bool archive, CancellationToken ct);
+
     Task<AcademicPeriodResult> CreateAcademicPeriodAsync(
         Guid userId,
         Guid sessionId,
@@ -73,6 +81,11 @@ public interface IAcademicStore
     Task AuditClassSettingsAsync(AccessContext context, Class classroom, string reason, DateTime now, CancellationToken ct);
     Task<IAcademicTransaction> BeginSerializableTransactionAsync(
         CancellationToken cancellationToken);
+
+    Task<bool> IsOutsidePeriodRangeAsync(AcademicPeriod period, DateOnly start, DateOnly end, CancellationToken ct);
+    Task<bool> HasUnresolvedClassesAsync(Guid organizationId, Guid? periodId, Guid? courseId, CancellationToken ct);
+    Task<string?> GetClassClosureBlockerAsync(Guid organizationId, Guid? classId, Guid? courseId, DateTime now, bool includeUnreleased, CancellationToken ct);
+    Task AuditLifecycleAsync(AccessContext context, string action, string type, Guid id, string reason, string safeSummary, DateTime now, CancellationToken ct);
 
     Task<AcademicPeriod?> GetAcademicPeriodAsync(
         Guid organizationId,

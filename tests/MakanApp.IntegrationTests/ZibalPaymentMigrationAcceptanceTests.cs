@@ -63,7 +63,10 @@ public sealed class ZibalPaymentMigrationAcceptanceTests(MakanAppWebApplicationF
         var version = PlanVersion.CreateDraft(plan.Id, 1, now);
         version.SetMonthlyTerms(BillingCalendar.Gregorian, "migration-acceptance", null, null);
         version.SetEntitlement(EntitlementKey.Messaging, false); version.SetPrice(1000, CurrencyCode.Irr); version.Publish(now);
-        await LegacyAcademicMigrationFixture.InsertAsync(db, user); db.Organizations.Add(organization); db.Plans.Add(plan); db.PlanVersions.Add(version);
+        await LegacyAcademicMigrationFixture.InsertAsync(db, user);
+        await LegacyAcademicMigrationFixture.InsertAsync(db, organization);
+        db.Plans.Add(plan);
+        db.PlanVersions.Add(version);
         await db.SaveChangesAsync();
         var orderId = Guid.NewGuid(); var attemptId = Guid.NewGuid(); var paymentId = Guid.NewGuid();
         var operation = Guid.NewGuid(); var reference = "legacy-" + paymentId.ToString("N"); var hash = new byte[32];

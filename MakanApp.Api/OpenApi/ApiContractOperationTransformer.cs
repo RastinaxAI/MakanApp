@@ -17,7 +17,7 @@ using Microsoft.OpenApi;
 
 namespace MakanApp.Api.OpenApi;
 
-public sealed class ApiContractOperationTransformer(StorageOptions storage) : IOpenApiOperationTransformer
+public sealed partial class ApiContractOperationTransformer(StorageOptions storage) : IOpenApiOperationTransformer
 {
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
@@ -231,6 +231,7 @@ public sealed class ApiContractOperationTransformer(StorageOptions storage) : IO
                 operation.Responses["416"] = new OpenApiResponse { Description = "بازهٔ درخواستی معتبر نیست؛ پاسخ فایل موفق نیست و ممکن است بدنه نداشته باشد." };
             }
         }
+        DescribeAcademy(operation, route, method);
         // schemaهای اختصاصی خطا، مانند Safety، با قرارداد پایه ترکیب می‌شوند و از بین نمی‌روند.
         foreach (var response in operation.Responses.Where(p => int.TryParse(p.Key, out var status) && status >= 400 && status != 416))
         {

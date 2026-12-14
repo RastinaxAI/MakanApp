@@ -10,6 +10,18 @@ namespace MakanApp.Api.Controllers;
 [Route("api/v1/academic/courses")]
 public sealed class CoursesController(IAcademicService academicService, SchoolReadService schoolReads) : ControllerBase
 {
+    [HttpGet("{courseId:guid}")]
+    public async Task<ActionResult<CourseResult>> GetDetails(Guid courseId, CancellationToken ct) =>
+        Ok(await academicService.GetCourseDetailsAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), courseId, ct));
+
+    [HttpPatch("{courseId:guid}")]
+    public async Task<ActionResult<CourseResult>> Update(Guid courseId, UpdateCourseCommand command, CancellationToken ct) =>
+        Ok(await academicService.UpdateCourseAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), courseId, command, ct));
+
+    [HttpPost("{courseId:guid}/archive")]
+    public async Task<ActionResult<CourseResult>> Archive(Guid courseId, AcademicLifecycleCommand command, CancellationToken ct) =>
+        Ok(await academicService.ArchiveCourseAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User), courseId, command, ct));
+
     [HttpGet]
     [ProducesResponseType<SchoolPage<CourseResult>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<SchoolPage<CourseResult>>> Get([FromQuery] SchoolPageQuery query,

@@ -43,6 +43,8 @@ public sealed class Session
     public DateTime StartUtc { get; private set; }
     public DateTime EndUtc { get; private set; }
     public string TimeZoneId { get; private set; } = string.Empty;
+    public const int MaximumPhysicalLocationLength = 500;
+    public string? PhysicalLocation { get; private set; }
     public string? MeetingUrl { get; private set; }
     public SessionStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
@@ -63,7 +65,8 @@ public sealed class Session
         string? meetingUrl,
         DateTime createdAtUtc,
         Guid? scheduleRuleId = null,
-        DateOnly? occurrenceLocalDate = null)
+        DateOnly? occurrenceLocalDate = null,
+        string? physicalLocation = null)
     {
         Validate(title, startUtc, endUtc, timeZoneId, meetingUrl);
         return new Session(
@@ -77,7 +80,7 @@ public sealed class Session
             endUtc,
             timeZoneId.Trim(),
             NormalizeMeetingUrl(meetingUrl),
-            createdAtUtc);
+            createdAtUtc) { PhysicalLocation = NormalizePhysicalLocation(physicalLocation) };
     }
 
     public void Update(
@@ -86,7 +89,7 @@ public sealed class Session
         DateTime endUtc,
         string timeZoneId,
         string? meetingUrl,
-        DateTime nowUtc)
+        DateTime nowUtc, string? physicalLocation = null)
     {
         if (!IsScheduled || StartUtc <= nowUtc)
         {
@@ -97,14 +100,16 @@ public sealed class Session
         var normalizedTitle = title.Trim();
         var normalizedTimeZone = timeZoneId.Trim();
         var normalizedMeetingUrl = NormalizeMeetingUrl(meetingUrl);
+        var normalizedLocation = NormalizePhysicalLocation(physicalLocation);
         if (Title != normalizedTitle || StartUtc != startUtc || EndUtc != endUtc ||
-            TimeZoneId != normalizedTimeZone || MeetingUrl != normalizedMeetingUrl)
+            TimeZoneId != normalizedTimeZone || MeetingUrl != normalizedMeetingUrl || PhysicalLocation != normalizedLocation)
             ActivityRevision = checked(ActivityRevision + 1);
         Title = normalizedTitle;
         StartUtc = startUtc;
         EndUtc = endUtc;
         TimeZoneId = normalizedTimeZone;
         MeetingUrl = normalizedMeetingUrl;
+        PhysicalLocation = normalizedLocation;
     }
 
     public void Cancel(DateTime cancelledAtUtc)
@@ -129,6 +134,15 @@ public sealed class Session
         Status = SessionStatus.Completed;
         ActivityRevision = checked(ActivityRevision + 1);
         CompletedAtUtc = completedAtUtc;
+    }
+
+    private static string? NormalizePhysicalLocation(string? value)
+    {
+        var normalized = value?.Trim();
+        if (normalized is null or "") return null;
+        if (normalized.Length > MaximumPhysicalLocationLength || normalized.Any(char.IsControl))
+            throw new ArgumentException("محل جلسه باید متن تک‌خطی و حداکثر ۵۰۰ نویسه باشد.");
+        return normalized;
     }
 
     private static void Validate(

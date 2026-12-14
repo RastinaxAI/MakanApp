@@ -20,6 +20,7 @@ public sealed class AcademicPeriodConfiguration : IEntityTypeConfiguration<Acade
         builder.Property(period => period.StartDate).HasColumnType("date");
         builder.Property(period => period.EndDate).HasColumnType("date");
         builder.Property(period => period.CreatedAtUtc).HasColumnType("datetime2(7)");
+        builder.Property(period => period.Description).HasMaxLength(AcademicPeriod.MaximumDescriptionLength);
         builder.Property(period => period.RowVersion).IsRowVersion();
 
         builder.HasOne<MakanApp.Domain.Organization.Organization>()

@@ -24,6 +24,7 @@ public sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         }).HasName("UQ_Sessions_OrganizationId_ClassId_Id");
         builder.Property(session => session.Title).HasMaxLength(200).IsRequired();
         builder.Property(session => session.TimeZoneId).HasMaxLength(100).IsRequired();
+        builder.Property(session => session.PhysicalLocation).HasMaxLength(Session.MaximumPhysicalLocationLength);
         builder.Property(session => session.MeetingUrl).HasMaxLength(1000);
         builder.Property(session => session.StartUtc).HasColumnType("datetime2(7)");
         builder.Property(session => session.EndUtc).HasColumnType("datetime2(7)");

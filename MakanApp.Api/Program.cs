@@ -140,6 +140,9 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("messaging-contact-discovery", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(GetAuthenticatedPartitionKey(httpContext),
             _ => FixedWindow(builder.Environment, ContactDiscoveryBatch.RequestsPerMinute, allowTestingOverride: false)));
+    options.AddPolicy("school-people-import", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(GetAuthenticatedPartitionKey(httpContext),
+            _ => FixedWindow(builder.Environment, 6)));
     options.AddPolicy("school-parent-invite", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(GetAuthenticatedPartitionKey(httpContext),
             _ => FixedWindow(builder.Environment, 10)));

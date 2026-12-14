@@ -54,6 +54,7 @@ public sealed partial class AcademicSessionService
         }
 
         await EnsureCanManageClassAsync(context, rule.ClassId, cancellationToken);
+        _ = await GetActiveClassForUpdateAsync(context.OrganizationId!.Value, rule.ClassId, cancellationToken);
         ValidateApplyFromDate(command.ApplyFromDate, command.TimeZoneId);
         _store.SetOriginalRowVersion(rule, DecodeRowVersion(command.ExpectedRowVersion));
         var oldFutureSessions = await _store.GetFutureRuleSessionsAsync(
