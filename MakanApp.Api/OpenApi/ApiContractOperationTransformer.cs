@@ -48,6 +48,27 @@ public sealed partial class ApiContractOperationTransformer(StorageOptions stora
             Error(operation, "401", [IdentityErrorCodes.AuthRequired]);
             Error(operation, "403", [ApiErrorCodes.Forbidden]);
         }
+        if (method == "POST" && route is "api/v1/ai/chat" or "api/v1/ai/chat/stream")
+        {
+            Error(operation, "400", [ApiErrorCodes.InvalidRequest, AiServiceErrorCodes.InvalidRequest]);
+            Error(operation, "403", [AiServiceErrorCodes.ContextNotAllowed]);
+            Error(operation, "404", [AiConversationErrorCodes.NotFound, SourceErrorCodes.NotFound]);
+            Error(operation, "409", [AiInvocationErrorCodes.Completed, AiInvocationErrorCodes.InProgress,
+                AiInvocationErrorCodes.Unknown, AiInvocationErrorCodes.Failed, AiConversationErrorCodes.OperationConflict,
+                AiConversationErrorCodes.SourceBindingConflict, AiConversationErrorCodes.InsufficientEvidence]);
+            if (route.EndsWith("/stream", StringComparison.Ordinal))
+                Error(operation, "409", [AiConversationErrorCodes.StreamingNotSupported]);
+            Error(operation, "429", [AiServiceErrorCodes.RateLimited]);
+            Error(operation, "502", [AiServiceErrorCodes.ResponseInvalid]);
+            Error(operation, "503", [AiServiceErrorCodes.ServiceUnavailable, AiServiceErrorCodes.FeatureDisabled]);
+            Error(operation, "504", [AiServiceErrorCodes.ServiceTimeout]);
+        }
+        if (method == "GET" && route == "api/v1/ai/conversations/{conversationId}/history")
+        {
+            Error(operation, "403", [AiServiceErrorCodes.ContextNotAllowed]);
+            Error(operation, "404", [AiConversationErrorCodes.NotFound, SourceErrorCodes.NotFound]);
+            Error(operation, "409", [SourceErrorCodes.NotReady]);
+        }
         if (method == "GET" && route is "api/v1/ai/conversations" or "api/v1/ai/conversations/{conversationId}/transcript")
         {
             Error(operation, "400", [ApiErrorCodes.InvalidRequest, AiServiceErrorCodes.InvalidRequest]);

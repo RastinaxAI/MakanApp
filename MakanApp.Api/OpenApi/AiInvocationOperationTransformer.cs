@@ -39,7 +39,7 @@ public sealed class AiInvocationOperationTransformer(AiUsageOptions aiUsage) : I
         operation.Parameters ??= new List<IOpenApiParameter>();
         operation.Responses ??= new OpenApiResponses();
         operation.Parameters.Add(new OpenApiParameter { Name = "X-AI-Operation-Id", In = ParameterLocation.Header, Required = false,
-            Description = "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            Description = "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. شناسهٔ تازه فقط در نبود هر دو مقدار ساخته می‌شود. در نتیجهٔ نامعلوم ارسال مجدد خودکار مجاز نیست.",
             Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" } });
         operation.Parameters.Add(new OpenApiParameter { Name = "X-AI-Payer", In = ParameterLocation.Header, Required = false,
             Description = aiUsage.IsUnmetered
@@ -58,14 +58,22 @@ public sealed class AiInvocationOperationTransformer(AiUsageOptions aiUsage) : I
             if (route.EndsWith("/stream", StringComparison.Ordinal))
             {
                 operation.Description += " SSE واقعی: start یک‌بار، delta با sequence متوالی از ۱، done موفق بدون متن تکراری، error شکست نهایی. EOF بدون terminal شکست است؛ قطع Client به upstream می‌رسد. RAG جریان رسمی ندارد و AI_SOURCE_STREAMING_NOT_SUPPORTED نیاز به chat غیرجریانی را اعلام می‌کند. پس از آغاز HTTP، error event معیار شکست است حتی با HTTP 200.";
-                operation.Responses["200"] = new OpenApiResponse { Description = "text/event-stream؛ موفقیت فقط با done معتبر است.", Content = new Dictionary<string, OpenApiMediaType> {
+                operation.Responses["200"] = new OpenApiResponse { Description = "پیش از شروع پاسخ، خطا با HTTP و ProblemDetails برمی‌گردد. پس از شروع، وضعیت HTTP ثابت است. " +
+                    "رخداد error در صورت باز بودن اتصال با کد محدود یا AI_STREAM_FAILED جریان را خاتمه می‌دهد. " +
+                    "قطع یا لغو ممکن است بدون رخداد پایانی باشد. پاسخ ناقص موفق نیست و تأیید لغو از آن نتیجه نمی‌شود. فقط done معتبر نشانهٔ موفقیت است.",
+                    Headers = new Dictionary<string, IOpenApiHeader>
+                    {
+                        ["Cache-Control"] = new OpenApiHeader { Description = "no-store", Schema = new OpenApiSchema { Type = JsonSchemaType.String } },
+                        ["X-Accel-Buffering"] = new OpenApiHeader { Description = "no", Schema = new OpenApiSchema { Type = JsonSchemaType.String } }
+                    },
+                    Content = new Dictionary<string, OpenApiMediaType> {
                     ["text/event-stream"] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String, Description = "event: start|delta|done|error و data: JSON؛ پس از هر event flush می‌شود." } } } };
             }
         }
         foreach (var response in operation.Responses.Values.OfType<OpenApiResponse>())
         {
             response.Headers ??= new Dictionary<string, IOpenApiHeader>();
-            response.Headers.TryAdd("X-AI-Operation-Id", new OpenApiHeader { Description = "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.", Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" } });
+            response.Headers.TryAdd("X-AI-Operation-Id", new OpenApiHeader { Description = "در صورت ارائهٔ شناسهٔ معتبر در درخواست، ممکن است شناسه در پاسخ بازگردد. این شناسه مجوز دسترسی نیست.", Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" } });
         }
         return Task.CompletedTask;
     }

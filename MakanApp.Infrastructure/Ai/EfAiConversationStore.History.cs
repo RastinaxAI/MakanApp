@@ -6,6 +6,7 @@ using MakanApp.Domain.Intelligence;
 using MakanApp.Domain.Knowledge;
 using MakanApp.Domain.Organization;
 using MakanApp.Domain.Storage;
+using MakanApp.Infrastructure.Knowledge;
 using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Ai;
@@ -73,10 +74,26 @@ public sealed partial class EfAiConversationStore
                         source.OrganizationId != null && source.OrganizationId == actor.OrganizationId &&
                         (source.Scope == EducationalSourceScope.Organization && actor.ActiveRole == OrganizationRole.Manager ||
                          source.Scope == EducationalSourceScope.Class && source.ClassId != null &&
+                         (actor.AssistantClassId == null || actor.AssistantClassId == source.ClassId) &&
                          (actor.ActiveRole == OrganizationRole.Teacher || actor.ActiveRole == OrganizationRole.Manager ||
                           actor.ActiveRole == OrganizationRole.Student && source.PublishedVersion != null)))
                    select new { pin.SourceId, pin.Version, source.ClassId };
-        return await rows.ToDictionaryAsync(x => new AiConversationSourcePin(x.SourceId, x.Version), x => x.ClassId, ct);
+        var readable = await rows.ToDictionaryAsync(x => new AiConversationSourcePin(x.SourceId, x.Version), x => x.ClassId, ct);
+        if (readable.Count == pins.Length || actor.WorkspaceType != WorkspaceType.Organization ||
+            actor.OrganizationId is not Guid organizationId || actor.AssistantClassId is not Guid selectedClass ||
+            actor.ActiveRole is not (OrganizationRole.Student or OrganizationRole.Teacher or OrganizationRole.Manager))
+            return readable;
+
+        // تخصیص فقط برای نسخهٔ منتشرشده و کلاس مقصد انتخابی معتبر است.
+        // ListAuthorizedAsync عضویت یا مأموریت جاری همان کلاس را نیز پیش از نمایش بررسی می‌کند.
+        var grants = from pin in requested
+                     join grant in EducationalSourceAllocationQuery.ActiveClassGrants(db, organizationId)
+                         on new { pin.SourceId, pin.Version } equals new { grant.SourceId, Version = grant.SourceVersion }
+                     where grant.ClassId == selectedClass
+                     select pin;
+        foreach (var pin in await grants.ToListAsync(ct))
+            readable.TryAdd(new AiConversationSourcePin(pin.SourceId, pin.Version), selectedClass);
+        return readable;
     }
 
     public async Task<IReadOnlyList<AiTranscriptPair>> ReadTranscriptAsync(Guid user, Guid id, byte[] binding, long? before,

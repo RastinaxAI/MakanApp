@@ -16,6 +16,8 @@ public sealed class PlatformLibrarySourcesController(EducationalSourceService se
         Ok(await service.ListAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User),
             query with { Scope = EducationalSourceScope.Library, ClassId = null }, true, ct));
     [HttpPost]
+    [ProducesResponseType<EducationalSourceResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<EducationalSourceResult>(StatusCodes.Status201Created)]
     public async Task<ActionResult<EducationalSourceResult>> Create(CreateEducationalSourceCommand command, CancellationToken ct)
     {
         var result = await service.CreateAsync(AuthenticatedSession.GetUserId(User), AuthenticatedSession.GetSessionId(User),
