@@ -99,15 +99,13 @@ public sealed partial class AdaptiveAiMigrationTests
     private static Task Authorize(AiConversationState state, CancellationToken ct) => Task.CompletedTask;
     private static async Task Isolated(Func<DbContextOptions<MakanDbContext>, Task> test)
     {
-        var connection = new SqlConnectionStringBuilder { DataSource = "(localdb)\\MSSQLLocalDB",
-            InitialCatalog = "MakanApp_AdaptiveMigration_" + Guid.NewGuid().ToString("N"), IntegratedSecurity = true, TrustServerCertificate = true, Pooling = false };
+        var connection = IsolatedTestSql.ForDatabase("MakanApp_AdaptiveMigration_" + Guid.NewGuid().ToString("N"), pooling: false);
         var options = new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options;
-        await using var cleanup = new MakanDbContext(options);
-        try { Assert.False(await cleanup.Database.CanConnectAsync()); await test(options); }
-        finally
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        Assert.Matches("^MakanApp_AdaptiveMigration_[a-f0-9]{32}$", connection.InitialCatalog);
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
-            Assert.Matches("^MakanApp_AdaptiveMigration_[a-f0-9]{32}$", connection.InitialCatalog);
-            await cleanup.Database.EnsureDeletedAsync();
-        }
+            await test(options);
+        });
     }
 }

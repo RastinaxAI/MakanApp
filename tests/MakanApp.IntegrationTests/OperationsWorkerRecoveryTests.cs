@@ -16,6 +16,8 @@ using MakanApp.Infrastructure.Outbox;
 using MakanApp.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -465,11 +467,8 @@ public sealed class WorkerRecoverySqlFixture : IAsyncLifetime
     private const string DatabasePrefix = "MakanApp_Operations_Workers_";
     private readonly string _databaseName = $"{DatabasePrefix}{Guid.NewGuid():N}";
     private readonly ServiceProvider _services = new ServiceCollection().AddMetrics().BuildServiceProvider();
-    public string ConnectionString => new SqlConnectionStringBuilder
-    {
-        DataSource = "(localdb)\\MSSQLLocalDB", InitialCatalog = _databaseName,
-        IntegratedSecurity = true, TrustServerCertificate = true, MultipleActiveResultSets = true, Pooling = false
-    }.ConnectionString;
+    private OwnedTestDatabase? _database;
+    public string ConnectionString => IsolatedTestSql.ForDatabase(_databaseName, pooling: false, mars: true).ConnectionString;
     public WorkerTelemetry Telemetry { get; }
 
     public WorkerRecoverySqlFixture() => Telemetry = new WorkerTelemetry(_services.GetRequiredService<IMeterFactory>(), TimeProvider.System);
@@ -483,23 +482,36 @@ public sealed class WorkerRecoverySqlFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await using (var db = CreateDb()) await db.Database.MigrateAsync();
-        // نام فقط GUID سروری همین fixture است؛ هیچ connection string برنامه یا DB عادی مصرف نمی‌شود.
-        if (!_databaseName.StartsWith(DatabasePrefix, StringComparison.Ordinal) ||
-            !Guid.TryParseExact(_databaseName[DatabasePrefix.Length..], "N", out _)) throw new InvalidOperationException("مقصد تست ایزوله معتبر نیست.");
-        var master = new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = "master" };
-        await using var connection = new SqlConnection(master.ConnectionString); await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"ALTER DATABASE [{_databaseName}] SET READ_COMMITTED_SNAPSHOT ON";
-        await command.ExecuteNonQueryAsync();
-        await using var check = CreateDb();
-        var actual = await check.Database.SqlQuery<int>($"SELECT CONVERT(int, is_read_committed_snapshot_on) AS [Value] FROM sys.databases WHERE name = DB_NAME()").SingleAsync();
-        Assert.Equal(1, actual);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        _database = new OwnedTestDatabase(new SqlConnectionStringBuilder(ConnectionString));
+        await _database.InitializeAsync(InitializeSchemaAsync, deadline.Token);
+
+        async Task InitializeSchemaAsync()
+        {
+            await using var db = CreateDb();
+            await db.Database.MigrateAsync(deadline.Token);
+            // نام فقط GUID سروری همین fixture است؛ هیچ connection string برنامه یا DB عادی مصرف نمی‌شود.
+            if (!_databaseName.StartsWith(DatabasePrefix, StringComparison.Ordinal) ||
+                !Guid.TryParseExact(_databaseName[DatabasePrefix.Length..], "N", out _)) throw new InvalidOperationException("مقصد تست ایزوله معتبر نیست.");
+            var master = new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = "master" };
+            await using var connection = new SqlConnection(master.ConnectionString); await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = $"ALTER DATABASE [{_databaseName}] SET READ_COMMITTED_SNAPSHOT ON";
+            await command.ExecuteNonQueryAsync();
+            await using var check = CreateDb();
+            var actual = await check.Database.SqlQuery<int>($"SELECT CONVERT(int, is_read_committed_snapshot_on) AS [Value] FROM sys.databases WHERE name = DB_NAME()").SingleAsync();
+            Assert.Equal(1, actual);
+        }
     }
 
     public async Task DisposeAsync()
     {
-        Telemetry.Dispose(); await _services.DisposeAsync();
-        // DB یکتای تست برای بررسی شواهد باقی می‌ماند؛ DROP یا پاک‌سازی دادهٔ کاربر انجام نمی‌شود.
+        async Task StopAsync() { Telemetry.Dispose(); await _services.DisposeAsync(); }
+        if (_database is null) await StopAsync();
+        else
+        {
+            await OwnedTestDatabase.WithCleanupOnFailureAsync(StopAsync, _database.DisposeAsync);
+            await _database.DisposeAsync();
+        }
     }
 }

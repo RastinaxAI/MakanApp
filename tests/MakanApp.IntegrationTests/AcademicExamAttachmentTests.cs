@@ -352,7 +352,7 @@ public sealed partial class ExamEndpointsTests
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-        Assert.Equal(MakanAppWebApplicationFactory.DatabaseName, db.Database.GetDbConnection().Database);
+        Assert.Equal(_factory.DatabaseName, db.Database.GetDbConnection().Database);
         await action(db);
     }
 

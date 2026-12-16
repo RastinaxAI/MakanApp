@@ -22,11 +22,11 @@ public sealed class PersonalClassRevisionMigrationTests(MakanAppWebApplicationFa
         var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
         { InitialCatalog = "MakanApp_PersonalClassRevision_Migration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_PersonalClassRevision_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             const string baseline = "20261213051809_AddTermsSessionActivityAndAssistantHistory";
             const string target = "20261213141604_AddPersonalClassRequestRevisionsAndSettings";
@@ -88,7 +88,6 @@ public sealed class PersonalClassRevisionMigrationTests(MakanAppWebApplicationFa
                 VALUES ({Guid.NewGuid()},{id},1,0x0000000000000001)
                 """));
             Assert.Equal(547, missingAudit.Number);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

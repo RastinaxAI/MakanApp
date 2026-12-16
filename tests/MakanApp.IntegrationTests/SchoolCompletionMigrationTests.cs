@@ -19,11 +19,11 @@ public sealed class SchoolCompletionMigrationTests(MakanAppWebApplicationFactory
         await using var scope = factory.Services.CreateAsyncScope();
         var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString()) { InitialCatalog = "MakanApp_School_Migration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_School_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync("20261028164838_AddUserProfilePhoto");
             var now = DateTime.UtcNow; var org = Organization.Create("مدرسه قبلی", now); var user = User.Create(now);
@@ -62,7 +62,6 @@ public sealed class SchoolCompletionMigrationTests(MakanAppWebApplicationFactory
             var receipt = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE [organization].[Invitations] SET [Status]=2 WHERE [Id]={first.Id}")); Assert.Equal(547, receipt.Number);
             var missing = Guid.NewGuid();
             var fk = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE [organization].[Invitations] SET [GuardianLearnerOrganizationPersonId]={missing} WHERE [Id]={first.Id}")); Assert.Equal(547, fk.Number);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

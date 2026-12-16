@@ -22,11 +22,11 @@ public sealed class PersonalClassV2MigrationTests(MakanAppWebApplicationFactory 
         var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
         { InitialCatalog = "MakanApp_PersonalClassV2_Migration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_PersonalClassV2_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>(); var now = DateTime.UtcNow;
             var host = User.Create(now); var learner = User.Create(now); var classId = Guid.NewGuid(); var archivedId = Guid.NewGuid();
@@ -55,7 +55,6 @@ public sealed class PersonalClassV2MigrationTests(MakanAppWebApplicationFactory 
             }
             Assert.Empty(await db.Conversations.Where(c => c.PersonalClassId != null).ToArrayAsync());
             Assert.Empty(await db.AcademicActivityPublications.ToArrayAsync());
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

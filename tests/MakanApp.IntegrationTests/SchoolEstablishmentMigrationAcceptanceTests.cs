@@ -23,11 +23,11 @@ public sealed class SchoolEstablishmentMigrationAcceptanceTests(MakanAppWebAppli
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString()) {
             InitialCatalog = "MakanApp_SchoolAcceptance_" + Guid.NewGuid().ToString("N"), Pooling = false
         };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.Matches("^MakanApp_SchoolAcceptance_[a-f0-9]{32}$", connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(baseline ? "20261112165826_AddVerifiedPhoneChangeRequests" : null);
@@ -54,14 +54,8 @@ public sealed class SchoolEstablishmentMigrationAcceptanceTests(MakanAppWebAppli
             Assert.Empty(await db.Orders.ToArrayAsync()); Assert.Empty(await db.PlatformProvisioningRequests.ToArrayAsync());
             var invalid = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE [organization].[SchoolApplications] SET [TeacherCapacity]=-1 WHERE [Id]={app.Id}"));
             Assert.Equal(547, invalid.Number);
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
-            Assert.Matches("^MakanApp_SchoolAcceptance_[a-f0-9]{32}$", connection.InitialCatalog);
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     private static async Task ExecuteScriptAsync(MakanDbContext db, string sql)

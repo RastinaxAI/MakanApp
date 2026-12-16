@@ -5,6 +5,7 @@ using MakanApp.Domain.Identity;
 using MakanApp.Domain.Notification;
 using MakanApp.Domain.Organization;
 using MakanApp.Infrastructure.Persistence;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using AcademicClass = MakanApp.Domain.Academic.Class;
 
@@ -15,8 +16,10 @@ internal static class NotificationAcademicFixture
 {
     internal static async Task<NotificationIntent> CreateAsync(MakanDbContext db, Guid userId, Guid? organizationId, NotificationType type, DateTime now)
     {
-        var database = db.Database.GetDbConnection().Database;
-        if (!database.Contains("IntegrationTests", StringComparison.Ordinal) && !database.StartsWith("MakanApp_Operations_Workers_", StringComparison.Ordinal))
+        var connection = new SqlConnectionStringBuilder(db.Database.GetDbConnection().ConnectionString);
+        IsolatedTestSql.RequireTarget(connection);
+        // علاوه بر شناسهٔ تصادفی معتبر، فقط دو خانوادهٔ مجاز برای دادهٔ مصنوعی اعلان پذیرفته می‌شوند.
+        if (connection.InitialCatalog[..^32] is not ("MakanApp_Integration_" or "MakanApp_Operations_Workers_"))
             throw new InvalidOperationException("fixture اعلان فقط روی دیتابیس ایزولهٔ آزمون مجاز است.");
         var user = db.Users.Local.SingleOrDefault(u => u.Id == userId) ?? await db.Users.SingleAsync(u => u.Id == userId);
         if (user.PersonId is null)

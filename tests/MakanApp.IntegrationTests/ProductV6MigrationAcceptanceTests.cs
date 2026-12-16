@@ -23,11 +23,11 @@ public sealed class ProductV6MigrationAcceptanceTests(MakanAppWebApplicationFact
         var connection = new SqlConnectionStringBuilder(original.Database.GetConnectionString()) {
             InitialCatalog = "MakanApp_ProductV6Acceptance_" + Guid.NewGuid().ToString("N"), Pooling = false
         };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.Matches("^MakanApp_ProductV6Acceptance_[a-f0-9]{32}$", connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(baseline ? "20261110081503_AddZibalPaymentIntegration" : null);
@@ -51,13 +51,7 @@ public sealed class ProductV6MigrationAcceptanceTests(MakanAppWebApplicationFact
                 VALUES ({Guid.NewGuid()},{peer.Id},{session.Id},{Guid.NewGuid()},{now},N'PRODUCT_LEGAL_DECISION_REQUIRED')
                 """));
             Assert.Equal(547, mismatch.Number); Assert.Empty(await db.AccountDeletionRequests.AsNoTracking().ToArrayAsync());
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
-            Assert.Matches("^MakanApp_ProductV6Acceptance_[a-f0-9]{32}$", connection.InitialCatalog);
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 }

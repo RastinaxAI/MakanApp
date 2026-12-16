@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -25,34 +24,37 @@ public sealed class ZibalPaymentMigrationAcceptanceTests(MakanAppWebApplicationF
     [InlineData(false)] [InlineData(true)]
     public async Task UpPreservesHistoricalPaymentAndDeltaSqlReplaysWithoutInventedData(bool applyDeltaFirst)
     {
-        await using var owned = await OwnedDatabase.CreateAsync(factory);
-        var db = owned.Context;
-        await db.GetService<IMigrator>().MigrateAsync(Before);
-        var legacy = await SeedHistoricalPaymentAsync(db);
-        var version = await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[Orders] WHERE [Id]='{legacy.OrderId}'");
-        var export = await ExportAsync(Before);
-        if (applyDeltaFirst) await ExecuteAsync(db, export.Sql);
-        else await db.GetService<IMigrator>().MigrateAsync(Target);
-        await AssertHistoryAndSchemaAsync(db, legacy);
-        await ExecuteAsync(db, export.Sql);
-        await ExecuteAsync(db, export.Sql);
-        await AssertHistoryAndSchemaAsync(db, legacy);
-        Assert.Equal((byte[])version, (byte[])await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[Orders] WHERE [Id]='{legacy.OrderId}'"));
-        SaveEvidence(export, applyDeltaFirst ? "DELTA_UP_AND_REPLAY" : "EF_UP_AND_DELTA_REPLAY");
+        await RunOwnedAsync(async db =>
+        {
+            await db.GetService<IMigrator>().MigrateAsync(Before);
+            var legacy = await SeedHistoricalPaymentAsync(db);
+            var version = await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[Orders] WHERE [Id]='{legacy.OrderId}'");
+            var export = await ExportAsync(Before);
+            if (applyDeltaFirst) await ExecuteAsync(db, export.Sql);
+            else await db.GetService<IMigrator>().MigrateAsync(Target);
+            await AssertHistoryAndSchemaAsync(db, legacy);
+            await ExecuteAsync(db, export.Sql);
+            await ExecuteAsync(db, export.Sql);
+            await AssertHistoryAndSchemaAsync(db, legacy);
+            Assert.Equal((byte[])version, (byte[])await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[Orders] WHERE [Id]='{legacy.OrderId}'"));
+            SaveEvidence(export, applyDeltaFirst ? "DELTA_UP_AND_REPLAY" : "EF_UP_AND_DELTA_REPLAY");
+        });
     }
 
     [Fact]
     public async Task FullIdempotentSqlCreatesFreshSchemaAndSecondRunPreservesPaidData()
     {
-        await using var owned = await OwnedDatabase.CreateAsync(factory);
-        var export = await ExportAsync("0");
-        await ExecuteAsync(owned.Context, export.Sql);
-        var legacy = await SeedHistoricalPaymentAsync(owned.Context);
-        var version = (byte[])await ScalarAsync(owned.Context, $"SELECT [RowVersion] FROM [commerce].[PaymentAttempts] WHERE [Id]='{legacy.AttemptId}'");
-        await ExecuteAsync(owned.Context, export.Sql);
-        await AssertHistoryAndSchemaAsync(owned.Context, legacy);
-        Assert.Equal(version, (byte[])await ScalarAsync(owned.Context, $"SELECT [RowVersion] FROM [commerce].[PaymentAttempts] WHERE [Id]='{legacy.AttemptId}'"));
-        SaveEvidence(export, "FULL_SQL_FRESH_AND_REPLAY");
+        await RunOwnedAsync(async db =>
+        {
+            var export = await ExportAsync("0");
+            await ExecuteAsync(db, export.Sql);
+            var legacy = await SeedHistoricalPaymentAsync(db);
+            var version = (byte[])await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[PaymentAttempts] WHERE [Id]='{legacy.AttemptId}'");
+            await ExecuteAsync(db, export.Sql);
+            await AssertHistoryAndSchemaAsync(db, legacy);
+            Assert.Equal(version, (byte[])await ScalarAsync(db, $"SELECT [RowVersion] FROM [commerce].[PaymentAttempts] WHERE [Id]='{legacy.AttemptId}'"));
+            SaveEvidence(export, "FULL_SQL_FRESH_AND_REPLAY");
+        });
     }
 
     private static async Task<LegacyPayment> SeedHistoricalPaymentAsync(MakanDbContext db)
@@ -124,37 +126,13 @@ public sealed class ZibalPaymentMigrationAcceptanceTests(MakanAppWebApplicationF
 
     private static async Task<ExportedSql> ExportAsync(string from)
     {
-        var root = FindRoot(); var folder = Path.Combine(root, ".artifacts", "zibal-migration-acceptance", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder); var path = Path.Combine(folder, "migration-safe.sql");
-        var start = new ProcessStartInfo("powershell") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var arg in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(root, "tools/production/export-migration-sql.ps1"),
-            "-OutputPath", path, "-FromMigration", from, "-ToMigration", Target, "-Configuration",
-#if DEBUG
-            "Debug",
-#else
-            "Release",
-#endif
-            "-NoBuild" }) start.ArgumentList.Add(arg);
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("SQL_EXPORT_START_FAILED");
-        var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        try { await process.WaitForExitAsync(deadline.Token); }
-        catch (OperationCanceledException) { process.Kill(entireProcessTree: true); throw new InvalidOperationException("SQL_EXPORT_DEADLINE"); }
-        await Task.WhenAll(stdout, stderr);
-        Assert.Equal(0, process.ExitCode);
+        var path = await TestPowerShell.ExportAsync(from, Target, "zibal-migration-acceptance");
         var sql = await File.ReadAllTextAsync(path);
         Assert.Contains(Target, sql); Assert.Contains("IF NOT EXISTS", sql); Assert.Contains("__EFMigrationsHistory", sql);
         Assert.False(Regex.IsMatch(sql, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase));
         return new(path, sql, Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))));
     }
 
-    private static string FindRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "MakanApp.sln"))) directory = directory.Parent;
-        return directory?.FullName ?? throw new InvalidOperationException("REPOSITORY_ROOT_NOT_FOUND");
-    }
     private static void SaveEvidence(ExportedSql export, string kind) => File.WriteAllText(Path.ChangeExtension(export.Path, ".acceptance.json"),
         JsonSerializer.Serialize(new { Kind = kind, Migration = Target, SqlSha256 = export.Hash, Passed = true, NormalDatabasesChanged = false }));
     private static async Task<object> ScalarAsync(MakanDbContext db, string sql)
@@ -172,34 +150,18 @@ public sealed class ZibalPaymentMigrationAcceptanceTests(MakanAppWebApplicationF
     private sealed record LegacyPayment(Guid OrderId, Guid AttemptId, Guid PaymentId, string Reference, DateTime PaidAt);
     private sealed record ExportedSql(string Path, string Sql, string Hash);
 
-    private sealed class OwnedDatabase(string connectionString, string master, string name) : IAsyncDisposable
+    private async Task RunOwnedAsync(Func<MakanDbContext, Task> test)
     {
-        public MakanDbContext Context { get; } = new(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connectionString).Options);
-        public static async Task<OwnedDatabase> CreateAsync(MakanAppWebApplicationFactory factory)
+        using var scope = factory.Services.CreateScope();
+        var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
+        var builder = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
+            { InitialCatalog = "MakanApp_ZibalAcceptance_" + Guid.NewGuid().ToString("N"), Pooling = false };
+        IsolatedTestSql.RequireTarget(builder);
+        Assert.Matches("^MakanApp_ZibalAcceptance_[a-f0-9]{32}$", builder.InitialCatalog);
+        await OwnedTestDatabase.RunAsync(builder, async () =>
         {
-            using var scope = factory.Services.CreateScope();
-            var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-            var builder = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
-                { InitialCatalog = "MakanApp_ZibalAcceptance_" + Guid.NewGuid().ToString("N"), Pooling = false };
-            Assert.StartsWith("(localdb)", builder.DataSource, StringComparison.OrdinalIgnoreCase);
-            var name = builder.InitialCatalog;
-            Assert.Matches("^MakanApp_ZibalAcceptance_[a-f0-9]{32}$", name);
-            var master = new SqlConnectionStringBuilder(builder.ConnectionString) { InitialCatalog = "master" }.ConnectionString;
-            await using var connection = new SqlConnection(master); await connection.OpenAsync();
-            await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM sys.databases WHERE name=@name"; command.Parameters.AddWithValue("@name", name);
-            Assert.Equal(0, Convert.ToInt32(await command.ExecuteScalarAsync()));
-            command.Parameters.Clear(); command.CommandText = $"CREATE DATABASE [{name}]"; await command.ExecuteNonQueryAsync();
-            return new(builder.ConnectionString, master, name);
-        }
-        public async ValueTask DisposeAsync()
-        {
-            await Context.DisposeAsync();
-            Assert.Matches("^MakanApp_ZibalAcceptance_[a-f0-9]{32}$", name);
-            await using var connection = new SqlConnection(master); await connection.OpenAsync();
-            await using var command = connection.CreateCommand();
-            command.CommandText = $"ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{name}];";
-            await command.ExecuteNonQueryAsync();
-        }
+            await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(builder.ConnectionString).Options);
+            await test(db);
+        });
     }
 }

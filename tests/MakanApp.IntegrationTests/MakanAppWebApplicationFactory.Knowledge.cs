@@ -13,7 +13,7 @@ public sealed partial class MakanAppWebApplicationFactory
         var name = KnowledgeProbeDatabasePrefix + Guid.NewGuid().ToString("N");
         Environment.SetEnvironmentVariable("Otp__Enabled", "true");
         Environment.SetEnvironmentVariable("Otp__AllowMockAuthentication", "false");
-        _instanceConnectionString = $"Server=(localdb)\\MSSQLLocalDB;Database={name};Trusted_Connection=True;TrustServerCertificate=True";
+        _instanceConnectionString = IsolatedTestSql.ForDatabase(name).ConnectionString;
         Environment.SetEnvironmentVariable(ConnectionStringEnvironmentVariable, _instanceConnectionString);
     }
 }

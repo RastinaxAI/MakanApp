@@ -89,9 +89,21 @@ public sealed class OnionDependencyTests
         return document.Descendants("ProjectReference")
             .Select(element => element.Attribute("Include")?.Value)
             .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Select(value => Path.GetFileNameWithoutExtension(value!))
+            .Select(value => ProjectName(value!))
             .ToArray();
     }
+
+    [Theory]
+    [InlineData(@"..\MakanApp.Domain\MakanApp.Domain.csproj", "MakanApp.Domain")]
+    [InlineData("../MakanApp.Application/MakanApp.Application.csproj", "MakanApp.Application")]
+    [InlineData(@"../other\MakanApp.Infrastructure.csproj", "MakanApp.Infrastructure")]
+    [InlineData("MakanApp.Api.csproj", "MakanApp.Api")]
+    public void ProjectNameIsIndependentOfTheHost(string include, string expected) =>
+        Assert.Equal(expected, ProjectName(include));
+
+    // مسیر ProjectReference ممکن است روی سیستم دیگری نوشته شده باشد.
+    private static string ProjectName(string include) =>
+        Path.GetFileNameWithoutExtension(include.Replace('\\', '/'));
 
     private static void AssertPackageDoesNotStartWith(string projectName, string forbiddenPrefix)
     {

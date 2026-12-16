@@ -101,7 +101,7 @@ public sealed class OperationalMetricsPublisherTests(ITestOutputHelper output)
 
     private static async Task<bool> WaitForBlockedSqlReaderAsync(SqlConnection blocker, int blockerSessionId, Task publishing)
     {
-        var settings = new SqlConnectionStringBuilder(blocker.ConnectionString) { ConnectTimeout = 5, Pooling = false };
+        var settings = IsolatedTestSql.Observer(blocker);
         await using var observer = new SqlConnection(settings.ConnectionString);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await observer.OpenAsync(timeout.Token);

@@ -17,16 +17,13 @@ public sealed class UnmeteredAiMigrationTests
     public async Task UnmeteredMigrationFreshAndUpgradePreserveHistoryAndEnforceAccounting(bool upgrade)
     {
         const string before = "20261114183321_ExtendProductNotificationCoverage";
-        var connection = new SqlConnectionStringBuilder
-        {
-            DataSource = "(localdb)\\MSSQLLocalDB", InitialCatalog = "MakanApp_UnmeteredMigration_" + Guid.NewGuid().ToString("N"),
-            IntegratedSecurity = true, TrustServerCertificate = true, Pooling = false
-        };
+        var connection = IsolatedTestSql.ForDatabase("MakanApp_UnmeteredMigration_" + Guid.NewGuid().ToString("N"), pooling: false);
         Assert.Matches("^MakanApp_UnmeteredMigration_[a-f0-9]{32}$", connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
-            Assert.False(await db.Database.CanConnectAsync()); var migrator = db.GetService<IMigrator>();
+            var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(upgrade ? before : null);
             var now = DateTime.UtcNow; var user = User.Create(now); db.Users.Add(user); await db.SaveChangesAsync();
             var historical = Guid.NewGuid(); var historicalOperation = Guid.NewGuid(); var hash = new byte[32];
@@ -64,13 +61,8 @@ public sealed class UnmeteredAiMigrationTests
             var down = await Assert.ThrowsAsync<SqlException>(() => migrator.MigrateAsync(before)); Assert.Equal(51000, down.Number);
             Assert.True(await db.UsageReservations.AnyAsync(r => r.Id == record.Id && r.IsUnmetered));
             Assert.True(await db.UsageReservations.AnyAsync(r => r.Id == historical && !r.IsUnmetered));
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            Assert.Matches("^MakanApp_UnmeteredMigration_[a-f0-9]{32}$", connection.InitialCatalog);
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     private static async Task<byte[]> VersionAsync(MakanDbContext db, Guid id)

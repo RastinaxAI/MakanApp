@@ -157,10 +157,10 @@ public sealed partial class MessagingEndpointsTests
         await using var scope = factory.Services.CreateAsyncScope(); var root = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(root.Database.GetConnectionString()) {
             InitialCatalog = "MakanApp_OfficialMigration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             await db.Database.MigrateAsync();
             var org = MakanApp.Domain.Organization.Organization.Create("isolated official rollback guard", DateTime.UtcNow);
@@ -171,12 +171,7 @@ public sealed partial class MessagingEndpointsTests
             Assert.Equal(51131, error.Number);
             Assert.Contains("20261030093927_AddOfficialOrganizationAndClassSpaces", await db.Database.GetAppliedMigrationsAsync());
             Assert.Equal(1, await db.OfficialSpaceProvisions.CountAsync());
-        }
-        finally
-        {
-            // حذف فقط دیتابیس تصادفیِ تازه‌ساخته‌شدهٔ همین تست مجاز است.
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 
     [Fact]

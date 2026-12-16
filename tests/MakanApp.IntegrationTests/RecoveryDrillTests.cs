@@ -50,11 +50,11 @@ public sealed class RecoveryDrillTests
     [Fact]
     public async Task FullDatabaseAndFilesRestorePreservesDomainHistoryAndAuthorization()
     {
-        var repository = FindRepository();
+        var repository = TestPowerShell.Repository;
         var runId = Guid.NewGuid().ToString("N");
         var sourceDatabase = "MakanApp_Recovery_Source_" + runId;
         var targetDatabase = "MakanApp_Recovery_Target_" + runId;
-        var runRoot = Path.Combine(Path.GetTempPath(), "MakanApp_RecoveryDrill_" + runId);
+        var runRoot = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : "/tmp/makan-drill", "MakanApp_RecoveryDrill_" + runId);
         var sourceStorage = Path.Combine(runRoot, "source-files");
         var targetStorage = Path.Combine(runRoot, "restored-files");
         var sourceRing = Path.Combine(runRoot, "source-ring");
@@ -62,16 +62,36 @@ public sealed class RecoveryDrillTests
         var bundle = Path.Combine(runRoot, "bundle");
         var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
         var originalConnection = Environment.GetEnvironmentVariable("ConnectionStrings__MakanDatabase");
+        var settings = IsolatedTestSql.ForDatabase(sourceDatabase);
+        var sourceOwner = new OwnedTestDatabase(settings);
+        OwnedTestDatabase? targetOwner = null;
         Directory.CreateDirectory(runRoot);
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(runRoot, UnixFileMode.UserRead | UnixFileMode.UserWrite |
+                UnixFileMode.UserExecute | UnixFileMode.GroupExecute);
         try
+        {
+            await OwnedTestDatabase.WithCleanupOnFailureAsync(DrillAsync, ReleaseAsync);
+            await ReleaseAsync();
+        }
+        finally { Environment.SetEnvironmentVariable("ConnectionStrings__MakanDatabase", originalConnection); }
+
+        async ValueTask ReleaseAsync()
+        {
+            if (targetOwner != null)
+                await OwnedTestDatabase.WithCleanupOnFailureAsync(() => targetOwner.DisposeAsync().AsTask(), sourceOwner.DisposeAsync);
+            await sourceOwner.DisposeAsync();
+        }
+
+        async Task DrillAsync()
         {
             using var source = new MakanAppWebApplicationFactory(sourceDatabase, sourceStorage, key, sourceRing);
             await using (var scope = source.Services.CreateAsyncScope())
             {
                 // نام یکتا است؛ برخلاف fixture عادی هیچ DB حذف یا جایگزین نمی‌شود.
                 var db = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
-                Assert.False(await db.Database.CanConnectAsync());
-                await db.Database.MigrateAsync();
+                Assert.False(await OwnedTestDatabase.CanConnectAsync(settings));
+                await sourceOwner.InitializeAsync(() => db.Database.MigrateAsync());
             }
 
             using var client = source.CreateClient();
@@ -168,7 +188,7 @@ public sealed class RecoveryDrillTests
             await File.WriteAllTextAsync(Path.Combine(sourceStorage, "synthetic-orphan.txt"), "preserve; never delete automatically");
             var migrationList = Path.Combine(runRoot, "artifact-migrations.txt");
             await File.WriteAllLinesAsync(migrationList, migrations);
-            var sourceConnection = $"Server=(localdb)\\MSSQLLocalDB;Database={sourceDatabase};Integrated Security=True;TrustServerCertificate=True";
+            var sourceConnection = settings.ConnectionString;
             source.Dispose();
 
             var backup = await RunPowerShellAsync("Invoke-MakanRecovery.ps1", sourceConnection,
@@ -200,9 +220,14 @@ public sealed class RecoveryDrillTests
             }
             finally { await File.WriteAllBytesAsync(snapshotKey, originalKey); }
             var timer = Stopwatch.StartNew();
-            var restore = await RunPowerShellAsync("Invoke-MakanRecovery.ps1", sourceConnection, restoreArguments);
-            Assert.True(restore.ExitCode == 0, restore.Output);
-            using var restoreResult = JsonDocument.Parse(restore.Output);
+            string restoreOutput = "";
+            targetOwner = await sourceOwner.RestoreAsync(targetDatabase, async () =>
+            {
+                var restore = await RunPowerShellAsync("Invoke-MakanRecovery.ps1", sourceConnection, restoreArguments);
+                Assert.True(restore.ExitCode == 0, restore.Output);
+                restoreOutput = restore.Output;
+            });
+            using var restoreResult = JsonDocument.Parse(restoreOutput);
             Assert.Equal(3, restoreResult.RootElement.GetProperty("Integrity").GetProperty("Files").GetInt32());
             Assert.Equal(1, restoreResult.RootElement.GetProperty("Integrity").GetProperty("UnreferencedFiles").GetInt32());
             Assert.Equal(backupResult.RootElement.GetProperty("ProtectionFiles").GetInt32(),
@@ -270,18 +295,19 @@ public sealed class RecoveryDrillTests
                 ProtectedStateRestored = true, MissingOrCorruptRingRejectedBeforeDatabaseCreation = true
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
-        finally
-        {
-            // شواهد، DBها و فایل‌های disposable حفظ می‌شوند؛ secret آزمایشی ذخیره نمی‌شود.
-            Environment.SetEnvironmentVariable("ConnectionStrings__MakanDatabase", originalConnection);
-        }
     }
 
     private static async Task AssertTargetDatabaseMissingAsync(string sourceConnection, string targetDatabase)
     {
         Assert.StartsWith("MakanApp_Recovery_Target_", targetDatabase);
-        var settings = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sourceConnection) { InitialCatalog = "master" };
-        Assert.StartsWith("(localdb)", settings.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.ValidateName(targetDatabase);
+        var settings = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sourceConnection);
+        IsolatedTestSql.RequireTarget(settings);
+        Assert.Equal("MakanApp_Recovery_Source_" + targetDatabase["MakanApp_Recovery_Target_".Length..],
+            settings.InitialCatalog);
+        Assert.Equal(IsolatedTestSql.ForDatabase(targetDatabase).DataSource, settings.DataSource, ignoreCase: true);
+        settings.InitialCatalog = "master";
+        settings.Pooling = false;
         await using var connection = new Microsoft.Data.SqlClient.SqlConnection(settings.ConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
@@ -339,27 +365,20 @@ public sealed class RecoveryDrillTests
         return counts;
     }
 
-    private static string FindRepository()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "MakanApp.sln"))) { directory = directory.Parent; }
-        return directory?.FullName ?? throw new DirectoryNotFoundException("ریشه solution پیدا نشد.");
-    }
-
     private static async Task<(int ExitCode, string Output)> RunPowerShellAsync(string script, string? connection, string[] arguments)
     {
-        var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
-        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-File", Path.Combine(FindRepository(), "tools", "production", "recovery", script) }.Concat(arguments))
+        var tools = Path.Combine(TestPowerShell.Repository, "tools", "production", "recovery");
+        var path = Path.Combine(tools, script);
+        if (!OperatingSystem.IsWindows())
         {
-            start.ArgumentList.Add(argument);
+            // اسکریپت اصلی بدون ویرایش، کنار سازگارکنندهٔ فایل و اتصال محلی Linux اجرا می‌شود.
+            var folder = Directory.CreateTempSubdirectory("MakanRecoveryTools_").FullName;
+            File.Copy(path, Path.Combine(folder, script));
+            File.Copy(Path.Combine(TestPowerShell.Repository, "tests", "MakanApp.IntegrationTests", "LinuxRecovery.psm1"),
+                Path.Combine(folder, "MakanRecovery.psm1"));
+            path = Path.Combine(folder, script);
+            if (arguments.Contains("-Backup")) arguments = [.. arguments, "-SqlServiceIdentity", "mssql"];
         }
-        if (connection is not null) { start.Environment["MAKAN_RECOVERY_CONNECTION"] = connection; }
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        try { await process.WaitForExitAsync(timeout.Token); }
-        catch (OperationCanceledException) { process.Kill(true); throw; }
-        return (process.ExitCode, (await output) + (await error));
+        return await TestPowerShell.RunAsync(path, arguments, TimeSpan.FromMinutes(5), connection);
     }
 }

@@ -25,8 +25,7 @@ public sealed partial class MakanAppWebApplicationFactory
         {
             throw new ArgumentException("Ring بازیابی تست باید داخل مسیر موقت مستقل باشد.");
         }
-        _instanceConnectionString =
-            $"Server=(localdb)\\MSSQLLocalDB;Database={recoveryDatabaseName};Trusted_Connection=True;TrustServerCertificate=True";
+        _instanceConnectionString = IsolatedTestSql.ForDatabase(recoveryDatabaseName).ConnectionString;
         StorageRootPath = recoveryStorageRoot;
         _recoverySecurityKey = recoverySecurityKey;
         _recoveryDataProtectionRoot = recoveryDataProtectionRoot;

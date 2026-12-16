@@ -7,7 +7,7 @@ public sealed partial class MakanAppWebApplicationFactory
     {
         var factory = new MakanAppWebApplicationFactory(knowledgeProbe: true) { _accountDeletionProbe = true };
         var name = "MakanApp_DeletionProbe_" + Guid.NewGuid().ToString("N");
-        factory._instanceConnectionString = $"Server=(localdb)\\MSSQLLocalDB;Database={name};Trusted_Connection=True;TrustServerCertificate=True";
+        factory._instanceConnectionString = IsolatedTestSql.ForDatabase(name).ConnectionString;
         Environment.SetEnvironmentVariable(ConnectionStringEnvironmentVariable, factory._instanceConnectionString);
         return factory;
     }

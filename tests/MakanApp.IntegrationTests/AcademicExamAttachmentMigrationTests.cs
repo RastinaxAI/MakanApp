@@ -25,11 +25,11 @@ public sealed class AcademicExamAttachmentMigrationTests(MakanAppWebApplicationF
         var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
         { InitialCatalog = "MakanApp_AcademicAttachment_Migration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_AcademicAttachment_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync(baseline);
             var now = DateTime.UtcNow;
@@ -117,7 +117,6 @@ public sealed class AcademicExamAttachmentMigrationTests(MakanAppWebApplicationF
             Assert.Equal(submission.Id, migratedSubmission.Id); Assert.Equal(enrollment.Id, migratedSubmission.ParticipantId);
             Assert.Equal(org.Id, migratedSubmission.ContextId); Assert.Null(migratedSubmission.PersonalClassMembershipId);
             Assert.Equal("متن ثابت", (await db.AssignmentVersions.SingleAsync()).Description);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

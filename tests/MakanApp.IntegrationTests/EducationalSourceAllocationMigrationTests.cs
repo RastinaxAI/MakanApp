@@ -21,14 +21,10 @@ public sealed class EducationalSourceAllocationMigrationTests
     public async Task SourceAllocationMigrationKeepsHistoricalSourceVersionAndChecksSqlInvariants(int count, string start)
     {
         const string prefix = "MakanApp_SourceAllocationMig_";
-        var connection = new SqlConnectionStringBuilder
-        {
-            DataSource = @"(localdb)\MSSQLLocalDB", InitialCatalog = prefix + Guid.NewGuid().ToString("N"),
-            IntegratedSecurity = true, TrustServerCertificate = true
-        };
+        var connection = IsolatedTestSql.ForDatabase(prefix + Guid.NewGuid().ToString("N"));
         Assert.StartsWith(prefix, connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
         var migrator = db.GetService<IMigrator>();
         const string target = "20261214050247_AddEducationalSourceAllocations";
         const string previous = "20261213191450_CompleteAcademyLifecycleAndPeopleImport";
@@ -49,7 +45,7 @@ public sealed class EducationalSourceAllocationMigrationTests
         version.RecordFileValidation(SourceSafetyStatus.FileValidated);
         version.Publish(true, now);
         source.Publish(version, now);
-        try
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             if (count != 0)
             {
@@ -85,8 +81,7 @@ public sealed class EducationalSourceAllocationMigrationTests
             Assert.Single(await db.EducationalSourceAllocations.ToArrayAsync());
             await migrator.MigrateAsync(target);
             Assert.Equal(allocation.RowVersion, (await db.EducationalSourceAllocations.AsNoTracking().SingleAsync()).RowVersion);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
 
         async Task SeedHistoricalAsync()
         {

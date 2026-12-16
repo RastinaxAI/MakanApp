@@ -20,6 +20,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,12 +38,9 @@ public sealed partial class MakanAppWebApplicationFactory :
     private const string ConnectionStringEnvironmentVariable =
         "ConnectionStrings__MakanDatabase";
 
-    public const string DatabaseName = "MakanApp_MessagingSafety_IntegrationTests_Step7E";
-
-    private const string TestConnectionString =
-        "Server=(localdb)\\MSSQLLocalDB;Database=" + DatabaseName + ";Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
-
-    private string _instanceConnectionString = TestConnectionString;
+    public string DatabaseName { get; } = $"MakanApp_Integration_{Guid.NewGuid():N}";
+    private string _instanceConnectionString;
+    private OwnedTestDatabase? _database;
     private string? _recoverySecurityKey;
 
     private readonly string? _originalConnectionString =
@@ -74,9 +73,8 @@ public sealed partial class MakanAppWebApplicationFactory :
         // suite موجود رفتار واقعی OTP را می‌سنجد؛ Mock فقط در میزبان اختصاصی تست فعال می‌شود.
         Environment.SetEnvironmentVariable("Otp__Enabled", "true");
         Environment.SetEnvironmentVariable("Otp__AllowMockAuthentication", "false");
-        Environment.SetEnvironmentVariable(
-            ConnectionStringEnvironmentVariable,
-            TestConnectionString);
+        _instanceConnectionString = IsolatedTestSql.ForDatabase(DatabaseName, mars: true).ConnectionString;
+        Environment.SetEnvironmentVariable(ConnectionStringEnvironmentVariable, _instanceConnectionString);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -306,15 +304,22 @@ public sealed partial class MakanAppWebApplicationFactory :
     {
         // در .NET 10، Worker هم‌زمان با Start اجرا می‌شود؛ Schema تست باید قبل از Host آماده باشد.
         await using var schema = CreateIsolatedSchemaContext();
-        await schema.Database.EnsureDeletedAsync();
-        await schema.Database.MigrateAsync();
-        // Host پس از آماده‌شدن Schema و پیش از بازگشت از Initialize ساخته می‌شود تا به تنظیمات همان fixture بسته بماند.
-        await using var scope = Services.CreateAsyncScope();
-        var configured = new SqlConnectionStringBuilder(scope.ServiceProvider.GetRequiredService<MakanDbContext>().Database.GetConnectionString());
-        var expected = new SqlConnectionStringBuilder(_instanceConnectionString);
-        if (!configured.DataSource.Equals(expected.DataSource, StringComparison.OrdinalIgnoreCase) ||
-            !configured.InitialCatalog.Equals(expected.InitialCatalog, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("اتصال Host باید دقیقاً به دیتابیس مستقل همین fixture تعلق داشته باشد.");
+        // ابتدا ساخت انحصاری؛ در صورت برخورد نام هرگز پایگاه موجود حذف نمی‌شود.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        _database = new OwnedTestDatabase(new SqlConnectionStringBuilder(_instanceConnectionString));
+        await _database.InitializeAsync(InitializeHostAsync, deadline.Token);
+
+        async Task InitializeHostAsync()
+        {
+            await schema.Database.MigrateAsync(deadline.Token);
+            // Host پس از آماده‌شدن Schema و پیش از بازگشت از Initialize ساخته می‌شود تا به تنظیمات همان fixture بسته بماند.
+            await using var scope = Services.CreateAsyncScope();
+            var configured = new SqlConnectionStringBuilder(scope.ServiceProvider.GetRequiredService<MakanDbContext>().Database.GetConnectionString());
+            var expected = new SqlConnectionStringBuilder(_instanceConnectionString);
+            if (!configured.DataSource.Equals(expected.DataSource, StringComparison.OrdinalIgnoreCase) ||
+                !configured.InitialCatalog.Equals(expected.InitialCatalog, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("اتصال Host باید دقیقاً به دیتابیس مستقل همین fixture تعلق داشته باشد.");
+        }
     }
 
     private MakanDbContext CreateIsolatedSchemaContext()
@@ -323,7 +328,8 @@ public sealed partial class MakanAppWebApplicationFactory :
         var isolated = connection.InitialCatalog == DatabaseName ||
             System.Text.RegularExpressions.Regex.IsMatch(connection.InitialCatalog,
                 "^MakanApp_(DevelopmentTestUsers_[a-f0-9]{32}|KnowledgeProbe_[a-f0-9]{32}|DeletionProbe_[a-f0-9]{32}|Recovery_[A-Za-z0-9_]{8,80})\\z");
-        if (!connection.DataSource.Equals(@"(localdb)\MSSQLLocalDB", StringComparison.OrdinalIgnoreCase) || !isolated)
+        IsolatedTestSql.RequireTarget(connection);
+        if (!isolated)
             throw new InvalidOperationException("عملیات Schema فقط در پایگاه مستقل تست مجاز است.");
         return new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
     }
@@ -333,9 +339,12 @@ public sealed partial class MakanAppWebApplicationFactory :
         try
         {
             // ابتدا Workerها متوقف می‌شوند؛ حذف پایگاه موقت نباید با Query پس‌زمینه رقابت کند.
-            await DisposeAsync();
-            await using var schema = CreateIsolatedSchemaContext();
-            await schema.Database.EnsureDeletedAsync();
+            if (_database is null) await DisposeAsync();
+            else
+            {
+                await OwnedTestDatabase.WithCleanupOnFailureAsync(async () => await DisposeAsync(), _database.DisposeAsync);
+                await _database.DisposeAsync();
+            }
         }
         finally
         {

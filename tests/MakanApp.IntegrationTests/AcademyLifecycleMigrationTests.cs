@@ -19,15 +19,11 @@ public sealed class AcademyLifecycleMigrationTests
     public async Task AcademyMigrationKeepsHistoricSchoolDataAndAddsNullableFields(int count, string start)
     {
         const string prefix = "MakanApp_AcademyMig_";
-        var connection = new SqlConnectionStringBuilder
-        {
-            DataSource = @"(localdb)\MSSQLLocalDB", InitialCatalog = prefix + Guid.NewGuid().ToString("N"),
-            IntegratedSecurity = true, TrustServerCertificate = true
-        };
+        var connection = IsolatedTestSql.ForDatabase(prefix + Guid.NewGuid().ToString("N"));
         Assert.StartsWith(prefix, connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>();
             const string target = "20261213191450_CompleteAcademyLifecycleAndPeopleImport";
@@ -86,7 +82,6 @@ public sealed class AcademyLifecycleMigrationTests
             Assert.Equal(547, (await Assert.ThrowsAsync<SqlException>(() => Receipt(Guid.NewGuid()))).Number);
             Assert.Equal(1, await Receipt(school));
             Assert.Equal(2627, (await Assert.ThrowsAsync<SqlException>(() => Receipt(school))).Number);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

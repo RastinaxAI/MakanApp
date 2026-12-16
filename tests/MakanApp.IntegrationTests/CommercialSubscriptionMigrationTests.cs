@@ -23,11 +23,11 @@ public sealed class CommercialSubscriptionMigrationTests(MakanAppWebApplicationF
         var source = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
         var connection = new SqlConnectionStringBuilder(source.Database.GetConnectionString())
             { InitialCatalog = "MakanApp_Commercial_Migration_" + Guid.NewGuid().ToString("N") };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_Commercial_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync("20261028202239_CompleteSchoolManagement");
@@ -77,7 +77,6 @@ public sealed class CommercialSubscriptionMigrationTests(MakanAppWebApplicationF
             var rollback = await Assert.ThrowsAsync<SqlException>(() => migrator.MigrateAsync("20261028202239_CompleteSchoolManagement"));
             Assert.Equal(51000, rollback.Number);
             Assert.Equal(1, await db.PersonalClasses.CountAsync());
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

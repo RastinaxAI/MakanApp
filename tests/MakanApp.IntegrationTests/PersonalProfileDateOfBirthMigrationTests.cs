@@ -24,12 +24,12 @@ public sealed class PersonalProfileDateOfBirthMigrationTests(MakanAppWebApplicat
         {
             InitialCatalog = "MakanApp_ProfileDob_Migration_" + Guid.NewGuid().ToString("N")
         };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_ProfileDob_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>()
             .UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(baseline);
@@ -85,11 +85,7 @@ public sealed class PersonalProfileDateOfBirthMigrationTests(MakanAppWebApplicat
             await db.SaveChangesAsync();
             db.ChangeTracker.Clear();
             Assert.Equal(new DateOnly(2005, 8, 21), (await db.Persons.SingleAsync()).DateOfBirth);
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 }

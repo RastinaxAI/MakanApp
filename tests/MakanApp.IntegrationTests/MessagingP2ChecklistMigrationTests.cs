@@ -21,8 +21,8 @@ public sealed partial class MessagingEndpointsTests
         var connection = new SqlConnectionStringBuilder(root.Database.GetConnectionString()) { InitialCatalog = "MakanApp_Checklist_Migration_" + Guid.NewGuid().ToString("N") };
         Assert.StartsWith("MakanApp_Checklist_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync(baseline);
             var now = DateTime.UtcNow; var user = User.Create(now); var conversation = Conversation.CreateSaved(user.Id, now);
@@ -54,12 +54,7 @@ public sealed partial class MessagingEndpointsTests
             Assert.Contains(migration, await db.Database.GetAppliedMigrationsAsync()); Assert.Equal(2, await db.Messages.CountAsync());
             Assert.True((await db.ConversationChecklistPersonalStates.AsNoTracking().SingleAsync()).IsChecked);
             Assert.False(db.Database.HasPendingModelChanges());
-        }
-        finally
-        {
-            // فقط DB یکتای همین تست؛ نه fixture مشترک، DB توسعه یا سرور.
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
 
         async Task InsertLegacyAsync(string schema, string table, object entity)
         {

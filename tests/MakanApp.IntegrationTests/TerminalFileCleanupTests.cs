@@ -303,7 +303,7 @@ public sealed class TerminalFileCleanupTests
 
     private static async Task<bool> WaitForBlockedSqlAsync(SqlConnection blocker, Task processing)
     {
-        var settings = new SqlConnectionStringBuilder(blocker.ConnectionString) { Pooling = false, ConnectTimeout = 5 };
+        var settings = IsolatedTestSql.Observer(blocker);
         Assert.StartsWith("MakanApp_Recovery_PH6_", settings.InitialCatalog, StringComparison.Ordinal);
         await using var observer = new SqlConnection(settings.ConnectionString);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));

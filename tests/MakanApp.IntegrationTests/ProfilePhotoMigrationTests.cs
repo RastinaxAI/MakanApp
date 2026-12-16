@@ -24,11 +24,11 @@ public sealed class ProfilePhotoMigrationTests(MakanAppWebApplicationFactory fac
         {
             InitialCatalog = "MakanApp_ProfilePhoto_Migration_" + Guid.NewGuid().ToString("N")
         };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.StartsWith("MakanApp_ProfilePhoto_Migration_", connection.InitialCatalog, StringComparison.Ordinal);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        Assert.False(await db.Database.CanConnectAsync());
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
             var migrator = db.GetService<IMigrator>(); await migrator.MigrateAsync(baseline);
             var now = DateTime.UtcNow; var firstId = Guid.NewGuid(); var secondId = Guid.NewGuid();
@@ -64,7 +64,6 @@ public sealed class ProfilePhotoMigrationTests(MakanAppWebApplicationFactory fac
                 $"DELETE FROM [storage].[FileAssets] WHERE [Id]={file.Id}"));
             Assert.Equal(547, delete.Number);
             Assert.Equal(file.Id, (await db.Users.AsNoTracking().SingleAsync(u => u.Id == firstId)).ProfilePhotoFileAssetId);
-        }
-        finally { await db.Database.EnsureDeletedAsync(); }
+        });
     }
 }

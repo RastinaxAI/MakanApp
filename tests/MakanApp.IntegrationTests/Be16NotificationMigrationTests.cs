@@ -21,15 +21,13 @@ public sealed class Be16NotificationMigrationTests
     public async Task Be16MigrationFreshAndUpgradePreserveReceiptsEnforceTypesAndRefuseLossyDowngrade(bool upgrade)
     {
         const string previous = "20261114140323_AddAccountDeletionLifecycle";
-        var connection = new SqlConnectionStringBuilder {
-            DataSource = "(localdb)\\MSSQLLocalDB", InitialCatalog = "MakanApp_NotificationMigration_" + Guid.NewGuid().ToString("N"),
-            IntegratedSecurity = true, TrustServerCertificate = true, Pooling = false
-        };
+        var connection = IsolatedTestSql.ForDatabase("MakanApp_NotificationMigration_" + Guid.NewGuid().ToString("N"), pooling: false);
         Assert.Matches("^MakanApp_NotificationMigration_[a-f0-9]{32}$", connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
-            Assert.False(await db.Database.CanConnectAsync()); var migrator = db.GetService<IMigrator>();
+            var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(upgrade ? previous : null);
             var now = DateTime.UtcNow; var user = User.Create(now); db.Users.Add(user); await db.SaveChangesAsync();
             var old = DomainNotification.Create(Guid.NewGuid(), user.Id, null, NotificationCategory.Educational, NotificationType.AssignmentPublished,
@@ -56,12 +54,7 @@ public sealed class Be16NotificationMigrationTests
             Assert.Equal(547, badResource.Number);
             var downgrade = await Assert.ThrowsAsync<SqlException>(() => migrator.MigrateAsync(previous)); Assert.Equal(51000, downgrade.Number);
             Assert.True(await db.Notifications.AnyAsync(n => n.Id == fresh.Id)); Assert.True(await db.Notifications.AnyAsync(n => n.Id == old.Id));
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            Assert.Matches("^MakanApp_NotificationMigration_[a-f0-9]{32}$", connection.InitialCatalog);
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 }

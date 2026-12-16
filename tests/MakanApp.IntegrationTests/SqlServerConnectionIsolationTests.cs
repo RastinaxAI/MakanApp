@@ -198,7 +198,7 @@ public sealed class SqlServerConnectionIsolationTests(SqlServerConnectionIsolati
         {
             ApplicationName = "MakanApp_RealtimeIsolation_" + Guid.NewGuid().ToString("N")
         };
-        Assert.StartsWith("(localdb)", builder.DataSource, StringComparison.OrdinalIgnoreCase);
+        IsolatedTestSql.RequireTarget(builder);
         Assert.StartsWith(MakanAppWebApplicationFactory.KnowledgeProbeDatabasePrefix, builder.InitialCatalog, StringComparison.Ordinal);
         return builder.ConnectionString;
     }

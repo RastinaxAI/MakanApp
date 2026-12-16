@@ -16,16 +16,14 @@ public sealed class AccountDeletionMigrationAcceptanceTests
     [InlineData(true)]
     public async Task DeletionMigrationFreshAndUpgradePreserveRootsAndKeepOldRequestsUnexecuted(bool upgrade)
     {
-        var connection = new SqlConnectionStringBuilder {
-            DataSource = "(localdb)\\MSSQLLocalDB", InitialCatalog = "MakanApp_DeletionMigration_" + Guid.NewGuid().ToString("N"),
-            IntegratedSecurity = true, TrustServerCertificate = true, Pooling = false
-        };
-        Assert.StartsWith("(localdb)", connection.DataSource, StringComparison.OrdinalIgnoreCase);
+        var connection = IsolatedTestSql.ForDatabase("MakanApp_DeletionMigration_" + Guid.NewGuid().ToString("N"), pooling: false);
+        IsolatedTestSql.RequireTarget(connection);
         Assert.Matches("^MakanApp_DeletionMigration_[a-f0-9]{32}$", connection.InitialCatalog);
         await using var db = new MakanDbContext(new DbContextOptionsBuilder<MakanDbContext>().UseSqlServer(connection.ConnectionString).Options);
-        try
+        Assert.False(await OwnedTestDatabase.CanConnectAsync(connection));
+        await OwnedTestDatabase.RunAsync(connection, async () =>
         {
-            Assert.False(await db.Database.CanConnectAsync()); var migrator = db.GetService<IMigrator>();
+            var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(upgrade ? "20261113103326_FinalizeSchoolManagerAndPaidProvisioning" : null);
             var now = DateTime.UtcNow; var user = User.Create(now); await LegacyAcademicMigrationFixture.InsertAsync(db, user);
             var session = UserSession.Create(user.Id, new byte[32], now, now.AddHours(1)); await LegacyAcademicMigrationFixture.InsertAsync(db, session);
@@ -55,12 +53,7 @@ public sealed class AccountDeletionMigrationAcceptanceTests
             Assert.Equal(547, invalidCompletion.Number);
             var invalidReactivation = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE [identity].[Users] SET [DeletionStartedAtUtc]={now},[AccountStatus]=1 WHERE [Id]={user.Id}"));
             Assert.Equal(547, invalidReactivation.Number);
-        }
-        finally
-        {
             await db.Database.CloseConnectionAsync();
-            Assert.Matches("^MakanApp_DeletionMigration_[a-f0-9]{32}$", connection.InitialCatalog);
-            await db.Database.EnsureDeletedAsync();
-        }
+        });
     }
 }
