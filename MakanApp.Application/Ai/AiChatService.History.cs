@@ -13,6 +13,27 @@ public sealed partial class AiChatService
         await EnsureCurrent(context, learner, context.UserId, context.SessionId, ct);
     }
 
+    public async Task<AiOperationReceipt> OperationAsync(Guid user, Guid session, Guid operation, CancellationToken ct)
+    {
+        if (operation == Guid.Empty) throw Invalid();
+        var context = await AssistantContextResolver.ResolveForReadAsync(accessContextResolver, user, session, ct);
+        var learner = await Learner(context, user, session, ct);
+        try
+        {
+            return await conversations.ReadOperationAsync(user, operation, AiConversationIdentity.Fingerprint(context, learner),
+                (state, token) => AuthorizeHistory(context, learner, state, token), ct);
+        }
+        catch (AiServiceException e) when (e.Code is AiConversationErrorCodes.NotFound or AiServiceErrorCodes.ContextNotAllowed or
+            AiSourceErrorCodes.NotAllowed or AiSourceErrorCodes.NotFound or AiSourceErrorCodes.ContextMismatch)
+        {
+            throw AiOperationRecovery.Missing();
+        }
+        catch (MakanApp.Application.Knowledge.EducationalSourceException)
+        {
+            throw AiOperationRecovery.Missing();
+        }
+    }
+
     public Task<AiHistoryList> SearchAsync(Guid user, Guid session, SearchAiHistoryCommand command, CancellationToken ct)
     {
         if (!AiConversation.ValidLabel(command.Query, 160)) throw Invalid();

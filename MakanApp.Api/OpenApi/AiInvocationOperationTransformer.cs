@@ -12,6 +12,11 @@ public sealed class AiInvocationOperationTransformer(AiUsageOptions aiUsage) : I
         operation.Responses ??= new();
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         var route = context.Description.RelativePath?.Split('?')[0] ?? "";
+        if (route == "api/v1/ai/operations/{operationId}")
+        {
+            operation.Description = "رسید فقط‌خواندنی Chat یا Stream همان مالک و زمینهٔ مجاز. اعتبار هفت روز است. در حالت Unknown عملیات تازه نسازید. برای پاسخ کامل از transcript استفاده کنید.";
+            return Task.CompletedTask;
+        }
         if (route == "api/v1/ai/conversations" || route.StartsWith("api/v1/ai/conversations/", StringComparison.Ordinal))
         {
             operation.Description = route switch

@@ -15,6 +15,13 @@ public sealed partial class AiController(
     IAiRoleContextService roleContextService,
     IAiSourceSelectionService sourceSelection) : ControllerBase
 {
+    [HttpGet("operations/{operationId:guid}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<AiOperationReceipt>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<AiOperationReceipt>> Operation(Guid operationId, CancellationToken cancellationToken) =>
+        Ok(await chatService.OperationAsync(AuthenticatedSession.GetUserId(User),
+            AuthenticatedSession.GetSessionId(User), operationId, cancellationToken));
+
     [HttpPost("sources/preflight")]
     [ProducesResponseType<AiSourcePreflightResult>(StatusCodes.Status200OK)]
     public async Task<ActionResult<AiSourcePreflightResult>> SourcePreflight(

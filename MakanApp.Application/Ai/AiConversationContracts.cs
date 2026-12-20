@@ -33,6 +33,8 @@ public sealed record ChangeHistoryFeedback(Guid ResponseId, SetAiFeedbackCommand
 
 public interface IAiConversationStore
 {
+    Task<AiOperationReceipt> ReadOperationAsync(Guid user, Guid operation, byte[] binding,
+        Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct);
     Task ApplyAsync(Guid user, Guid id, byte[] binding, AiHistoryChange change,
         Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct);
     Task EnsureVisibleAsync(Guid user, Guid id, byte[] binding, CancellationToken ct);

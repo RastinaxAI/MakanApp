@@ -367,12 +367,17 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(CreateAiServiceAuthenticationOptions(configuration));
         services.AddSingleton(CreateAiServiceOptions(configuration));
+        services.AddSingleton<AiOperationActivity>();
+        services.AddSingleton<UpstreamHealth>();
         services.AddSingleton<AiServiceCircuitBreaker>();
         services.AddSingleton<IAiServiceCredentialProvider, HmacAiServiceCredentialProvider>();
         services.AddHttpClient<IAiServiceClient, AiServiceClient>((provider, client) =>
                 client.Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<AiServiceOptions>().TimeoutSeconds))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-        services.AddScoped<IAiScopeStore, EfAiScopeStore>();
+        services.AddScoped<EfAiScopeStore>();
+        services.AddScoped<IAiScopeStore>(sp => sp.GetRequiredService<EfAiScopeStore>());
+        services.AddScoped<IEducationalContextReader>(sp => sp.GetRequiredService<EfAiScopeStore>());
+        services.AddScoped<TrustedEducationalContextResolver>();
         services.AddScoped<IAiConversationStore, EfAiConversationStore>();
         services.AddScoped<IAiChatSources, AiChatSources>();
         services.AddScoped<IAiGenericChatContextBuilder, AiGenericChatContextBuilder>();

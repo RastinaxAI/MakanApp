@@ -9,6 +9,8 @@ using MakanApp.Domain.Platform;
 using MakanApp.Domain.Reports;
 using MakanApp.Infrastructure.Notification;
 using MakanApp.Infrastructure.Ai;
+using MakanApp.Infrastructure.Knowledge;
+using Microsoft.Extensions.Options;
 using MakanApp.Infrastructure.Messaging;
 using MakanApp.Infrastructure.Outbox;
 using MakanApp.Infrastructure.Persistence;
@@ -26,6 +28,8 @@ public sealed partial class EfPlatformCommerceOperationsStore : IPlatformCommerc
     private readonly INotificationSmsProvider _smsProvider;
     private readonly IStorageReadinessProbe _storageReadinessProbe;
     private readonly AiServiceOptions _aiServiceOptions;
+    private readonly UpstreamHealth _health;
+    private readonly bool _knowledgeEnabled;
     private readonly TimeProvider _timeProvider;
     private readonly TerminalFileCleanupOptions _cleanupOptions;
     private readonly MakanApp.Application.Identity.AccountDeletionOptions _deletionOptions;
@@ -40,7 +44,9 @@ public sealed partial class EfPlatformCommerceOperationsStore : IPlatformCommerc
         AiServiceOptions aiServiceOptions,
         TimeProvider timeProvider,
         TerminalFileCleanupOptions cleanupOptions,
-        MakanApp.Application.Identity.AccountDeletionOptions? deletionOptions = null)
+        MakanApp.Application.Identity.AccountDeletionOptions? deletionOptions = null,
+        UpstreamHealth? health = null,
+        IOptions<AiKnowledgeOptions>? knowledge = null)
     {
         _dbContext = dbContext;
         _commerceStore = commerceStore;
@@ -49,6 +55,9 @@ public sealed partial class EfPlatformCommerceOperationsStore : IPlatformCommerc
         _smsProvider = smsProvider;
         _storageReadinessProbe = storageReadinessProbe;
         _aiServiceOptions = aiServiceOptions;
+        _health = health ?? new(timeProvider);
+        // همان پیش‌شرط پیکربندی KnowledgeRuntimeAvailability. شکست عملیاتی AI روی سیگنال دانش اثر ندارد.
+        _knowledgeEnabled = aiServiceOptions.Enabled && knowledge?.Value.Enabled == true;
         _timeProvider = timeProvider;
         _cleanupOptions = cleanupOptions;
         _deletionOptions = deletionOptions ?? new();
@@ -200,7 +209,11 @@ public sealed partial class EfPlatformCommerceOperationsStore : IPlatformCommerc
             dependencies,
             notifications,
             jobs,
-            aiAvailability);
+            aiAvailability)
+        {
+            AiHealth = _health.Ai.Read(_aiServiceOptions.Enabled),
+            KnowledgeHealth = _health.Knowledge.Read(_knowledgeEnabled)
+        };
     }
 
     private static PlatformJobQueueDetail QueueDetail(string name, IReadOnlyCollection<QueueState> states, DateTime nowUtc)

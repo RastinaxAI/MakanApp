@@ -25,7 +25,15 @@ public interface IAssistantContextStore
 public sealed class AssistantContextResolver(IAccessContextResolver schoolContext, IAccountOperationContextResolver accounts,
     IAssistantContextStore store, IOrganizationStore organizations, IGuardianStore guardians, ISchoolReadStore school, IAiScopeStore scopes, TimeProvider clock) : IAccessContextResolver
 {
-    public async Task<AccessContext> ResolveAsync(Guid userId, Guid sessionId, CancellationToken ct)
+    public Task<AccessContext> ResolveAsync(Guid userId, Guid sessionId, CancellationToken ct) =>
+        ResolveCoreAsync(userId, sessionId, true, ct);
+
+    // اولین استعلام رسید از نشست تازه نباید زمینه آن نشست را پین کند.
+    internal static Task<AccessContext> ResolveForReadAsync(IAccessContextResolver resolver, Guid user, Guid session, CancellationToken ct) =>
+        resolver is AssistantContextResolver assistant
+            ? assistant.ResolveCoreAsync(user, session, false, ct) : resolver.ResolveAsync(user, session, ct);
+
+    private async Task<AccessContext> ResolveCoreAsync(Guid userId, Guid sessionId, bool remember, CancellationToken ct)
     {
         await accounts.PersonalAsync(userId, sessionId, ct);
         var selection = await store.GetAsync(userId, sessionId, ct);
@@ -35,6 +43,7 @@ public sealed class AssistantContextResolver(IAccessContextResolver schoolContex
             var initial = await schoolContext.ResolveAsync(userId, sessionId, ct);
             var command = new SelectAssistantContextCommand(initial.OrganizationId.HasValue ? AssistantDataContextKind.Organization : AssistantDataContextKind.Personal,
                 Guid.NewGuid(), initial.MembershipId, initial.ActiveRole, initial.SubjectOrganizationPersonId);
+            if (!remember) return await AuthorizeAsync(userId, sessionId, command, ct);
             selection = await store.SaveAsync(userId, sessionId, command, initial, clock.GetUtcNow().UtcDateTime, true, ct);
         }
         return await AuthorizeAsync(userId, sessionId, ToCommand(selection), ct);

@@ -82,7 +82,7 @@ public sealed partial class AiChatService
     }
     private async Task EnsureCurrent(AccessContext before, Guid? learner, Guid user, Guid session, CancellationToken ct)
     {
-        var current = await accessContextResolver.ResolveAsync(user, session, ct);
+        var current = await AssistantContextResolver.ResolveForReadAsync(accessContextResolver, user, session, ct);
         // فیلد پنهان از JSON، مانند AssistantClassId، همچنان بخشی از هویت امنیتی بافت است.
         if (before != current) throw Denied();
         if (await Learner(current, user, session, ct) != learner) throw Denied();

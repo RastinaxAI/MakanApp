@@ -44,8 +44,12 @@ public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolv
         return versions;
     }
 
+    internal Task<KnowledgeAuthorizedSources> RecheckHistoryAsync(Guid user, Guid session,
+        IReadOnlyList<KnowledgeSourceVersion> requested, AiPayerSelection? payer, CancellationToken ct) =>
+        ResolveCoreAsync(user, session, requested, payer, false, ct, readOnly: true);
+
     private async Task<KnowledgeAuthorizedSources> ResolveCoreAsync(Guid user, Guid session,
-        IReadOnlyList<KnowledgeSourceVersion>? requested, AiPayerSelection? payer, bool allowPending, CancellationToken ct)
+        IReadOnlyList<KnowledgeSourceVersion>? requested, AiPayerSelection? payer, bool allowPending, CancellationToken ct, bool readOnly = false)
     {
         if (requested is null || requested.Count is < 1 or > AiSourceSelection.MaximumSources ||
             requested.Any(x => x is null || x.SourceId == Guid.Empty || x.Version < 1) ||
@@ -53,7 +57,9 @@ public sealed class KnowledgeAuthorizationService(IAccountOperationContextResolv
             throw new AiKnowledgeException(KnowledgeErrorCodes.InvalidRequest, 422);
         payer = aiUsage.NormalizePayer(payer);
         var account = await accounts.PersonalAsync(user, session, ct);
-        var current = await contexts.ResolveAsync(user, session, ct);
+        var current = readOnly
+            ? await AssistantContextResolver.ResolveForReadAsync(contexts, user, session, ct)
+            : await contexts.ResolveAsync(user, session, ct);
         var organization = current.WorkspaceType == WorkspaceType.Organization ? current : null;
         var actor = new SourceActor(user, session, account, organization) { UsesAssistantContext = true };
         var results = new List<EducationalSourceResult>();

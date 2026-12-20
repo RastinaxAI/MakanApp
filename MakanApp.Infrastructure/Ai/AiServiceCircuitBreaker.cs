@@ -4,7 +4,8 @@ namespace MakanApp.Infrastructure.Ai;
 
 public sealed class AiServiceCircuitBreaker(
     AiServiceOptions options,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    UpstreamHealth? health = null)
 {
     private readonly object _sync = new();
     private int _consecutiveFailures;
@@ -36,6 +37,7 @@ public sealed class AiServiceCircuitBreaker(
     {
         lock (_sync)
         {
+            health?.Ai.Record(true);
             _consecutiveFailures = 0;
             _openUntilUtc = null;
         }
@@ -45,6 +47,7 @@ public sealed class AiServiceCircuitBreaker(
     {
         lock (_sync)
         {
+            health?.Ai.Record(false);
             _consecutiveFailures++;
             if (_consecutiveFailures >= options.CircuitBreakerFailureThreshold)
             {

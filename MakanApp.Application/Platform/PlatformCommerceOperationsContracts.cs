@@ -226,4 +226,13 @@ public sealed record PlatformSystemHealth(
     IReadOnlyCollection<PlatformDependencyHealth> Dependencies,
     PlatformNotificationOperations Notifications,
     PlatformJobOperations Jobs,
-    string AiIntegrationStatus);
+    string AiIntegrationStatus)
+{
+    public PlatformServiceHealth? AiHealth { get; init; }
+    public PlatformServiceHealth? KnowledgeHealth { get; init; }
+}
+
+public enum PlatformServiceStatus { Disabled, Unknown, Available, Degraded, Unavailable, Stale }
+
+public sealed record PlatformServiceHealth(bool Enabled, PlatformServiceStatus Status, DateTimeOffset? LastCheckedAtUtc,
+    DateTimeOffset? LastSuccessfulAtUtc, DateTimeOffset? LastFailedAtUtc, int ConsecutiveFailures, int RefreshAfterSeconds);

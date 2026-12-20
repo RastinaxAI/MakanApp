@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MakanApp.Infrastructure.Ai;
 
-public sealed partial class EfAiConversationStore(MakanDbContext db, TimeProvider clock) : IAiConversationStore
+public sealed partial class EfAiConversationStore(MakanDbContext db, TimeProvider clock, AiOperationActivity? activity = null) : IAiConversationStore
 {
     public async Task<AiConversationState> OpenAsync(Guid user, Guid? conversation, Guid operation, byte[] binding, byte[] intentHash,
         Func<AiConversationState, CancellationToken, Task> reauthorize, CancellationToken ct)
@@ -22,6 +22,10 @@ public sealed partial class EfAiConversationStore(MakanDbContext db, TimeProvide
             await reauthorize(State(saved), ct);
             if (!old.IntentHash.SequenceEqual(intentHash) || conversation.HasValue && conversation != old.ConversationId)
                 throw Error(AiConversationErrorCodes.OperationConflict);
+            // قطع پیش از Reserve ممکن است فقط نوبت کاربر را باقی بگذارد. رسید منقضی را دوباره اجرا نکن.
+            if ((old.IsCompleted || old.CreatedAtUtc <= Now.AddDays(-AiOperationRecovery.RetentionDays)) &&
+                !await db.UsageReservations.AnyAsync(x => x.ConsumerUserId == user && x.OperationId == operation, ct))
+                throw Error(old.IsCompleted ? AiInvocationErrorCodes.Completed : AiInvocationErrorCodes.Unknown);
             await transaction.CommitAsync(ct);
             return State(saved);
         }

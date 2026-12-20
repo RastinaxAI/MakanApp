@@ -249,6 +249,26 @@ public sealed class AiKnowledgeClientTests
         Assert.All(logger.Messages, message => Assert.DoesNotContain(body, message));
     }
 
+    [Fact]
+    public async Task OperationHealthSeparatesKnowledgeTransportFromFileStateAndCallerCancellation()
+    {
+        var signals = new MakanApp.Infrastructure.Ai.UpstreamHealth(TimeProvider.System);
+        var handler = new Handler((_, _) => Task.FromResult(Response(HttpStatusCode.OK, Status("Queued"))));
+        using var http = new HttpClient(handler);
+        var client = new AiKnowledgeClient(http, Options.Create(new AiKnowledgeOptions
+            { Enabled = true, BaseUrl = "https://knowledge.example.test" }), new Runtime(), new Credentials(),
+            TimeProvider.System, new Logger(), signals);
+        await client.StatusAsync(Source, default);
+        var before = signals.Knowledge.Read(true);
+        Assert.Equal(MakanApp.Application.Platform.PlatformServiceStatus.Available, before.Status);
+        handler.Respond = (_, ct) => { ct.ThrowIfCancellationRequested(); throw new HttpRequestException(); };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.StatusAsync(Source, new CancellationToken(true)));
+        Assert.Equal(before, signals.Knowledge.Read(true));
+        await Assert.ThrowsAsync<AiKnowledgeException>(() => client.StatusAsync(Source, default));
+        Assert.Equal(1, signals.Knowledge.Read(true).ConsecutiveFailures);
+        Assert.Null(signals.Ai.Read(true).LastCheckedAtUtc);
+    }
+
     private static KnowledgeIngestMetadata Metadata() => new("request-1", "corr-1", Source.SourceId, 1,
         Convert.ToHexStringLower(SHA256.HashData(Bytes)), "text/plain", Bytes.Length, "Synthetic QA", new("Personal", Source.SourceId), new());
     private static KnowledgeProcessingStatus Status(string state) => new(Source.SourceId, 1, state, Now, state == "Ready" ? Now : null);

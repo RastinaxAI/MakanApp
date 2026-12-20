@@ -206,7 +206,7 @@ public sealed class GlobalExceptionHandler(
             RealtimeErrorCodes.Unavailable => StatusCodes.Status503ServiceUnavailable,
             IdentityErrorCodes.AuthRequired => StatusCodes.Status401Unauthorized,
             AiServiceErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
-            AiConversationErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            AiConversationErrorCodes.NotFound or AiInvocationErrorCodes.NotFound => StatusCodes.Status404NotFound,
             AiConversationErrorCodes.SourceBindingConflict or
                 AiConversationErrorCodes.StreamingNotSupported or AiConversationErrorCodes.InsufficientEvidence => StatusCodes.Status409Conflict,
             AiSourceErrorCodes.Invalid => StatusCodes.Status400BadRequest,

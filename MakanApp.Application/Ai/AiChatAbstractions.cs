@@ -4,6 +4,7 @@ namespace MakanApp.Application.Ai;
 
 public interface IAiChatService
 {
+    Task<AiOperationReceipt> OperationAsync(Guid user, Guid session, Guid operation, CancellationToken ct);
     Task<AiChatResult> ChatAsync(
         Guid userId,
         Guid sessionId,

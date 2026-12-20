@@ -76,7 +76,7 @@ public sealed class AiChatSources(KnowledgeAuthorizationService authorization, I
         AiPayerSelection? payer, CancellationToken ct)
     {
         if (versions.Count != 0)
-            await authorization.ResolveAsync(user, session, versions.Select(x => new KnowledgeSourceVersion(x.SourceId, x.Version)).ToArray(), payer, ct);
+            await authorization.RecheckHistoryAsync(user, session, versions.Select(x => new KnowledgeSourceVersion(x.SourceId, x.Version)).ToArray(), payer, ct);
     }
 
     public async Task ReauthorizeSelectionAsync(AiChatSourcePlan plan, CancellationToken ct)

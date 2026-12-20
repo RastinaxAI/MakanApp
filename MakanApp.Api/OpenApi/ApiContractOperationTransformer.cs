@@ -48,6 +48,12 @@ public sealed partial class ApiContractOperationTransformer(StorageOptions stora
             Error(operation, "401", [IdentityErrorCodes.AuthRequired]);
             Error(operation, "403", [ApiErrorCodes.Forbidden]);
         }
+        if (method == "GET" && route == "api/v1/ai/operations/{operationId}")
+        {
+            Error(operation, "400", [AiServiceErrorCodes.InvalidRequest]);
+            Error(operation, "403", [AiServiceErrorCodes.ContextNotAllowed]);
+            Error(operation, "404", [AiInvocationErrorCodes.NotFound]);
+        }
         if (method == "POST" && route is "api/v1/ai/chat" or "api/v1/ai/chat/stream")
         {
             Error(operation, "400", [ApiErrorCodes.InvalidRequest, AiServiceErrorCodes.InvalidRequest]);

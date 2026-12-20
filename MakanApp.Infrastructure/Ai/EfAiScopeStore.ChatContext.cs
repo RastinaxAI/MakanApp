@@ -10,6 +10,25 @@ namespace MakanApp.Infrastructure.Ai;
 
 public sealed partial class EfAiScopeStore
 {
+    // همان حدود کلاس در هر دو خواندن. کنترل شروع زمانی اضافه فقط برای تصویر آموزشی داخلی است.
+    private IQueryable<Class> AuthorizedClasses(Guid organizationId, Guid membershipId, OrganizationRole? role,
+        Guid? learnerId, DateTime? asOf)
+    {
+        var classes = dbContext.Classes.AsNoTracking().Where(c => c.OrganizationId == organizationId &&
+            c.Status == ClassStatus.Active && c.EndedAtUtc == null);
+        if (role is OrganizationRole.Student or OrganizationRole.Parent && learnerId is Guid learner)
+            return classes.Where(c => dbContext.Enrollments.Any(e => e.OrganizationId == organizationId &&
+                e.ClassId == c.Id && e.LearnerOrganizationPersonId == learner && e.Status == EnrollmentStatus.Active &&
+                e.EndedAtUtc == null && (asOf == null || e.EnrolledAtUtc <= asOf)) &&
+                dbContext.OrganizationPersons.Any(p => p.Id == learner && p.OrganizationId == organizationId &&
+                    p.Status == OrganizationPersonStatus.Active && p.EndedAtUtc == null && (asOf == null || p.ActivatedAtUtc <= asOf)));
+        if (role == OrganizationRole.Teacher)
+            return classes.Where(c => dbContext.TeacherAssignments.Any(a => a.OrganizationId == organizationId &&
+                a.ClassId == c.Id && a.TeacherMembershipId == membershipId && a.Status == TeacherAssignmentStatus.Active &&
+                a.EndedAtUtc == null && (asOf == null || a.AssignedAtUtc <= asOf)));
+        return role == OrganizationRole.Manager ? classes : classes.Where(_ => false);
+    }
+
     public async Task<IReadOnlyCollection<AiLearnerClassScope>> GetAuthorizedChatClassesAsync(
         AccessContext context, Guid? learnerId, IReadOnlyCollection<Guid>? classIds, int maximumCount,
         CancellationToken cancellationToken)
@@ -19,22 +38,9 @@ public sealed partial class EfAiScopeStore
             throw new AiServiceException(AiServiceErrorCodes.ContextNotAllowed, "بافت مجاز کلاس لازم است.");
         if (classIds is { Count: > 0 } && dbContext.Database.CurrentTransaction is not null)
             await HoldChatAuthorizationAsync(context, learnerId, classIds, cancellationToken);
-        var classes = dbContext.Classes.AsNoTracking().Where(c => c.OrganizationId == organizationId &&
-            c.Status == ClassStatus.Active && c.EndedAtUtc == null);
+        var classes = AuthorizedClasses(organizationId, membershipId, context.ActiveRole, learnerId, null);
         if (context.AssistantClassId is Guid selected) classes = classes.Where(c => c.Id == selected);
         if (classIds is not null) classes = classes.Where(c => classIds.Contains(c.Id));
-        if (context.ActiveRole is OrganizationRole.Student or OrganizationRole.Parent)
-        {
-            if (learnerId is not Guid learner) return [];
-            classes = classes.Where(c => dbContext.Enrollments.Any(e => e.OrganizationId == organizationId &&
-                e.ClassId == c.Id && e.LearnerOrganizationPersonId == learner && e.Status == EnrollmentStatus.Active &&
-                e.EndedAtUtc == null) && dbContext.OrganizationPersons.Any(p => p.Id == learner &&
-                p.OrganizationId == organizationId && p.Status == OrganizationPersonStatus.Active && p.EndedAtUtc == null));
-        }
-        else if (context.ActiveRole == OrganizationRole.Teacher)
-            classes = classes.Where(c => dbContext.TeacherAssignments.Any(a => a.OrganizationId == organizationId &&
-                a.ClassId == c.Id && a.TeacherMembershipId == membershipId && a.Status == TeacherAssignmentStatus.Active && a.EndedAtUtc == null));
-        else if (context.ActiveRole != OrganizationRole.Manager) return [];
         return await (from c in classes.TagWith("AiGenericAuthorizedClasses")
             join course in dbContext.Courses on new { c.OrganizationId, Id = c.CourseId } equals new { course.OrganizationId, course.Id }
             orderby c.Title, c.Id

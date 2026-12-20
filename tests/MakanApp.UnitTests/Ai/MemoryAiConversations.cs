@@ -8,6 +8,18 @@ internal sealed class MemoryAiConversations : IAiConversationStore
 {
     private readonly Dictionary<Guid, AiConversation> _conversations = [];
     private readonly List<AiConversationTurn> _turns = [];
+    public async Task<AiOperationReceipt> ReadOperationAsync(Guid user, Guid operation, byte[] binding,
+        Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct)
+    {
+        var turns = _turns.Where(x => x.OwnerUserId == user && x.OperationId == operation).ToList();
+        var prompt = turns.SingleOrDefault(x => x.Role == AiConversationTurnRole.User) ?? throw AiOperationRecovery.Missing();
+        var entity = _conversations[prompt.ConversationId];
+        Ensure(entity, user, binding);
+        await authorize(State(entity), ct);
+        return AiOperationRecovery.Read(operation, entity.Id, prompt.CreatedAtUtc, prompt.CompletedAtUtc,
+            turns.SingleOrDefault(x => x.Role == AiConversationTurnRole.Assistant)?.Id, null, null, DateTime.UtcNow);
+    }
+
     public async Task<AiConversationState> OpenAsync(Guid user, Guid? conversation, Guid operation, byte[] binding, byte[] intentHash,
         Func<AiConversationState, CancellationToken, Task> authorize, CancellationToken ct)
     {

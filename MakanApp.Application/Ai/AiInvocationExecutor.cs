@@ -9,7 +9,7 @@ using MakanApp.Domain.Organization;
 namespace MakanApp.Application.Ai;
 
 public sealed partial class AiInvocationExecutor(CommercialSubscriptionService commerce, IAccessContextResolver contexts,
-    IAiRuntimeAvailability runtime, AiUsageOptions aiUsage) : IAiInvocationExecutor
+    IAiRuntimeAvailability runtime, AiUsageOptions aiUsage, AiOperationActivity? activity = null) : IAiInvocationExecutor
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     public async Task<TResponse> ExecuteAsync<TRequest, TResponse>(Guid userId, Guid sessionId, TRequest request,
@@ -52,6 +52,7 @@ public sealed partial class AiInvocationExecutor(CommercialSubscriptionService c
                 UsageReservationStatus.Unknown => AiInvocationErrorCodes.Unknown,
                 _ => AiInvocationErrorCodes.Failed
             }, "این عملیات قبلاً ثبت شده است؛ اجرای تکراری یا برداشت دوباره انجام نمی‌شود.");
+        using var execution = activity?.Begin(reservation.ReservationId, ct);
         var invocationStarted = false;
         TResponse response;
         try
@@ -59,6 +60,8 @@ public sealed partial class AiInvocationExecutor(CommercialSubscriptionService c
             await reauthorize(ct);
             var current = await contexts.ResolveAsync(userId, sessionId, ct);
             if (context != current) throw Denied();
+            ct.ThrowIfCancellationRequested();
+            execution?.Dispatch();
             invocationStarted = true;
             response = await invoke(request, ct);
         }
@@ -69,7 +72,9 @@ public sealed partial class AiInvocationExecutor(CommercialSubscriptionService c
                     AiServiceErrorCodes.ServiceUnauthorized or AiServiceErrorCodes.ServiceForbidden or AiServiceErrorCodes.RateLimited ||
                  ai.Code == AiServiceErrorCodes.ServiceUnavailable && ai.UpstreamStatusCode == 503)
                 ? UsageReservationStatus.Released : UsageReservationStatus.Unknown;
-            await Finish(status, status == UsageReservationStatus.Released ? "ai_not_completed" : "ai_outcome_unknown");
+            var stopped = !invocationStarted && error is OperationCanceledException && ct.IsCancellationRequested;
+            await Finish(status, stopped ? AiOperationRecovery.StoppedBeforeDispatch :
+                status == UsageReservationStatus.Released ? "ai_not_completed" : "ai_outcome_unknown");
             throw;
         }
         // خطای ثبت نتیجهٔ قطعی نباید به تلاش برای بازنویسی Consumed به Unknown تبدیل شود.

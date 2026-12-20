@@ -34,6 +34,7 @@ public interface IAiInvocationExecutor
 }
 public static class AiInvocationErrorCodes
 {
+    public const string NotFound = "AI_OPERATION_NOT_FOUND";
     public const string Completed = "AI_OPERATION_ALREADY_COMPLETED";
     public const string InProgress = "AI_OPERATION_IN_PROGRESS";
     public const string Unknown = "AI_OPERATION_OUTCOME_UNKNOWN";

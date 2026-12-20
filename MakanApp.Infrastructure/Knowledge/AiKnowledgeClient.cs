@@ -15,7 +15,7 @@ namespace MakanApp.Infrastructure.Knowledge;
 
 public sealed partial class AiKnowledgeClient(HttpClient http, IOptions<AiKnowledgeOptions> configuration,
     IKnowledgeRuntimeAvailability runtime, IAiServiceCredentialProvider credentials, TimeProvider clock,
-    ILogger<AiKnowledgeClient> logger) : IAiKnowledgeClient
+    ILogger<AiKnowledgeClient> logger, UpstreamHealth? health = null) : IAiKnowledgeClient
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -129,6 +129,7 @@ public sealed partial class AiKnowledgeClient(HttpClient http, IOptions<AiKnowle
         timeout.CancelAfter(TimeSpan.FromSeconds(Options.TimeoutSeconds));
         var errorCode = "none";
         var status = 0;
+        var sent = false;
         try
         {
             using var request = new HttpRequestMessage(method, new Uri(new Uri(Options.BaseUrl), path)) { Content = content };
@@ -140,6 +141,7 @@ public sealed partial class AiKnowledgeClient(HttpClient http, IOptions<AiKnowle
                 request.Headers.Authorization = new AuthenticationHeaderValue(credential.Scheme, credential.Token);
             }
             // هر intent فقط یک HTTP write دارد؛ retry شبکه یا fallback ضمنی وجود ندارد.
+            sent = true;
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             status = (int)response.StatusCode;
             AiServiceTelemetry.SetHttpStatus(status);
@@ -161,6 +163,14 @@ public sealed partial class AiKnowledgeClient(HttpClient http, IOptions<AiKnowle
         { errorCode = KnowledgeErrorCodes.Unavailable; throw new AiKnowledgeException(errorCode, 503); }
         finally
         {
+            // موفقیت تبادل اعتبارسنجی‌شده مستقل از Ready بودن فایل است. خطای فایل و لغو کاربر شکست سرویس نیست.
+            if (sent && !ct.IsCancellationRequested)
+            {
+                if (errorCode == "none") health?.Knowledge.Record(true);
+                else if (errorCode != KnowledgeErrorCodes.ProcessingFailed &&
+                    (status >= 500 || status == 0 && errorCode is KnowledgeErrorCodes.Timeout or KnowledgeErrorCodes.Unavailable))
+                    health?.Knowledge.Record(false);
+            }
             var duration = Stopwatch.GetElapsedTime(started);
             AiServiceTelemetry.Record("knowledge_" + operation, errorCode == "none" ? "success" : "failure", errorCode, duration);
             if (errorCode == "none") logger.LogInformation(
