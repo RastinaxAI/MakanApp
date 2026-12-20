@@ -29,7 +29,7 @@ public sealed partial class MessagingEndpointsTests
         var command = SourceCommand(EducationalSourceScope.Personal, file.Id) with { PrivateKind = kind };
         var created = await SourceCreate(client, command);
         var published = await SourcePublish(client, created);
-        var (session, member) = await SelectScopedClass(client, user, s.OrganizationId, role, s.ClassId);
+        var (session, member) = await SelectScopedContext(client, user, s.OrganizationId, role, null);
         using var replay = await client.PostAsJsonAsync("/api/v1/sources", command, JsonOptions);
         Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
         using var wrong = await client.PostAsJsonAsync("/api/v1/sources", command with

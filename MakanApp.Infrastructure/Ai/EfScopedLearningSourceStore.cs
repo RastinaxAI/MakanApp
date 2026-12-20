@@ -26,6 +26,10 @@ public sealed partial class EfScopedLearningSourceStore(MakanDbContext db, Assis
             kind == ScopedLearningSourceKind.StudentPersonal && role != OrganizationRole.Student)
             throw Denied();
 
+        // زمینهٔ خصوصی باید از ابتدا بدون کلاس انتخاب شده باشد؛ این قاعده در بازخوانی نیز اعمال می‌شود.
+        if (selected.ClassId.HasValue && kind is ScopedLearningSourceKind.TeacherPrivate or ScopedLearningSourceKind.StudentPersonal)
+            throw Denied();
+
         var now = clock.GetUtcNow().UtcDateTime;
         var active = await (from s in db.UserSessions
                             join u in db.Users on s.UserId equals u.Id

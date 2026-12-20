@@ -17,7 +17,11 @@ namespace MakanApp.IntegrationTests;
 public sealed partial class MessagingEndpointsTests
 {
     private async Task<(Guid Session, Guid Member)> SelectScopedClass(HttpClient client, Guid user, Guid org,
-        OrganizationRole role, Guid cls, Guid? child = null)
+        OrganizationRole role, Guid cls, Guid? child = null) =>
+        await SelectScopedContext(client, user, org, role, cls, child);
+
+    private async Task<(Guid Session, Guid Member)> SelectScopedContext(HttpClient client, Guid user, Guid org,
+        OrganizationRole role, Guid? cls, Guid? child = null)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MakanDbContext>();
@@ -25,7 +29,7 @@ public sealed partial class MessagingEndpointsTests
         var session = await db.UserSessions.Where(s => s.UserId == user && s.RevokedAtUtc == null).Select(s => s.Id).SingleAsync();
         var old = await db.AssistantContextSelections.AsNoTracking().SingleOrDefaultAsync(s => s.SessionId == session);
         using var selected = await client.PutAsJsonAsync("/api/v1/ai/assistant-context",
-            new SelectAssistantContextCommand(AssistantDataContextKind.OrganizationClass, Guid.NewGuid(), member, role,
+            new SelectAssistantContextCommand(cls.HasValue ? AssistantDataContextKind.OrganizationClass : AssistantDataContextKind.Organization, Guid.NewGuid(), member, role,
                 child, cls, old is null ? null : Convert.ToBase64String(old.RowVersion)), JsonOptions);
         selected.EnsureSuccessStatusCode();
         return (session, member);

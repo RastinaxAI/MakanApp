@@ -23,7 +23,7 @@ public sealed partial class MessagingEndpointsTests
         var user = await CreateMessagingUserAsync(owner);
         await factory.BootstrapPlatformOwnerAsync(user.UserId);
         var file = await SourceUpload(owner, true);
-        var command = SourceCommand(EducationalSourceScope.Library, file.Id);
+        var command = SourceCommand(EducationalSourceScope.Class, file.Id, Guid.NewGuid());
         using var first = await owner.PostAsJsonAsync(LibraryApi, command, JsonOptions);
         using var replay = await owner.PostAsJsonAsync(LibraryApi, command, JsonOptions);
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
@@ -35,6 +35,26 @@ public sealed partial class MessagingEndpointsTests
         Assert.False(original!.Replayed);
         Assert.True(repeated!.Replayed);
         Assert.Equal(original.SourceId, repeated.SourceId);
+        Assert.Equal(EducationalSourceScope.Library, original.Scope);
+        Assert.Null(original.ClassId);
+        using var altered = await owner.PostAsJsonAsync(LibraryApi, command with { Title = "تغییر پس از ثبت" }, JsonOptions);
+        Assert.Equal(HttpStatusCode.Conflict, altered.StatusCode);
+        Assert.Equal(SourceErrorCodes.IdempotencyConflict, await AdaptiveProblem(altered));
+
+        using var reader = factory.CreateClient();
+        using var anonymous = await reader.PostAsJsonAsync(LibraryApi, command, JsonOptions);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        await CreateMessagingUserAsync(reader);
+        using var forbidden = await reader.PostAsJsonAsync(LibraryApi, command, JsonOptions);
+        Assert.Equal(HttpStatusCode.NotFound, forbidden.StatusCode);
+        Assert.Equal(SourceErrorCodes.NotFound, await AdaptiveProblem(forbidden));
+        var otherFile = await SourceUpload(reader, true);
+        using var crossOwner = await owner.PostAsJsonAsync(LibraryApi,
+            SourceCommand(EducationalSourceScope.Library, otherFile.Id), JsonOptions);
+        Assert.Equal(HttpStatusCode.Forbidden, crossOwner.StatusCode);
+        Assert.Equal(SourceErrorCodes.NotAllowed, await AdaptiveProblem(crossOwner));
+        using var emptyKey = await owner.PostAsJsonAsync(LibraryApi, command with { ClientOperationId = Guid.Empty }, JsonOptions);
+        Assert.Equal(HttpStatusCode.BadRequest, emptyKey.StatusCode);
     }
 
     [Fact]
@@ -142,6 +162,13 @@ public sealed partial class MessagingEndpointsTests
             Assert.Equal(new[] { "event: start", "event: delta", "event: error" },
                 wire.Split('\n').Where(s => s.StartsWith("event:", StringComparison.Ordinal)));
             Assert.Contains(AiServiceErrorCodes.ServiceTimeout, wire);
+            var frames = wire.Split('\n').Where(line => line.StartsWith("data: ", StringComparison.Ordinal)).ToArray();
+            using var start = JsonDocument.Parse(frames[0][6..]);
+            using var terminal = JsonDocument.Parse(frames[^1][6..]);
+            var error = terminal.RootElement.GetProperty("error");
+            Assert.Equal(AiServiceErrorCodes.ServiceTimeout, error.GetProperty("code").GetString());
+            Assert.Equal(start.RootElement.GetProperty("requestId").GetString(), error.GetProperty("requestId").GetString());
+            Assert.False(string.IsNullOrWhiteSpace(error.GetProperty("message").GetString()));
             Assert.DoesNotContain("SYNTHETIC_TIMEOUT", wire);
             Assert.Equal(1, factory.AiService.ProviderCallCount);
         }
